@@ -195,21 +195,18 @@ export const Folder = ({ isOpen, onClose }: FolderProps) => {
                         {/* Futuristic background grid accent */}
                         <div className="absolute inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px] opacity-25 pointer-events-none" />
                         
-                        <div className="relative space-y-4 z-10">
+                        <div className="relative space-y-3 z-10">
                           <p>
-                            I’m a web developer with a passion for creating dynamic, responsive, and visually engaging digital experiences. I enjoy transforming ideas into interactive, high-performing web applications through clean code, intuitive design, and technical precision. My work focuses on building solutions that are both functional and user-centered, combining creativity with strong development practices. I’m constantly exploring new tools and frameworks to enhance performance, design, and user experience.
+                            I’m a web developer and AI/ML enthusiast focused on creating dynamic, responsive, and user-centered digital experiences. I enjoy transforming ideas into clean, accessible web applications backed by intuitive design and modern engineering practices.
                           </p>
                           <p>
-                            Beyond web development, I’m deeply interested in Artificial Intelligence and Machine Learning. I’m fascinated by how intelligent systems can learn, adapt, and make decisions that mirror human thinking. This interest drives me to study algorithms, neural networks, and data-driven models that expand the possibilities of modern technology. I’m especially drawn to exploring how AI and ML can be integrated into web solutions to create smarter, more adaptive, and efficient digital platforms.
-                          </p>
-                          <p>
-                            At the foundation of my work is a strong enthusiasm for mathematical innovation. I view mathematics as a powerful tool for reasoning, optimization, and discovery. It shapes the way I approach problems and design solutions, allowing me to connect logic with creativity. By combining my skills in web development, AI, and mathematics, I aim to build intelligent, scalable, and forward-thinking technologies that contribute to meaningful innovation.
+                            With a strong foundation in mathematical reasoning and analytical problem-solving, I explore how intelligent systems, neural networks, and data-driven models integrate with modern web technologies to build scalable, forward-thinking solutions.
                           </p>
                         </div>
                       </div>
 
                       {/* Unified Terminal Credentials Status Bar - Very Compact */}
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 bg-slate-900/40 border border-slate-850 p-3 rounded-xl text-center">
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 bg-slate-900/40 border border-slate-855 p-3 rounded-xl text-center">
                         <div className="flex flex-col py-1">
                           <span className="text-[9px] font-black uppercase text-slate-500 tracking-wider">Degree</span>
                           <span className="text-xs font-bold text-slate-200 mt-0.5">B.Tech CSE</span>
@@ -233,7 +230,7 @@ export const Folder = ({ isOpen, onClose }: FolderProps) => {
                         <div className="flex items-center gap-2">
                           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
                           <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest">
-                            Status: <span className="text-emerald-400">Open to Projects / Internships</span>
+                            Status: <span className="text-emerald-400">Open to Work</span>
                           </span>
                         </div>
                         

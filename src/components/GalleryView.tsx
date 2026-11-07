@@ -126,6 +126,33 @@ interface Photo {
 
 const PHOTOS: Photo[] = [
   { 
+    id: "iot1", 
+    src: "/gallery/IOT1.jpg", 
+    albumId: "iot-workshop", 
+    albumName: "IoT Workshop", 
+    date: "18th October 2026", 
+    title: "IoT Workshop", 
+    description: "Hands-on workshop on IoT, Automation and Industry 5.0 at NIT Srinagar." 
+  },
+  { 
+    id: "iot2", 
+    src: "/gallery/IOT2.jpg", 
+    albumId: "iot-workshop", 
+    albumName: "IoT Workshop", 
+    date: "18th October 2026", 
+    title: "IoT Workshop", 
+    description: "Practical session covering microcontrollers, sensors, and industrial automation." 
+  },
+  { 
+    id: "iot3", 
+    src: "/gallery/IOT3.jpg", 
+    albumId: "iot-workshop", 
+    albumName: "IoT Workshop", 
+    date: "18th October 2026", 
+    title: "IoT Workshop", 
+    description: "Hardware interfacing, sensor calibration, and simulation exercises." 
+  },
+  { 
     id: "kcet1", 
     src: "/gallery/kcet1.jpeg", 
     albumId: "synertech", 
@@ -396,6 +423,7 @@ export const GalleryView = () => {
     });
     // Order of dates as requested
     const orderedDates = [
+      "18th October 2026",
       "1st August 2026",
       "19th June 2026",
       "18th June 2026",
@@ -415,6 +443,7 @@ export const GalleryView = () => {
   // 2. Generate Albums list
   const albums = useMemo((): Album[] => {
     const albumsMap: { [key: string]: { name: string; images: string[] } } = {
+      "iot-workshop": { name: "IoT Workshop", images: ["/gallery/IOT1.jpg", "/gallery/IOT2.jpg", "/gallery/IOT3.jpg"] },
       "frappe-workshop": { name: "Frappe Workshop", images: ["/gallery/frappe1.jpeg", "/gallery/frappe2.jpeg", "/gallery/frappe3.jpeg"] },
       "pre-conference": { name: "Pre-Conference", images: ["/gallery/pc1.jpg", "/gallery/pc2.JPG", "/gallery/pc3.JPG", "/gallery/pc4.JPG", "/gallery/preconf.jpeg", "/gallery/2c.jpg"] },
       "conference-day-1": { name: "Conference Day 1", images: ["/gallery/conf1,2.jpg", "/gallery/conf1.1.jpg", "/gallery/conf2.3.JPG", "/gallery/conf2.4.JPG", "/gallery/2.2c.jpg"] },

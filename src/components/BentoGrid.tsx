@@ -71,6 +71,15 @@ export const BentoGrid = () => {
   // Certifications data
   const certifications = [
     {
+      title: "IoT, Automation and Industry 5.0",
+      provider: "Robonox & NIT Srinagar",
+      year: "Oct 2026",
+      desc: "Hands-on workshop at NIT Srinagar covering IoT systems, sensors, microcontrollers, automation, and practical simulation tools.",
+      link: "https://drive.google.com/drive/folders/1u6a-OLGU_4RIdE_BdnhK7HtIJdQBJdlE",
+      tags: ["IoT", "Automation", "Industry 5.0", "Microcontrollers", "Sensors"],
+      variant: "success" as BannerVariant,
+    },
+    {
       title: "Frappe Framework Workshop",
       provider: "FOSS NIT Srinagar & FOSS United",
       year: "Aug 2026",
@@ -232,7 +241,7 @@ export const BentoGrid = () => {
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto px-4 items-stretch">
-      
+
       {/* ================= COLUMN 1: EXPERIENCE TIMELINE ================= */}
       <div className="flex flex-col h-full md:col-span-2 lg:col-span-1">
         <MagicBento className="flex-1 flex flex-col justify-between border-slate-800/80 bg-slate-900/40 p-4 md:p-5">
@@ -257,13 +266,13 @@ export const BentoGrid = () => {
                   <div key={idx} className="relative group">
                     {/* Timeline node */}
                     <div className="absolute -left-[23px] top-1.5 w-3 h-3 rounded-full bg-slate-900 border border-cyan-500/50 group-hover:border-cyan-400 group-hover:scale-110 transition-all duration-300 shadow-[0_0_8px_rgba(34,211,238,0.3)]" />
-                    
+
                     <div className="space-y-0.5">
                       <h4 className="text-xs md:text-sm font-bold text-slate-100 group-hover:text-cyan-400 transition-colors leading-snug">
                         {exp.title}
                       </h4>
                       <p className="text-[10px] font-semibold text-cyan-500/90 leading-normal">{exp.org}</p>
-                      
+
                       <p className="text-[9px] text-slate-400 flex items-center gap-1">
                         <Calendar className="w-2.5 h-2.5 text-cyan-500" />
                         {exp.period}
@@ -278,21 +287,21 @@ export const BentoGrid = () => {
 
                       {/* Interactive click-to-expand Skills Badges Area */}
                       <div className="mt-2 text-[9px] leading-relaxed">
-                        <div 
+                        <div
                           onClick={() => toggleSkills(idx)}
                           className="flex flex-wrap items-center gap-1 bg-slate-950/40 hover:bg-slate-900/40 p-1.5 rounded border border-slate-850 hover:border-cyan-500/30 transition-all cursor-pointer select-none"
                           title="Click to toggle remaining skills"
                         >
                           <Code className="w-3 h-3 text-cyan-500 flex-shrink-0" />
                           <span className="text-slate-400 font-bold mr-0.5">Skills:</span>
-                          
+
                           <div className="flex flex-wrap gap-1 items-center">
                             {visibleSkills.map((skill, sIdx) => (
                               <Badge key={sIdx} variant="secondary" className="bg-slate-900 text-cyan-450/90 border border-slate-800 text-[8px] px-1 py-0.2 rounded font-semibold transition-colors">
                                 {skill}
                               </Badge>
                             ))}
-                            
+
                             {!isSkillsExpanded && remainingCount > 0 && (
                               <span className="text-cyan-400 hover:text-cyan-300 font-black text-[8px] bg-cyan-500/10 px-1 py-0.2 rounded border border-cyan-500/20 transition-all ml-1 flex-shrink-0">
                                 +{remainingCount} skills
@@ -318,7 +327,7 @@ export const BentoGrid = () => {
 
       {/* ================= COLUMN 2: EDUCATION + CREDENTIALS STACKED ================= */}
       <div className="flex flex-col gap-6 h-full md:col-span-1 lg:col-span-1">
-        
+
         {/* Education (Highly Compact: No details, only institute, degree, years, stream) */}
         <MagicBento className="border-slate-800/80 bg-slate-900/40 flex-1 flex flex-col justify-between p-4 md:p-5">
           <div className="h-full flex flex-col justify-between flex-1">
@@ -354,7 +363,7 @@ export const BentoGrid = () => {
         </MagicBento>
 
         {/* Credentials Banner Slider */}
-        <MagicBento 
+        <MagicBento
           className="border-slate-800/80 bg-slate-900/40 flex flex-col justify-between relative overflow-hidden flex-1 p-4 md:p-5"
         >
           <CertificateBannerSlider certificates={certifications} />
@@ -383,14 +392,14 @@ export const BentoGrid = () => {
 
                 {/* Carousel Controls */}
                 <div className="flex gap-1">
-                  <button 
+                  <button
                     onClick={prevHonors}
                     className="w-6 h-6 flex items-center justify-center rounded-full bg-slate-850 hover:bg-slate-800 hover:text-amber-400 border border-slate-800 transition-all text-slate-400"
                     title="Previous Slide"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                   </button>
-                  <button 
+                  <button
                     onClick={nextHonors}
                     className="w-6 h-6 flex items-center justify-center rounded-full bg-slate-850 hover:bg-slate-800 hover:text-amber-400 border border-slate-800 transition-all text-slate-400"
                     title="Next Slide"
@@ -412,8 +421,8 @@ export const BentoGrid = () => {
                     className="flex flex-col justify-between gap-3 h-full flex-grow"
                   >
                     {(honorsSlide === 0 ? awards : participations).map((item, idx) => (
-                      <div 
-                        key={idx} 
+                      <div
+                        key={idx}
                         className="group relative p-2.5 bg-slate-900/60 border border-slate-855 rounded-xl hover:border-amber-500/20 hover:bg-slate-850/40 transition-all duration-300 flex items-start gap-2 flex-1 overflow-hidden"
                       >
                         <span className="text-lg pt-0.5 select-none">{item.icon}</span>
@@ -438,9 +447,8 @@ export const BentoGrid = () => {
                   <button
                     key={dotIdx}
                     onClick={() => setHonorsSlide(dotIdx)}
-                    className={`w-1 h-1 rounded-full transition-all duration-300 ${
-                      dotIdx === honorsSlide ? "w-2.5 bg-amber-400" : "bg-slate-700 hover:bg-slate-650"
-                    }`}
+                    className={`w-1 h-1 rounded-full transition-all duration-300 ${dotIdx === honorsSlide ? "w-2.5 bg-amber-400" : "bg-slate-700 hover:bg-slate-650"
+                      }`}
                   />
                 ))}
               </div>
