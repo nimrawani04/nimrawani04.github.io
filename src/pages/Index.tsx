@@ -15,6 +15,7 @@ import { Folder } from "@/components/Folder";
 import { ProjectMarquee } from "@/components/ProjectMarquee";
 import { BentoGrid } from "@/components/BentoGrid";
 import { ActivityHeatmap } from "@/components/ActivityHeatmap";
+import { MacDesktop } from "@/components/MacDesktop";
 import {
   Home,
   User,
@@ -36,9 +37,10 @@ import {
   Map,
   Cpu,
   Image,
+  Laptop,
 } from "lucide-react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
 const Index = () => {
   const [showGame, setShowGame] = useState(() => new URLSearchParams(window.location.search).has("kitchen") || new URLSearchParams(window.location.search).has("kitchengame"));
@@ -48,11 +50,26 @@ const Index = () => {
   const [showEducationCampus, setShowEducationCampus] = useState(() => new URLSearchParams(window.location.search).has("education") || new URLSearchParams(window.location.search).has("campus"));
   const [showArcadeHub, setShowArcadeHub] = useState(false);
   const [isAboutFolderOpen, setIsAboutFolderOpen] = useState(false);
+  
+  // Default to Pink MacBook desktop as the main portfolio
+  const [viewMode, setViewMode] = useState<"mac" | "classic">(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("view") === "classic") return "classic";
+    if (params.get("view") === "mac") return "mac";
+    const saved = sessionStorage.getItem("preferred_view");
+    if (saved === "mac" || saved === "classic") return saved;
+    return "mac";
+  });
 
-  // Reset scroll and disable main body scrolling when a game is active
+  const handleSetViewMode = (mode: "mac" | "classic") => {
+    sessionStorage.setItem("preferred_view", mode);
+    setViewMode(mode);
+  };
+
+  // Reset scroll and disable main body scrolling when in mac view or a game is active
   useEffect(() => {
     const isAnyGameActive = showGame || showCityQuest || showBugDungeon || showMemoryLab || showEducationCampus;
-    if (isAnyGameActive) {
+    if (isAnyGameActive || viewMode === "mac") {
       window.scrollTo(0, 0);
       document.body.style.overflow = "hidden";
     } else {
@@ -61,7 +78,7 @@ const Index = () => {
     return () => {
       document.body.style.overflow = "unset";
     };
-  }, [showGame, showCityQuest, showBugDungeon, showMemoryLab, showEducationCampus]);
+  }, [showGame, showCityQuest, showBugDungeon, showMemoryLab, showEducationCampus, viewMode]);
 
   const dockItems = [
     { icon: <Home className="w-5 h-5" />, label: "Home", href: "#hero" },
@@ -81,6 +98,11 @@ const Index = () => {
       href: "#journey",
     },
     { icon: <Mail className="w-5 h-5" />, label: "Contact", href: "#contact" },
+    {
+      icon: <Laptop className="w-5 h-5 text-pink-400" />,
+      label: "MacBook OS",
+      onClick: () => handleSetViewMode("mac"),
+    },
     {
       icon: <Gamepad2 className="w-5 h-5" />,
       label: "Arcade",
@@ -110,198 +132,220 @@ const Index = () => {
   }
 
   return (
-    <div className="relative min-h-screen pb-32 overflow-x-clip" style={{ overflowX: "clip" }}>
-      <LetterGlitch
-        glitchColors={[
-          "rgba(99, 230, 190, 0.3)",
-          "rgba(34, 211, 238, 0.3)",
-          "rgba(56, 189, 248, 0.3)",
-        ]}
-        glitchSpeed={60}
-      />
-
-      <div className="relative z-10">
-        {/* Hero Section */}
-        <section
-          id="hero"
-          className="min-h-screen flex items-center justify-center px-6"
-        >
-          <div className="max-w-5xl mx-auto text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
-            >
-              <div className="mb-6">
-                <DecryptedText
-                  text="NIMRA WANI"
-                  className="text-5xl md:text-7xl font-bold text-gradient glow-text mb-4"
-                  speed={30}
-                  maxIterations={8}
-                />
-              </div>
-              <motion.p
-                className="text-xl md:text-2xl text-muted-foreground mb-8"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 1.5, duration: 0.8 }}
-              >
-                Computer Science Student | Full Stack Developer | AI/ML
-                Enthusiast
-              </motion.p>
-              <motion.div
-                className="grid grid-cols-2 gap-3 max-w-sm mx-auto w-full px-4 sm:flex sm:flex-row sm:gap-4 sm:justify-center sm:w-auto sm:px-0"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 2, duration: 0.8 }}
-              >
-                <a
-                  href="https://github.com/nimrawani04"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full sm:w-auto"
-                >
-                  <Button variant="default" size="lg" className="w-full h-12 gap-2 justify-center px-8 py-3 text-sm font-bold">
-                    <FaGithub className="w-5 h-5" />
-                    GitHub
-                  </Button>
-                </a>
-                <a
-                  href="https://linkedin.com/in/nimra-wani-b32438359"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full sm:w-auto"
-                >
-                  <Button variant="outline" size="lg" className="w-full h-12 gap-2 justify-center px-8 py-3 text-sm font-bold">
-                    <FaLinkedin className="w-5 h-5" />
-                    LinkedIn
-                  </Button>
-                </a>
-                <Button
-                  onClick={handleClick}
-                  variant="secondary"
-                  size="lg"
-                  className="w-full h-12 gap-2 justify-center px-8 py-3 text-sm font-bold sm:w-auto"
-                >
-                  <Download className="w-5 h-5" />
-                  Resume
-                </Button>
-                <Button
-                  onClick={() => setIsAboutFolderOpen(true)}
-                  variant="outline"
-                  size="lg"
-                  className="w-full h-12 gap-2 justify-center px-8 py-3 border-cyan-500/30 hover:border-cyan-400 hover:bg-cyan-500/10 text-cyan-400 font-bold transition-all hover:shadow-[0_0_15px_rgba(6,182,212,0.2)] sm:w-auto"
-                >
-                  <FolderOpen className="w-5 h-5 animate-pulse" />
-                  About
-                </Button>
-              </motion.div>
-            </motion.div>
-          </div>
-        </section>
-
-        <Folder isOpen={isAboutFolderOpen} onClose={() => setIsAboutFolderOpen(false)} />
-
-        {/* Projects Section */}
-        <ProjectMarquee
-          onOpenCookingGame={() => setShowGame(true)}
-          onOpenMemoryLab={() => setShowMemoryLab(true)}
-          onOpenBugDungeon={() => setShowBugDungeon(true)}
-          onOpenCityQuest={() => setShowCityQuest(true)}
-          onOpenEducationCampus={() => setShowEducationCampus(true)}
+    <div className={`relative ${viewMode === "mac" ? "h-screen w-screen overflow-hidden" : "min-h-screen overflow-x-clip"}`}>
+      {/* 1. Pink MacBook Desktop View */}
+      {viewMode === "mac" ? (
+        <MacDesktop
+          onOpenArcadeHub={() => setShowArcadeHub(true)}
+          onSwitchToClassic={() => handleSetViewMode("classic")}
         />
+      ) : (
+        /* 2. Classic Portfolio */
+        <div className="relative min-h-screen pb-32 overflow-x-clip" style={{ overflowX: "clip" }}>
+          {/* Floating button to switch to Pink MacBook View */}
+          <motion.button
+            initial={{ opacity: 0, y: -20, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            onClick={() => handleSetViewMode("mac")}
+            className="fixed top-4 right-4 z-50 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pink-500 hover:bg-pink-600 text-white font-bold text-xs shadow-lg shadow-pink-500/25 transition-all hover:scale-105 cursor-pointer backdrop-blur-md"
+          >
+            <span>🌸 MacBook View</span>
+            <span className="text-[10px]">→</span>
+          </motion.button>
 
-        {/* Journey & Credentials Section (Bento Grid Dashboard) */}
-        <section id="journey" className="py-24 bg-muted/10 relative overflow-hidden">
-          <div className="max-w-7xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="space-y-12"
+          <LetterGlitch
+            glitchColors={[
+              "rgba(99, 230, 190, 0.3)",
+              "rgba(34, 211, 238, 0.3)",
+              "rgba(56, 189, 248, 0.3)",
+            ]}
+            glitchSpeed={60}
+          />
+
+          <div className="relative z-10">
+            {/* Hero Section */}
+            <section
+              id="hero"
+              className="min-h-screen flex items-center justify-center px-6"
             >
-              <div className="text-center space-y-4">
-                <h2 className="text-4xl md:text-5xl font-black tracking-tight uppercase text-slate-100">
-                  Credentials & <span className="bg-gradient-to-r from-cyan-400 via-emerald-400 to-indigo-400 bg-clip-text text-transparent">Journey</span>
-                </h2>
-                <p className="text-slate-400 text-sm max-w-2xl mx-auto uppercase tracking-widest font-semibold">
-                  A high-fidelity layout showcasing experience, academics, achievements & certifications
-                </p>
-              </div>
-
-              <BentoGrid />
-
-              <div className="pt-12">
-                <ActivityHeatmap />
-              </div>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* Contact Section */}
-        <section id="contact" className="py-24 px-6 bg-muted/20">
-          <div className="max-w-3xl mx-auto text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-            >
-              <h2 className="text-4xl md:text-5xl font-bold mb-8">
-                Get In <span className="text-gradient">Touch</span>
-              </h2>
-              <p className="text-lg text-muted-foreground mb-12">
-                I'm always open to discussing new projects, creative ideas, or
-                opportunities to be part of your vision.
-              </p>
-
-              <div className="flex flex-col gap-4 items-center">
-                <a href="mailto:nimrawani04@gmail.com">
-                  <Button size="lg" className="gap-2 text-lg px-8">
-                    <Mail className="w-5 h-5" />
-                    nimrawani04@gmail.com
-                  </Button>
-                </a>
-
-                <div className="flex flex-col sm:flex-row gap-4 mt-4 items-center">
+            <div className="max-w-5xl mx-auto text-center">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8 }}
+              >
+                <div className="mb-6">
+                  <DecryptedText
+                    text="NIMRA WANI"
+                    className="text-5xl md:text-7xl font-bold text-gradient glow-text mb-4"
+                    speed={30}
+                    maxIterations={8}
+                  />
+                </div>
+                <motion.p
+                  className="text-xl md:text-2xl text-muted-foreground mb-8"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 1.5, duration: 0.8 }}
+                >
+                  Computer Science Student | Full Stack Developer | AI/ML
+                  Enthusiast
+                </motion.p>
+                <motion.div
+                  className="grid grid-cols-2 gap-3 max-w-sm mx-auto w-full px-4 sm:flex sm:flex-row sm:gap-4 sm:justify-center sm:w-auto sm:px-0"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 2, duration: 0.8 }}
+                >
                   <a
                     href="https://github.com/nimrawani04"
                     target="_blank"
                     rel="noopener noreferrer"
+                    className="w-full sm:w-auto"
                   >
-                    <Button variant="outline" size="lg" className="gap-2 px-6">
+                    <Button variant="default" size="lg" className="w-full h-12 gap-2 justify-center px-8 py-3 text-sm font-bold">
                       <FaGithub className="w-5 h-5" />
-                      github.com/nimrawani04
+                      GitHub
                     </Button>
                   </a>
                   <a
                     href="https://linkedin.com/in/nimra-wani-b32438359"
                     target="_blank"
                     rel="noopener noreferrer"
+                    className="w-full sm:w-auto"
                   >
-                    <Button variant="outline" size="lg" className="gap-2 px-6">
+                    <Button variant="outline" size="lg" className="w-full h-12 gap-2 justify-center px-8 py-3 text-sm font-bold">
                       <FaLinkedin className="w-5 h-5" />
-                      linkedin.com/in/nimra-wani
+                      LinkedIn
                     </Button>
                   </a>
+                  <Button
+                    onClick={handleClick}
+                    variant="secondary"
+                    size="lg"
+                    className="w-full h-12 gap-2 justify-center px-8 py-3 text-sm font-bold sm:w-auto"
+                  >
+                    <Download className="w-5 h-5" />
+                    Resume
+                  </Button>
+                  <Button
+                    onClick={() => setIsAboutFolderOpen(true)}
+                    variant="outline"
+                    size="lg"
+                    className="w-full h-12 gap-2 justify-center px-8 py-3 border-cyan-500/30 hover:border-cyan-400 hover:bg-cyan-500/10 text-cyan-400 font-bold transition-all hover:shadow-[0_0_15px_rgba(6,182,212,0.2)] sm:w-auto"
+                  >
+                    <FolderOpen className="w-5 h-5 animate-pulse" />
+                    About
+                  </Button>
+                </motion.div>
+              </motion.div>
+            </div>
+          </section>
+
+          <Folder isOpen={isAboutFolderOpen} onClose={() => setIsAboutFolderOpen(false)} />
+
+          {/* Projects Section */}
+          <ProjectMarquee
+            onOpenCookingGame={() => setShowGame(true)}
+            onOpenMemoryLab={() => setShowMemoryLab(true)}
+            onOpenBugDungeon={() => setShowBugDungeon(true)}
+            onOpenCityQuest={() => setShowCityQuest(true)}
+            onOpenEducationCampus={() => setShowEducationCampus(true)}
+          />
+
+          {/* Journey & Credentials Section (Bento Grid Dashboard) */}
+          <section id="journey" className="py-24 bg-muted/10 relative overflow-hidden">
+            <div className="max-w-7xl mx-auto">
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6 }}
+                className="space-y-12"
+              >
+                <div className="text-center space-y-4">
+                  <h2 className="text-4xl md:text-5xl font-black tracking-tight uppercase text-slate-100">
+                    Credentials & <span className="bg-gradient-to-r from-cyan-400 via-emerald-400 to-indigo-400 bg-clip-text text-transparent">Journey</span>
+                  </h2>
+                  <p className="text-slate-400 text-sm max-w-2xl mx-auto uppercase tracking-widest font-semibold">
+                    A high-fidelity layout showcasing experience, academics, achievements & certifications
+                  </p>
                 </div>
-              </div>
-            </motion.div>
-          </div>
-        </section>
 
-        {/* Footer */}
-        <footer className="py-8 px-6 border-t border-border/50">
-          <div className="max-w-7xl mx-auto text-center text-muted-foreground">
-            <p>
-              © 2026 Nimra Wani.
-            </p>
-          </div>
-        </footer>
+                <BentoGrid />
+
+                <div className="pt-12">
+                  <ActivityHeatmap />
+                </div>
+              </motion.div>
+            </div>
+          </section>
+
+          {/* Contact Section */}
+          <section id="contact" className="py-24 px-6 bg-muted/20">
+            <div className="max-w-3xl mx-auto text-center">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6 }}
+              >
+                <h2 className="text-4xl md:text-5xl font-bold mb-8">
+                  Get In <span className="text-gradient">Touch</span>
+                </h2>
+                <p className="text-lg text-muted-foreground mb-12">
+                  I'm always open to discussing new projects, creative ideas, or
+                  opportunities to be part of your vision.
+                </p>
+
+                <div className="flex flex-col gap-4 items-center">
+                  <a href="mailto:nimrawani04@gmail.com">
+                    <Button size="lg" className="gap-2 text-lg px-8">
+                      <Mail className="w-5 h-5" />
+                      nimrawani04@gmail.com
+                    </Button>
+                  </a>
+
+                  <div className="flex flex-col sm:flex-row gap-4 mt-4 items-center">
+                    <a
+                      href="https://github.com/nimrawani04"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Button variant="outline" size="lg" className="gap-2 px-6">
+                        <FaGithub className="w-5 h-5" />
+                        github.com/nimrawani04
+                      </Button>
+                    </a>
+                    <a
+                      href="https://linkedin.com/in/nimra-wani-b32438359"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Button variant="outline" size="lg" className="gap-2 px-6">
+                        <FaLinkedin className="w-5 h-5" />
+                        linkedin.com/in/nimra-wani
+                      </Button>
+                    </a>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          </section>
+
+          {/* Footer */}
+          <footer className="py-8 px-6 border-t border-border/50">
+            <div className="max-w-7xl mx-auto text-center text-muted-foreground">
+              <p>
+                © 2026 Nimra Wani.
+              </p>
+            </div>
+          </footer>
+        </div>
       </div>
+    )}
 
-      {showArcadeHub && (
+    {showArcadeHub && (
         <div className="fixed inset-0 z-50 flex sm:items-center items-start justify-center bg-slate-950/85 backdrop-blur-md p-4 sm:p-6 overflow-y-auto">
           <motion.div 
             initial={{ scale: 0.95, opacity: 0 }}
@@ -465,7 +509,7 @@ const Index = () => {
         </div>
       )}
 
-      {!showArcadeHub && <Dock items={dockItems} />}
+      {!showArcadeHub && viewMode === "classic" && <Dock items={dockItems} />}
     </div>
   );
 };

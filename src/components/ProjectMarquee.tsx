@@ -62,7 +62,7 @@ const featuredProjects: ProjectItem[] = [
     id: "bis-ai",
     title: "BIS AI",
     subtitle: "Product Safety & Standards Verification Assistant",
-    badge: "Hackathon Winner",
+    badge: "FOSS Hackathon",
     category: "AI & ML",
     summary: "AI product verification platform with multilingual RAG queries and offline-first PWA architecture.",
     description: [

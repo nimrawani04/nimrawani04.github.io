@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect, useCallback, memo } from "react";
+import { useState, useMemo, useRef, useEffect, memo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   Calendar, 
@@ -10,7 +10,6 @@ import {
   X, 
   Layers, 
   Image as ImageIcon,
-  Grid,
   Info
 } from "lucide-react";
 
@@ -58,7 +57,7 @@ const LazyImage = memo(({ src, alt, className }: { src: string; alt: string; cla
   }, []);
 
   return (
-    <div ref={imgRef} className={`${className ?? ''} bg-slate-800/60`}>
+    <div ref={imgRef} className={`${className ?? ''} bg-pink-100/60`}>
       {isVisible && (
         <img
           src={src}
@@ -76,43 +75,7 @@ const LazyImage = memo(({ src, alt, className }: { src: string; alt: string; cla
   );
 });
 
-// Memoized photo card — prevents re-render of ALL cards when one favorite toggles
-const PhotoCard = memo(({ photo, index, isFavorite, onOpenLightbox, onToggleFavorite }: {
-  photo: Photo;
-  index: number;
-  isFavorite: boolean;
-  onOpenLightbox: (index: number) => void;
-  onToggleFavorite: (id: string, e: React.MouseEvent) => void;
-}) => {
-  return (
-    <div
-      onClick={() => onOpenLightbox(index)}
-      className="group relative aspect-square bg-slate-900 rounded-xl border border-slate-800/50 overflow-hidden cursor-zoom-in shadow-lg"
-    >
-      {/* Hover Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-10 flex flex-col justify-end p-3 text-left">
-        <span className="text-xs font-bold text-white line-clamp-1">{photo.title}</span>
-        <span className="text-[9px] text-slate-300 font-semibold">{photo.albumName}</span>
-      </div>
-
-      {/* Favorite Badge */}
-      <button
-        onClick={(e) => onToggleFavorite(photo.id, e)}
-        className="absolute top-2 right-2 p-1.5 rounded-full bg-black/40 border border-white/10 text-white hover:bg-black/60 transition-colors z-20"
-      >
-        <Heart 
-          className={`w-3.5 h-3.5 ${isFavorite ? "fill-red-500 text-red-500" : "text-slate-300"}`} 
-        />
-      </button>
-
-      <LazyImage 
-        src={photo.src} 
-        alt={photo.title}
-        className="w-full h-full"
-      />
-    </div>
-  );
-});
+LazyImage.displayName = "LazyImage";
 
 interface Photo {
   id: string;
@@ -408,7 +371,7 @@ export const GalleryView = () => {
   const [galleryTab, setGalleryTab] = useState<"library" | "albums" | "favorites" | "search">("library");
   const [selectedAlbumId, setSelectedAlbumId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [favorites, setFavorites] = useState<string[]>(["kcet3", "cursor1"]); // Pre-populate some favorites for excellent UX
+  const [favorites, setFavorites] = useState<string[]>(["kcet3", "cursor1"]);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [lightboxList, setLightboxList] = useState<Photo[]>([]);
 
@@ -421,7 +384,6 @@ export const GalleryView = () => {
       }
       groups[photo.date].push(photo);
     });
-    // Order of dates as requested
     const orderedDates = [
       "18th October 2026",
       "1st August 2026",
@@ -515,20 +477,20 @@ export const GalleryView = () => {
   }, [selectedAlbumId]);
 
   return (
-    <div className="flex flex-col h-full bg-slate-950/40 text-slate-100 font-sans rounded-2xl overflow-hidden relative border border-slate-800/40">
+    <div className="flex flex-col h-full bg-pink-50/50 text-slate-800 font-sans rounded-2xl overflow-hidden relative border border-pink-200/80">
       
-      {/* iOS Top Bar Navigation (Inside modal container) */}
-      <div className="flex items-center justify-between px-6 py-4 bg-slate-900/60 border-b border-slate-800/60 backdrop-blur-md sticky top-0 z-30">
+      {/* Top Bar Navigation */}
+      <div className="flex items-center justify-between px-6 py-4 bg-white/85 border-b border-pink-200/70 backdrop-blur-md sticky top-0 z-30">
         <div>
           <h2 className="text-xl font-extrabold tracking-tight flex items-center gap-2">
-            <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-pink-600 via-rose-500 to-pink-500 bg-clip-text text-transparent">
               {galleryTab === "library" && "Photos Library"}
               {galleryTab === "albums" && (selectedAlbumId ? selectedAlbum?.name : "Albums")}
               {galleryTab === "favorites" && "Favorites"}
               {galleryTab === "search" && "Search Gallery"}
             </span>
           </h2>
-          <p className="text-[10px] text-slate-400 uppercase tracking-widest font-semibold mt-0.5">
+          <p className="text-[10px] text-pink-600/70 uppercase tracking-widest font-semibold mt-0.5">
             {galleryTab === "library" && "Moments Timeline"}
             {galleryTab === "albums" && (selectedAlbumId ? "Collection detail" : "My Collections")}
             {galleryTab === "favorites" && "Bookmarked photos"}
@@ -540,7 +502,7 @@ export const GalleryView = () => {
         {galleryTab === "albums" && selectedAlbumId && (
           <button
             onClick={() => setSelectedAlbumId(null)}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-slate-800 hover:bg-slate-700/80 border border-slate-700 text-cyan-400 rounded-lg transition-all"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-pink-100 hover:bg-pink-200 border border-pink-200 text-pink-700 rounded-xl transition-all"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
             Back to Albums
@@ -565,12 +527,12 @@ export const GalleryView = () => {
               {dateGroups.map((group) => (
                 <div key={group.date} className="space-y-3">
                   {/* Sticky Date Title */}
-                  <div className="flex items-center justify-between border-b border-slate-900/60 pb-1 pt-2 sticky top-0 bg-slate-950/10 backdrop-blur-xs z-10">
-                    <span className="text-sm font-black text-slate-200 tracking-wide flex items-center gap-2">
-                      <Calendar className="w-4 h-4 text-cyan-400" />
+                  <div className="flex items-center justify-between border-b border-pink-200/70 pb-1 pt-2 sticky top-0 bg-pink-50/90 backdrop-blur-xs z-10">
+                    <span className="text-sm font-black text-slate-800 tracking-wide flex items-center gap-2">
+                      <Calendar className="w-4 h-4 text-pink-500" />
                       {group.date}
                     </span>
-                    <span className="text-[10px] font-bold text-slate-400 bg-slate-900/80 px-2 py-0.5 rounded-full border border-slate-800/40">
+                    <span className="text-[10px] font-bold text-pink-700 bg-pink-100 px-2 py-0.5 rounded-full border border-pink-200">
                       {group.photos.length} Photo{group.photos.length > 1 ? "s" : ""}
                     </span>
                   </div>
@@ -581,21 +543,21 @@ export const GalleryView = () => {
                       <div
                         key={photo.id}
                         onClick={() => openLightbox(group.photos, index)}
-                        className="group relative aspect-square bg-slate-900 rounded-xl border border-slate-800/50 overflow-hidden cursor-zoom-in shadow-lg hover:scale-[1.02] transition-transform duration-200"
+                        className="group relative aspect-square bg-white rounded-2xl border border-pink-200/80 overflow-hidden cursor-zoom-in shadow-xs hover:shadow-md hover:shadow-pink-200/60 hover:scale-[1.02] transition-all duration-200"
                       >
                         {/* Hover Overlay */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 flex flex-col justify-end p-3 text-left">
+                        <div className="absolute inset-0 bg-gradient-to-t from-pink-950/80 via-pink-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 flex flex-col justify-end p-3 text-left">
                           <span className="text-xs font-bold text-white line-clamp-1">{photo.title}</span>
-                          <span className="text-[9px] text-slate-300 font-semibold">{photo.albumName}</span>
+                          <span className="text-[9px] text-pink-200 font-semibold">{photo.albumName}</span>
                         </div>
 
                         {/* Favorite Badge */}
                         <button
                           onClick={(e) => toggleFavorite(photo.id, e)}
-                          className="absolute top-2 right-2 p-1.5 rounded-full bg-black/40 border border-white/10 text-white hover:bg-black/60 transition-all z-20"
+                          className="absolute top-2 right-2 p-1.5 rounded-full bg-white/80 border border-pink-200/70 text-slate-700 hover:bg-white transition-all z-20 shadow-xs"
                         >
                           <Heart 
-                            className={`w-3.5 h-3.5 ${favorites.includes(photo.id) ? "fill-red-500 text-red-500" : "text-slate-300"}`} 
+                            className={`w-3.5 h-3.5 ${favorites.includes(photo.id) ? "fill-pink-500 text-pink-500" : "text-pink-300"}`} 
                           />
                         </button>
 
@@ -622,25 +584,22 @@ export const GalleryView = () => {
               transition={{ duration: 0.2 }}
             >
               {!selectedAlbumId ? (
-                /* Album Grid (iOS Albums mockup) */
+                /* Album Grid */
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between border-b border-slate-900/60 pb-1.5">
-                    <span className="text-xs font-black text-slate-400 uppercase tracking-widest">My Albums</span>
-                    <span className="text-[10px] text-slate-500 font-bold">{albums.length} Albums</span>
+                  <div className="flex items-center justify-between border-b border-pink-200/70 pb-1.5">
+                    <span className="text-xs font-black text-pink-900 uppercase tracking-widest">My Albums</span>
+                    <span className="text-[10px] text-pink-600 font-bold bg-pink-100 px-2 py-0.5 rounded-full border border-pink-200">{albums.length} Albums</span>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-5">
+                  <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-4">
                     {albums.map((album) => (
                       <div
                         key={album.id}
                         onClick={() => setSelectedAlbumId(album.id)}
                         className="group flex flex-col cursor-pointer text-left hover:-translate-y-1 transition-transform duration-200"
                       >
-                        {/* iOS Stack/Cover Design */}
-                        <div className="relative aspect-square bg-slate-900 rounded-2xl border border-slate-800/80 overflow-hidden shadow-md group-hover:shadow-cyan-950/20 group-hover:border-cyan-500/20 transition-all duration-300">
-                          
-                          {/* Folder/Album Stack Visual Effect */}
-                          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/50 via-transparent to-transparent z-10" />
+                        <div className="relative aspect-square bg-white rounded-2xl border border-pink-200/90 overflow-hidden shadow-sm group-hover:shadow-md group-hover:shadow-pink-200/50 group-hover:border-pink-300 transition-all duration-300">
+                          <div className="absolute inset-0 bg-gradient-to-t from-pink-950/40 via-transparent to-transparent z-10" />
 
                           <LazyImage
                             src={album.coverImage}
@@ -648,17 +607,15 @@ export const GalleryView = () => {
                             className="w-full h-full"
                           />
 
-                          {/* Photos indicator badge */}
-                          <div className="absolute bottom-2.5 right-2.5 px-2 py-0.5 bg-black/60 rounded-full text-[9px] font-bold text-slate-300 border border-white/5 backdrop-blur-xs flex items-center gap-1 z-20">
+                          <div className="absolute bottom-2.5 right-2.5 px-2 py-0.5 bg-white/90 rounded-full text-[9px] font-bold text-pink-700 border border-pink-200 backdrop-blur-xs flex items-center gap-1 z-20 shadow-xs">
                             <Layers className="w-2.5 h-2.5" />
                             {album.photoCount}
                           </div>
                         </div>
 
-                        {/* Title & Count Info (iOS details below card) */}
                         <div className="mt-2.5 px-1">
-                          <h4 className="text-xs font-bold text-slate-200 group-hover:text-cyan-400 transition-colors line-clamp-1">{album.name}</h4>
-                          <p className="text-[10px] text-slate-400 font-medium mt-0.5">{album.photoCount} Photos</p>
+                          <h4 className="text-xs font-bold text-slate-800 group-hover:text-pink-600 transition-colors line-clamp-1">{album.name}</h4>
+                          <p className="text-[10px] text-pink-600/70 font-semibold mt-0.5">{album.photoCount} Photos</p>
                         </div>
                       </div>
                     ))}
@@ -667,33 +624,30 @@ export const GalleryView = () => {
               ) : (
                 /* Album Details View */
                 <div className="space-y-4">
-                  <div className="flex items-center gap-2 text-xs font-bold text-slate-400 pb-2 border-b border-slate-900/60">
-                    <span className="text-cyan-400">Albums</span>
+                  <div className="flex items-center gap-2 text-xs font-bold text-pink-700 pb-2 border-b border-pink-200/70">
+                    <span className="text-pink-500 cursor-pointer" onClick={() => setSelectedAlbumId(null)}>Albums</span>
                     <span>/</span>
-                    <span className="text-slate-200">{selectedAlbum?.name}</span>
+                    <span className="text-slate-800">{selectedAlbum?.name}</span>
                   </div>
 
-                  {/* Grid */}
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
                     {albumPhotos.map((photo, index) => (
                       <div
                         key={photo.id}
                         onClick={() => openLightbox(albumPhotos, index)}
-                        className="group relative aspect-square bg-slate-900 rounded-xl border border-slate-800/60 overflow-hidden cursor-zoom-in shadow-md hover:scale-[1.02] transition-transform duration-200"
+                        className="group relative aspect-square bg-white rounded-2xl border border-pink-200/80 overflow-hidden cursor-zoom-in shadow-xs hover:shadow-md hover:shadow-pink-200/50 hover:scale-[1.02] transition-transform duration-200"
                       >
-                        {/* Hover Overlay */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 flex flex-col justify-end p-3 text-left">
+                        <div className="absolute inset-0 bg-gradient-to-t from-pink-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 flex flex-col justify-end p-3 text-left">
                           <span className="text-xs font-bold text-white line-clamp-1">{photo.title}</span>
-                          <span className="text-[9px] text-slate-300 font-semibold">{photo.date}</span>
+                          <span className="text-[9px] text-pink-200 font-semibold">{photo.date}</span>
                         </div>
 
-                        {/* Favorite Badge */}
                         <button
                           onClick={(e) => toggleFavorite(photo.id, e)}
-                          className="absolute top-2 right-2 p-1.5 rounded-full bg-black/40 border border-white/10 text-white hover:bg-black/60 transition-all z-20"
+                          className="absolute top-2 right-2 p-1.5 rounded-full bg-white/80 border border-pink-200/70 text-slate-700 hover:bg-white transition-all z-20 shadow-xs"
                         >
                           <Heart 
-                            className={`w-3.5 h-3.5 ${favorites.includes(photo.id) ? "fill-red-500 text-red-500" : "text-slate-300"}`} 
+                            className={`w-3.5 h-3.5 ${favorites.includes(photo.id) ? "fill-pink-500 text-pink-500" : "text-pink-300"}`} 
                           />
                         </button>
 
@@ -721,37 +675,33 @@ export const GalleryView = () => {
               className="space-y-4"
             >
               {favoritePhotos.length === 0 ? (
-                /* Empty state */
-                <div className="flex flex-col items-center justify-center py-16 text-slate-500 space-y-3">
-                  <div className="p-4 rounded-full bg-slate-900 border border-slate-800/80 text-slate-400">
-                    <FolderHeart className="w-8 h-8 opacity-60" />
+                <div className="flex flex-col items-center justify-center py-16 text-pink-400 space-y-3">
+                  <div className="p-4 rounded-full bg-pink-100 border border-pink-200 text-pink-500">
+                    <FolderHeart className="w-8 h-8 opacity-80" />
                   </div>
                   <div className="text-center">
-                    <p className="text-sm font-bold text-slate-300">No Favorites Yet</p>
-                    <p className="text-xs text-slate-500 mt-1 max-w-[260px]">Tap the heart icon on any photo in the library to save your favorite project moments here.</p>
+                    <p className="text-sm font-bold text-slate-800">No Favorites Yet</p>
+                    <p className="text-xs text-pink-600/70 mt-1 max-w-[260px]">Tap the heart icon on any photo in the library to save your favorite project moments here.</p>
                   </div>
                 </div>
               ) : (
-                /* Favorites Grid */
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
                   {favoritePhotos.map((photo, index) => (
                     <div
                       key={photo.id}
                       onClick={() => openLightbox(favoritePhotos, index)}
-                      className="group relative aspect-square bg-slate-900 rounded-xl border border-slate-800/60 overflow-hidden cursor-zoom-in shadow-md hover:scale-[1.02] transition-transform duration-200"
+                      className="group relative aspect-square bg-white rounded-2xl border border-pink-200/80 overflow-hidden cursor-zoom-in shadow-xs hover:shadow-md hover:shadow-pink-200/50 hover:scale-[1.02] transition-transform duration-200"
                     >
-                      {/* Hover Overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 flex flex-col justify-end p-3 text-left">
+                      <div className="absolute inset-0 bg-gradient-to-t from-pink-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 flex flex-col justify-end p-3 text-left">
                         <span className="text-xs font-bold text-white line-clamp-1">{photo.title}</span>
-                        <span className="text-[9px] text-slate-300 font-semibold">{photo.albumName}</span>
+                        <span className="text-[9px] text-pink-200 font-semibold">{photo.albumName}</span>
                       </div>
 
-                      {/* Remove Favorite Button */}
                       <button
                         onClick={(e) => toggleFavorite(photo.id, e)}
-                        className="absolute top-2 right-2 p-1.5 rounded-full bg-black/60 border border-white/10 text-red-500 hover:bg-black/85 transition-all z-20"
+                        className="absolute top-2 right-2 p-1.5 rounded-full bg-white/90 border border-pink-200 text-pink-500 hover:bg-white transition-all z-20 shadow-xs"
                       >
-                        <Heart className="w-3.5 h-3.5 fill-red-500 text-red-500" />
+                        <Heart className="w-3.5 h-3.5 fill-pink-500 text-pink-500" />
                       </button>
 
                       <LazyImage 
@@ -778,18 +728,18 @@ export const GalleryView = () => {
             >
               {/* Search input container */}
               <div className="relative">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-pink-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   placeholder="Search by title, event, technology or date..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-10 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs font-medium placeholder-slate-500 text-slate-200 outline-none focus:border-cyan-500/50 transition-colors focus:ring-1 focus:ring-cyan-500/20"
+                  className="w-full pl-10 pr-10 py-2.5 bg-white border border-pink-200 rounded-xl text-xs font-medium placeholder-pink-400 text-slate-800 outline-none focus:border-pink-400 transition-colors focus:ring-2 focus:ring-pink-100"
                 />
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery("")}
-                    className="p-1 text-slate-400 hover:text-slate-200 absolute right-3 top-1/2 -translate-y-1/2"
+                    className="p-1 text-pink-400 hover:text-pink-600 absolute right-3 top-1/2 -translate-y-1/2"
                   >
                     <X className="w-3 h-3" />
                   </button>
@@ -797,15 +747,13 @@ export const GalleryView = () => {
               </div>
 
               {searchedPhotos.length === 0 ? (
-                /* Search empty state */
-                <div className="flex flex-col items-center justify-center py-16 text-slate-500 space-y-2">
-                  <p className="text-sm font-bold text-slate-400">No Matches Found</p>
-                  <p className="text-xs text-slate-600">Try searching for keywords like "synertech", "cursor", "winning", or "FOSS"</p>
+                <div className="flex flex-col items-center justify-center py-16 text-pink-400 space-y-2">
+                  <p className="text-sm font-bold text-slate-800">No Matches Found</p>
+                  <p className="text-xs text-pink-600/70">Try searching for keywords like &quot;synertech&quot;, &quot;cursor&quot;, &quot;IoT&quot;, or &quot;FOSS&quot;</p>
                 </div>
               ) : (
-                /* Search Results */
                 <div className="space-y-3">
-                  <p className="text-[10px] text-slate-500 uppercase tracking-wider font-bold">
+                  <p className="text-[10px] text-pink-600 uppercase tracking-wider font-bold">
                     Found {searchedPhotos.length} Match{searchedPhotos.length > 1 ? "es" : ""}
                   </p>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
@@ -813,21 +761,19 @@ export const GalleryView = () => {
                       <div
                         key={photo.id}
                         onClick={() => openLightbox(searchedPhotos, index)}
-                        className="group relative aspect-square bg-slate-900 rounded-xl border border-slate-800/60 overflow-hidden cursor-zoom-in shadow-md hover:scale-[1.02] transition-transform duration-200"
+                        className="group relative aspect-square bg-white rounded-2xl border border-pink-200/80 overflow-hidden cursor-zoom-in shadow-xs hover:shadow-md hover:shadow-pink-200/50 hover:scale-[1.02] transition-transform duration-200"
                       >
-                        {/* Hover Overlay */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 flex flex-col justify-end p-3 text-left">
+                        <div className="absolute inset-0 bg-gradient-to-t from-pink-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 flex flex-col justify-end p-3 text-left">
                           <span className="text-xs font-bold text-white line-clamp-1">{photo.title}</span>
-                          <span className="text-[9px] text-slate-300 font-semibold">{photo.albumName}</span>
+                          <span className="text-[9px] text-pink-200 font-semibold">{photo.albumName}</span>
                         </div>
 
-                        {/* Favorite Badge */}
                         <button
                           onClick={(e) => toggleFavorite(photo.id, e)}
-                          className="absolute top-2 right-2 p-1.5 rounded-full bg-black/40 border border-white/10 text-white hover:bg-black/60 transition-all z-20"
+                          className="absolute top-2 right-2 p-1.5 rounded-full bg-white/80 border border-pink-200/70 text-slate-700 hover:bg-white transition-all z-20 shadow-xs"
                         >
                           <Heart 
-                            className={`w-3.5 h-3.5 ${favorites.includes(photo.id) ? "fill-red-500 text-red-500" : "text-slate-300"}`} 
+                            className={`w-3.5 h-3.5 ${favorites.includes(photo.id) ? "fill-pink-500 text-pink-500" : "text-pink-300"}`} 
                           />
                         </button>
 
@@ -847,11 +793,11 @@ export const GalleryView = () => {
         </AnimatePresence>
       </div>
 
-      {/* iOS-style Bottom Tab Bar Navigation */}
-      <div className="mt-auto px-6 py-3 bg-slate-950/80 border-t border-slate-900 backdrop-blur-md flex items-center justify-around text-slate-400 select-none z-30">
+      {/* Bottom Tab Bar Navigation */}
+      <div className="mt-auto px-6 py-3 bg-white/90 border-t border-pink-200/80 backdrop-blur-md flex items-center justify-around text-slate-500 select-none z-30">
         <button
           onClick={() => { setGalleryTab("library"); setSelectedAlbumId(null); }}
-          className={`flex flex-col items-center gap-1 transition-colors ${galleryTab === "library" ? "text-cyan-400" : "hover:text-slate-200"}`}
+          className={`flex flex-col items-center gap-1 transition-colors ${galleryTab === "library" ? "text-pink-600 font-bold" : "hover:text-pink-500"}`}
         >
           <ImageIcon className="w-4 h-4" />
           <span className="text-[9px] font-bold tracking-wider">Library</span>
@@ -859,7 +805,7 @@ export const GalleryView = () => {
 
         <button
           onClick={() => { setGalleryTab("albums"); setSelectedAlbumId(null); }}
-          className={`flex flex-col items-center gap-1 transition-colors ${galleryTab === "albums" ? "text-cyan-400" : "hover:text-slate-200"}`}
+          className={`flex flex-col items-center gap-1 transition-colors ${galleryTab === "albums" ? "text-pink-600 font-bold" : "hover:text-pink-500"}`}
         >
           <Layers className="w-4 h-4" />
           <span className="text-[9px] font-bold tracking-wider">Albums</span>
@@ -867,12 +813,12 @@ export const GalleryView = () => {
 
         <button
           onClick={() => { setGalleryTab("favorites"); setSelectedAlbumId(null); }}
-          className={`flex flex-col items-center gap-1 transition-colors ${galleryTab === "favorites" ? "text-cyan-400" : "hover:text-slate-200"}`}
+          className={`flex flex-col items-center gap-1 transition-colors ${galleryTab === "favorites" ? "text-pink-600 font-bold" : "hover:text-pink-500"}`}
         >
           <div className="relative">
             <Heart className="w-4 h-4" />
             {favoritePhotos.length > 0 && (
-              <span className="absolute -top-1 -right-1 w-1.5 h-1.5 bg-red-500 rounded-full animate-ping" />
+              <span className="absolute -top-1 -right-1 w-1.5 h-1.5 bg-pink-500 rounded-full animate-ping" />
             )}
           </div>
           <span className="text-[9px] font-bold tracking-wider">Favorites</span>
@@ -880,44 +826,42 @@ export const GalleryView = () => {
 
         <button
           onClick={() => { setGalleryTab("search"); setSelectedAlbumId(null); }}
-          className={`flex flex-col items-center gap-1 transition-colors ${galleryTab === "search" ? "text-cyan-400" : "hover:text-slate-200"}`}
+          className={`flex flex-col items-center gap-1 transition-colors ${galleryTab === "search" ? "text-pink-600 font-bold" : "hover:text-pink-500"}`}
         >
           <Search className="w-4 h-4" />
           <span className="text-[9px] font-bold tracking-wider">Search</span>
         </button>
       </div>
 
-      {/* FULL-SCREEN LIGHTBOX MODAL (iOS immersive slideshow style) */}
+      {/* LIGHTBOX MODAL */}
       <AnimatePresence>
         {currentLightboxPhoto && lightboxIndex !== null && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex flex-col justify-between bg-black/98 backdrop-blur-2xl p-4 md:p-6"
+            className="fixed inset-0 z-50 flex flex-col justify-between bg-slate-950/95 backdrop-blur-2xl p-4 md:p-6"
           >
             {/* Top Toolbar */}
-            <div className="flex items-center justify-between py-3 px-4 text-slate-300">
+            <div className="flex items-center justify-between py-3 px-4 text-pink-100">
               <div className="flex flex-col text-left">
-                <span className="text-[10px] font-bold tracking-widest text-slate-500 uppercase">{currentLightboxPhoto.albumName}</span>
-                <span className="text-xs font-bold text-slate-300">{currentLightboxPhoto.date}</span>
+                <span className="text-[10px] font-bold tracking-widest text-pink-400 uppercase">{currentLightboxPhoto.albumName}</span>
+                <span className="text-xs font-bold text-white">{currentLightboxPhoto.date}</span>
               </div>
 
               <div className="flex items-center gap-3">
-                {/* Favorite Action inside Lightbox */}
                 <button
                   onClick={() => toggleFavorite(currentLightboxPhoto.id)}
-                  className="p-2 rounded-full bg-slate-900/60 border border-slate-800/80 hover:bg-slate-800 text-slate-300 transition-colors"
+                  className="p-2 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 text-pink-300 transition-colors"
                 >
                   <Heart 
-                    className={`w-4 h-4 ${favorites.includes(currentLightboxPhoto.id) ? "fill-red-500 text-red-500" : "text-slate-400 hover:text-white"}`} 
+                    className={`w-4 h-4 ${favorites.includes(currentLightboxPhoto.id) ? "fill-pink-500 text-pink-500" : "text-pink-200"}`} 
                   />
                 </button>
 
-                {/* Close Button */}
                 <button
                   onClick={() => setLightboxIndex(null)}
-                  className="p-2 rounded-full bg-slate-900/60 border border-slate-800/80 hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition-colors"
+                  className="p-2 rounded-full bg-white/10 border border-white/20 hover:bg-pink-500/30 text-white transition-colors"
                   title="Close Lightbox"
                 >
                   <X className="w-4 h-4" />
@@ -925,20 +869,17 @@ export const GalleryView = () => {
               </div>
             </div>
 
-            {/* Immersive Photo Viewer Layout with Side Navigation */}
+            {/* Immersive Photo Viewer */}
             <div className="flex-grow flex items-center justify-between relative overflow-hidden px-4 md:px-12 my-auto">
-              
-              {/* Left Arrow */}
               {lightboxList.length > 1 && (
                 <button
                   onClick={(e) => navigateLightbox("prev", e)}
-                  className="absolute left-4 z-25 p-3 rounded-full bg-slate-900/50 hover:bg-slate-900 border border-slate-800/40 text-slate-300 hover:text-white transition-all shadow-md group active:scale-95"
+                  className="absolute left-4 z-25 p-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-all shadow-md group active:scale-95"
                 >
                   <ChevronLeft className="w-5 h-5 group-hover:-translate-x-0.5 transition-transform" />
                 </button>
               )}
 
-              {/* Main Photo viewport */}
               <div className="w-full h-full max-h-[60vh] flex items-center justify-center">
                 <motion.img
                   key={currentLightboxPhoto.id}
@@ -948,37 +889,35 @@ export const GalleryView = () => {
                   transition={{ type: "spring", stiffness: 300, damping: 25 }}
                   src={currentLightboxPhoto.src}
                   alt={currentLightboxPhoto.title}
-                  className="max-w-full max-h-full object-contain rounded-xl shadow-[0_0_50px_rgba(0,0,0,0.8)] border border-slate-900 select-none"
+                  className="max-w-full max-h-full object-contain rounded-xl shadow-[0_0_50px_rgba(244,114,182,0.25)] border border-pink-400/20 select-none"
                 />
               </div>
 
-              {/* Right Arrow */}
               {lightboxList.length > 1 && (
                 <button
                   onClick={(e) => navigateLightbox("next", e)}
-                  className="absolute right-4 z-25 p-3 rounded-full bg-slate-900/50 hover:bg-slate-900 border border-slate-800/40 text-slate-300 hover:text-white transition-all shadow-md group active:scale-95"
+                  className="absolute right-4 z-25 p-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-all shadow-md group active:scale-95"
                 >
                   <ChevronRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
                 </button>
               )}
             </div>
 
-            {/* Bottom Photo Metadata & Sub-slider navigation */}
-            <div className="py-4 px-6 bg-slate-950/80 border-t border-slate-900/80 max-w-2xl mx-auto w-full rounded-2xl mb-2 backdrop-blur-md">
+            {/* Bottom Metadata */}
+            <div className="py-4 px-6 bg-pink-950/80 border border-pink-500/20 max-w-2xl mx-auto w-full rounded-2xl mb-2 backdrop-blur-md text-pink-100">
               <div className="flex gap-3 text-left items-start">
-                <div className="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 mt-1">
+                <div className="p-2.5 rounded-xl bg-pink-500/20 border border-pink-400/30 text-pink-300 mt-1">
                   <Info className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-100">{currentLightboxPhoto.title}</h3>
+                  <h3 className="text-sm font-bold text-white">{currentLightboxPhoto.title}</h3>
                   {currentLightboxPhoto.description && (
-                    <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">{currentLightboxPhoto.description}</p>
+                    <p className="text-[11px] text-pink-200 mt-1 leading-relaxed">{currentLightboxPhoto.description}</p>
                   )}
                 </div>
               </div>
               
-              {/* Photo position indicator */}
-              <div className="flex items-center justify-center gap-1.5 mt-4 text-[10px] font-bold text-slate-500">
+              <div className="flex items-center justify-center gap-1.5 mt-4 text-[10px] font-bold text-pink-300">
                 <span>{lightboxIndex + 1}</span>
                 <span>/</span>
                 <span>{lightboxList.length}</span>
