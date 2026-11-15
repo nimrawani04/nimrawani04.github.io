@@ -1397,7 +1397,7 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
       {/* =================================================================== */}
       {/*  SPRINGBOARD HORIZONTAL SWIPER (4 PAGES)                            */}
       {/* =================================================================== */}
-      <div className="relative z-20 flex-1 min-h-0 flex flex-col justify-between px-3.5 sm:px-6 pt-1 pb-1 overflow-y-auto sm:overflow-hidden">
+      <div className="relative z-20 flex-1 min-h-0 flex flex-col justify-between px-3 sm:px-5 pt-0.5 pb-0 overflow-hidden select-none">
         <AnimatePresence mode="wait">
           {/* ------------------------------------------------------------- */}
           {/*  PAGE 0: PROJECTS SCREEN (Real Resume Projects & Box Widgets!) */}
@@ -1409,13 +1409,13 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.2 }}
-              className="flex-1 min-h-0 flex flex-col justify-around py-0.5 space-y-1.5 sm:space-y-3"
+              className="flex-1 min-h-0 flex flex-col justify-between py-0.5 gap-1 sm:gap-2 overflow-hidden"
             >
               {/* ZONE 1 (Top): Square Box Weather Widget on Left + 4 Real Projects on Right */}
-              <div className="grid grid-cols-2 gap-3.5 items-center">
+              <div className="flex-1 min-h-0 grid grid-cols-2 gap-2 sm:gap-3 items-center">
                 <div
                   onClick={() => setOpenApp("weather")}
-                  className="w-full aspect-square rounded-[28px] overflow-hidden relative shadow-[0_8px_20px_rgba(244,114,182,0.22)] border border-white/90 p-3.5 flex flex-col justify-between cursor-pointer group active:scale-95 transition-all"
+                  className="h-full max-h-[125px] sm:max-h-[160px] aspect-square mx-auto rounded-[18px] sm:rounded-[24px] overflow-hidden relative shadow-md border border-white/90 p-2 sm:p-3 flex flex-col justify-between cursor-pointer group active:scale-95 transition-all select-none"
                 >
                   <img
                     src="/macbook/srinagar-weather-bg.jpg"
@@ -1425,37 +1425,37 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                   <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/35" />
 
                   <div className="relative z-10">
-                    <div className="flex items-center gap-1 text-[11px] font-semibold text-white/95">
-                      <MapPin className="w-3 h-3 text-pink-300" />
+                    <div className="flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-white/95">
+                      <MapPin className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-pink-300" />
                       <span className="font-['Playfair_Display',serif]">{weatherCity}</span>
                     </div>
-                    <div className="text-3xl font-black tracking-tight drop-shadow-md mt-0.5 text-white font-['Playfair_Display',serif]">
+                    <div className="text-2xl sm:text-3xl font-black tracking-tight drop-shadow-md mt-0.5 text-white font-['Playfair_Display',serif]">
                       {weatherTemp}°
                     </div>
                   </div>
 
-                  <div className="relative z-10 text-[9.5px] text-white/90">
+                  <div className="relative z-10 text-[9px] sm:text-[9.5px] text-white/90">
                     <div className="flex items-center gap-1 font-medium">
                       <span>🌤️</span>
                       <span>{weatherCondition}</span>
                     </div>
-                    <div className="text-[9px] text-white/80">
+                    <div className="text-[8.5px] sm:text-[9px] text-white/80">
                       H: {weatherHigh}° L: {weatherLow}°
                     </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-center">
+                <div className="grid grid-cols-2 gap-1 sm:gap-2 text-center h-full max-h-[125px] sm:max-h-[160px] items-center content-center justify-items-center">
                   {RESUME_PROJECTS.slice(0, 4).map((p) => (
                     <button
                       key={p.id}
                       onClick={() => setActiveItem(p)}
-                      className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer"
+                      className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer max-w-[62px] w-full"
                     >
-                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_4px_12px_rgba(219,39,119,0.14)] flex items-center justify-center">
-                        <ShieldCheck className="w-7 h-7 text-[#9e2a52] stroke-[1.8]" />
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-xs flex items-center justify-center shrink-0">
+                        <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6 text-[#9e2a52] stroke-[1.8]" />
                       </div>
-                      <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[58px] sm:max-w-[64px]">
+                      <span className="text-[8.5px] sm:text-[10px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[56px] sm:max-w-[64px] block leading-tight">
                         {p.title}
                       </span>
                     </button>
@@ -1464,60 +1464,60 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
               </div>
 
               {/* ZONE 2 (Middle): 4 Real Projects on Left + Princess Crown Box Widget on Right */}
-              <div className="grid grid-cols-2 gap-3.5 items-center">
-                <div className="grid grid-cols-2 gap-2 text-center">
+              <div className="flex-1 min-h-0 grid grid-cols-2 gap-2 sm:gap-3 items-center">
+                <div className="grid grid-cols-2 gap-1 sm:gap-2 text-center h-full max-h-[125px] sm:max-h-[160px] items-center content-center justify-items-center">
                   {RESUME_PROJECTS.slice(4, 8).map((p) => (
                     <button
                       key={p.id}
                       onClick={() => setActiveItem(p)}
-                      className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer"
+                      className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer max-w-[62px] w-full"
                     >
-                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_4px_12px_rgba(219,39,119,0.14)] flex items-center justify-center">
-                        <Heart className="w-7 h-7 text-[#9e2a52] stroke-[1.8]" />
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-xs flex items-center justify-center shrink-0">
+                        <Heart className="w-5 h-5 sm:w-6 sm:h-6 text-[#9e2a52] stroke-[1.8]" />
                       </div>
-                      <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[58px] sm:max-w-[64px]">
+                      <span className="text-[8.5px] sm:text-[10px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[56px] sm:max-w-[64px] block leading-tight">
                         {p.title}
                       </span>
                     </button>
                   ))}
                 </div>
 
-                <div className="w-full aspect-square rounded-[28px] overflow-hidden border border-pink-200/70 shadow-[0_8px_20px_rgba(244,114,182,0.18)] relative group bg-gradient-to-tr from-pink-200 to-rose-200">
+                <div className="h-full max-h-[125px] sm:max-h-[160px] aspect-square mx-auto rounded-[18px] sm:rounded-[24px] overflow-hidden shadow-md relative group bg-gradient-to-tr from-pink-200 to-rose-200">
                   <img
                     src="/macbook/princess-crown-pink.jpg"
                     alt="Princess Crown"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover scale-105 group-hover:scale-110 transition-transform duration-500"
                   />
                 </div>
               </div>
 
               {/* ZONE 3 (Bottom): Cursive Date Box Widget on Left (15 BIGGER!) + 4 Real Projects on Right */}
-              <div className="grid grid-cols-2 gap-3.5 items-center">
-                <div className="w-full aspect-square rounded-[28px] bg-gradient-to-br from-pink-50/95 via-pink-100/90 to-rose-100/80 border border-white/90 shadow-[0_8px_20px_rgba(244,114,182,0.18)] p-3 flex flex-col justify-between select-none">
-                  <div className="text-xs font-['Caveat',cursive] text-pink-600 font-bold tracking-wider text-center">
+              <div className="flex-1 min-h-0 grid grid-cols-2 gap-2 sm:gap-3 items-center">
+                <div className="h-full max-h-[125px] sm:max-h-[160px] aspect-square mx-auto rounded-[18px] sm:rounded-[24px] bg-gradient-to-br from-pink-50/95 via-pink-100/90 to-rose-100/80 border border-white/90 shadow-md p-1.5 sm:p-2.5 flex flex-col justify-between select-none">
+                  <div className="text-[10px] sm:text-xs font-['Caveat',cursive] text-pink-600 font-bold tracking-wider text-center">
                     {weekdayCalligraphy}
                   </div>
                   <div className="text-center my-auto flex items-center justify-center">
-                    <span className="text-5xl sm:text-7xl font-black font-['Playfair_Display',serif] text-[#9d174d] leading-none drop-shadow-sm tracking-tighter">
+                    <span className="text-4xl sm:text-5xl font-black font-['Playfair_Display',serif] text-[#9d174d] leading-none drop-shadow-xs tracking-tighter">
                       {dayNum}
                     </span>
                   </div>
-                  <div className="text-[11px] font-['Caveat',cursive] text-pink-700 font-bold text-center">
+                  <div className="text-[9.5px] sm:text-[11px] font-['Caveat',cursive] text-pink-700 font-bold text-center">
                     November • Kashmir
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-center">
+                <div className="grid grid-cols-2 gap-1 sm:gap-2 text-center h-full max-h-[125px] sm:max-h-[160px] items-center content-center justify-items-center">
                   {RESUME_PROJECTS.slice(8, 12).map((p) => (
                     <button
                       key={p.id}
                       onClick={() => setActiveItem(p)}
-                      className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer"
+                      className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer max-w-[62px] w-full"
                     >
-                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_4px_12px_rgba(219,39,119,0.14)] flex items-center justify-center">
-                        <Code className="w-7 h-7 text-[#9e2a52] stroke-[1.8]" />
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-xs flex items-center justify-center shrink-0">
+                        <Code className="w-5 h-5 sm:w-6 sm:h-6 text-[#9e2a52] stroke-[1.8]" />
                       </div>
-                      <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[58px] sm:max-w-[64px]">
+                      <span className="text-[8.5px] sm:text-[10px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[56px] sm:max-w-[64px] block leading-tight">
                         {p.title}
                       </span>
                     </button>
@@ -1537,63 +1537,63 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 20 }}
               transition={{ duration: 0.2 }}
-              className="flex-1 min-h-0 flex flex-col justify-around py-0.5 space-y-1.5 sm:space-y-3"
+              className="flex-1 min-h-0 flex flex-col justify-between py-0.5 gap-1 sm:gap-2 overflow-hidden"
             >
-              {/* ZONE 1 (Top): Pink Lilies Box Widget on Left + 2 Education Apps on Right */}
-              <div className="grid grid-cols-2 gap-3.5 items-center">
-                <div className="w-full aspect-square rounded-[28px] overflow-hidden border border-pink-200/70 shadow-[0_8px_20px_rgba(244,114,182,0.18)] relative group bg-gradient-to-tr from-pink-100 to-rose-100">
+              {/* ZONE 1 (Top): Pink Lilies Box Widget on Left + 2 Education & 2 Experience Apps on Right */}
+              <div className="flex-1 min-h-0 grid grid-cols-2 gap-2 sm:gap-3 items-center">
+                <div className="h-full max-h-[125px] sm:max-h-[160px] aspect-square mx-auto rounded-[18px] sm:rounded-[24px] overflow-hidden border border-pink-200/70 shadow-md relative group bg-gradient-to-tr from-pink-100 to-rose-100">
                   <img
                     src="/macbook/pink-lilies-cutesy.jpg"
                     alt="Pink Lilies"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover scale-105 group-hover:scale-110 transition-transform duration-500"
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-center">
+                <div className="grid grid-cols-2 gap-1 sm:gap-2 text-center h-full max-h-[125px] sm:max-h-[160px] items-center content-center justify-items-center">
                   <button
                     onClick={() => setActiveItem(RESUME_EDUCATION[0])}
-                    className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer"
+                    className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer max-w-[62px] w-full"
                   >
-                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_4px_12px_rgba(219,39,119,0.14)] flex items-center justify-center">
-                      <GraduationCap className="w-7 h-7 text-[#9e2a52] stroke-[1.8]" />
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-xs flex items-center justify-center shrink-0">
+                      <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6 text-[#9e2a52] stroke-[1.8]" />
                     </div>
-                    <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[58px] sm:max-w-[64px]">
+                    <span className="text-[8.5px] sm:text-[10px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[56px] sm:max-w-[64px] block leading-tight">
                       B.Tech CSE
                     </span>
                   </button>
 
                   <button
                     onClick={() => setActiveItem(RESUME_EDUCATION[1])}
-                    className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer"
+                    className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer max-w-[62px] w-full"
                   >
-                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_4px_12px_rgba(219,39,119,0.14)] flex items-center justify-center">
-                      <BookOpen className="w-7 h-7 text-[#9e2a52] stroke-[1.8]" />
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-xs flex items-center justify-center shrink-0">
+                      <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-[#9e2a52] stroke-[1.8]" />
                     </div>
-                    <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[58px] sm:max-w-[64px]">
+                    <span className="text-[8.5px] sm:text-[10px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[56px] sm:max-w-[64px] block leading-tight">
                       DPS Srinagar
                     </span>
                   </button>
 
                   <button
                     onClick={() => setActiveItem(RESUME_EXPERIENCE[0])}
-                    className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer"
+                    className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer max-w-[62px] w-full"
                   >
-                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_4px_12px_rgba(219,39,119,0.14)] flex items-center justify-center">
-                      <Code className="w-7 h-7 text-[#9e2a52] stroke-[1.8]" />
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-xs flex items-center justify-center shrink-0">
+                      <Code className="w-5 h-5 sm:w-6 sm:h-6 text-[#9e2a52] stroke-[1.8]" />
                     </div>
-                    <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[58px] sm:max-w-[64px]">
+                    <span className="text-[8.5px] sm:text-[10px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[56px] sm:max-w-[64px] block leading-tight">
                       Web Dev
                     </span>
                   </button>
 
                   <button
                     onClick={() => setActiveItem(RESUME_EXPERIENCE[1])}
-                    className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer"
+                    className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer max-w-[62px] w-full"
                   >
-                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_4px_12px_rgba(219,39,119,0.14)] flex items-center justify-center">
-                      <Sparkles className="w-7 h-7 text-[#9e2a52] stroke-[1.8]" />
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-xs flex items-center justify-center shrink-0">
+                      <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-[#9e2a52] stroke-[1.8]" />
                     </div>
-                    <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[58px] sm:max-w-[64px]">
+                    <span className="text-[8.5px] sm:text-[10px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[56px] sm:max-w-[64px] block leading-tight">
                       Design Lead
                     </span>
                   </button>
@@ -1601,8 +1601,8 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
               </div>
 
               {/* ZONE 2 (Middle): 4 Certificates on Left + Barbie Engineer Box Widget on Right */}
-              <div className="grid grid-cols-2 gap-3.5 items-center">
-                <div className="grid grid-cols-2 gap-2 text-center">
+              <div className="flex-1 min-h-0 grid grid-cols-2 gap-2 sm:gap-3 items-center">
+                <div className="grid grid-cols-2 gap-1 sm:gap-2 text-center h-full max-h-[125px] sm:max-h-[160px] items-center content-center justify-items-center">
                   {certificates.slice(0, 4).map((cert, idx) => (
                     <button
                       key={idx}
@@ -1621,38 +1621,38 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                           link: cert.link,
                         })
                       }
-                      className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer"
+                      className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer max-w-[62px] w-full"
                     >
-                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_4px_12px_rgba(219,39,119,0.14)] flex items-center justify-center">
-                        <Award className="w-7 h-7 text-[#9e2a52] stroke-[1.8]" />
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-xs flex items-center justify-center shrink-0">
+                        <Award className="w-5 h-5 sm:w-6 sm:h-6 text-[#9e2a52] stroke-[1.8]" />
                       </div>
-                      <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[58px] sm:max-w-[64px]">
+                      <span className="text-[8.5px] sm:text-[10px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[56px] sm:max-w-[64px] block leading-tight">
                         {cert.title.split(" ")[0]} {cert.title.split(" ")[1] || ""}
                       </span>
                     </button>
                   ))}
                 </div>
 
-                <div className="w-full aspect-square rounded-[28px] overflow-hidden border border-pink-200/70 shadow-[0_8px_20px_rgba(244,114,182,0.18)] relative group bg-gradient-to-tr from-pink-100 to-rose-100">
+                <div className="h-full max-h-[125px] sm:max-h-[160px] aspect-square mx-auto rounded-[18px] sm:rounded-[24px] overflow-hidden border border-pink-200/70 shadow-md relative group bg-gradient-to-tr from-pink-100 to-rose-100">
                   <img
                     src="/macbook/barbie-engineer.jpg"
                     alt="Barbie Engineer"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover scale-105 group-hover:scale-110 transition-transform duration-500"
                   />
                 </div>
               </div>
 
               {/* ZONE 3 (Bottom): "Life Goes On" Box Widget + 4 More Certificates */}
-              <div className="grid grid-cols-2 gap-3.5 items-center">
-                <div className="w-full aspect-square rounded-[28px] overflow-hidden border border-pink-200/70 shadow-[0_8px_20px_rgba(244,114,182,0.18)] relative group bg-gradient-to-tr from-pink-100 to-rose-100">
+              <div className="flex-1 min-h-0 grid grid-cols-2 gap-2 sm:gap-3 items-center">
+                <div className="h-full max-h-[125px] sm:max-h-[160px] aspect-square mx-auto rounded-[18px] sm:rounded-[24px] overflow-hidden border border-pink-200/70 shadow-md relative group bg-gradient-to-tr from-pink-100 to-rose-100">
                   <img
                     src="/macbook/life-goes-on.jpg"
                     alt="Life Goes On"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover scale-105 group-hover:scale-110 transition-transform duration-500"
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-center">
+                <div className="grid grid-cols-2 gap-1 sm:gap-2 text-center h-full max-h-[125px] sm:max-h-[160px] items-center content-center justify-items-center">
                   {certificates.slice(4, 8).map((cert, idx) => (
                     <button
                       key={idx}
@@ -1671,12 +1671,12 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                           link: cert.link,
                         })
                       }
-                      className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer"
+                      className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer max-w-[62px] w-full"
                     >
-                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_4px_12px_rgba(219,39,119,0.14)] flex items-center justify-center">
-                        <Award className="w-7 h-7 text-[#9e2a52] stroke-[1.8]" />
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-xs flex items-center justify-center shrink-0">
+                        <Award className="w-5 h-5 sm:w-6 sm:h-6 text-[#9e2a52] stroke-[1.8]" />
                       </div>
-                      <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[58px] sm:max-w-[64px]">
+                      <span className="text-[8.5px] sm:text-[10px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[56px] sm:max-w-[64px] block leading-tight">
                         {cert.title.split(" ")[0]} {cert.title.split(" ")[1] || ""}
                       </span>
                     </button>
@@ -1696,29 +1696,29 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 20 }}
               transition={{ duration: 0.2 }}
-              className="flex-1 min-h-0 flex flex-col justify-around py-0.5 space-y-1.5 sm:space-y-3"
+              className="flex-1 min-h-0 flex flex-col justify-between py-0.5 gap-1 sm:gap-2 overflow-hidden"
             >
-              {/* ZONE 1 (Top): Star Girl Box Widget on Left + Achievements on Right */}
-              <div className="grid grid-cols-2 gap-3.5 items-center">
-                <div className="w-full aspect-square rounded-[28px] overflow-hidden border border-pink-200/70 shadow-[0_8px_20px_rgba(244,114,182,0.18)] relative group bg-gradient-to-tr from-pink-100 to-rose-100">
+              {/* ZONE 1 (Top): Star Girl Box Widget on Left + 4 Achievements on Right */}
+              <div className="flex-1 min-h-0 grid grid-cols-2 gap-2 sm:gap-3 items-center">
+                <div className="h-full max-h-[125px] sm:max-h-[160px] aspect-square mx-auto rounded-[18px] sm:rounded-[24px] overflow-hidden border border-pink-200/70 shadow-md relative group bg-gradient-to-tr from-pink-100 to-rose-100">
                   <img
                     src="/macbook/star-girl.png"
                     alt="Star Girl"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover scale-105 group-hover:scale-110 transition-transform duration-500"
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-center">
-                  {achievementsList.map((ach) => (
+                <div className="grid grid-cols-2 gap-1 sm:gap-2 text-center h-full max-h-[125px] sm:max-h-[160px] items-center content-center justify-items-center">
+                  {achievementsList.slice(0, 4).map((ach) => (
                     <button
                       key={ach.id}
                       onClick={() => setActiveItem(ach)}
-                      className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer"
+                      className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer max-w-[62px] w-full"
                     >
-                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_4px_12px_rgba(219,39,119,0.14)] flex items-center justify-center">
-                        <Award className="w-7 h-7 text-[#9e2a52] stroke-[1.8]" />
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-xs flex items-center justify-center shrink-0">
+                        <Award className="w-5 h-5 sm:w-6 sm:h-6 text-[#9e2a52] stroke-[1.8]" />
                       </div>
-                      <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[58px] sm:max-w-[64px]">
+                      <span className="text-[8.5px] sm:text-[10px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[56px] sm:max-w-[64px] block leading-tight">
                         {ach.title.split("–")[1]?.trim() || ach.title.split(" ")[0]}
                       </span>
                     </button>
@@ -1727,54 +1727,52 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
               </div>
 
               {/* ZONE 2 (Middle): 4 Honors on Left + "She is an engineer" Box Widget on Right */}
-              <div className="grid grid-cols-2 gap-3.5 items-center">
-                <div className="grid grid-cols-2 gap-2 text-center">
-                  {RESUME_HONORS.map((hon) => (
+              <div className="flex-1 min-h-0 grid grid-cols-2 gap-2 sm:gap-3 items-center">
+                <div className="grid grid-cols-2 gap-1 sm:gap-2 text-center h-full max-h-[125px] sm:max-h-[160px] items-center content-center justify-items-center">
+                  {RESUME_HONORS.slice(0, 4).map((hon) => (
                     <button
                       key={hon.id}
                       onClick={() => setActiveItem(hon)}
-                      className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer"
+                      className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer max-w-[62px] w-full"
                     >
-                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_4px_12px_rgba(219,39,119,0.14)] flex items-center justify-center">
-                        <Star className="w-7 h-7 text-[#9e2a52] stroke-[1.8]" />
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-xs flex items-center justify-center shrink-0">
+                        <Star className="w-5 h-5 sm:w-6 sm:h-6 text-[#9e2a52] stroke-[1.8]" />
                       </div>
-                      <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[58px] sm:max-w-[64px]">
+                      <span className="text-[8.5px] sm:text-[10px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[56px] sm:max-w-[64px] block leading-tight">
                         {hon.title.split(" ")[0]} {hon.title.split(" ")[1] || ""}
                       </span>
                     </button>
                   ))}
                 </div>
 
-                <div className="w-full aspect-square rounded-[28px] overflow-hidden border border-pink-200/70 shadow-[0_8px_20px_rgba(244,114,182,0.18)] relative group bg-gradient-to-tr from-pink-100 to-rose-100">
-                  <img
-                    src="/macbook/she-is-an-engineer.png"
-                    alt="She is an engineer."
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
+                <div className="h-full max-h-[125px] sm:max-h-[160px] aspect-square mx-auto rounded-[18px] sm:rounded-[24px] overflow-hidden border border-pink-200/70 shadow-md relative group bg-gradient-to-tr from-pink-100 to-rose-100 flex items-center justify-center p-2 text-center">
+                  <span className="text-xs sm:text-sm font-serif font-bold text-[#831843] italic px-2">
+                    "She is an engineer."
+                  </span>
                 </div>
               </div>
 
-              {/* ZONE 3 (Bottom): "Git It Girl" Box Widget on Left + 3 Experiences on Right */}
-              <div className="grid grid-cols-2 gap-3.5 items-center">
-                <div className="w-full aspect-square rounded-[28px] overflow-hidden border border-pink-200/70 shadow-[0_8px_20px_rgba(244,114,182,0.18)] relative group bg-gradient-to-tr from-pink-100 to-rose-100">
+              {/* ZONE 3 (Bottom): "Git It Girl" Box Widget on Left + 4 Experiences on Right */}
+              <div className="flex-1 min-h-0 grid grid-cols-2 gap-2 sm:gap-3 items-center">
+                <div className="h-full max-h-[125px] sm:max-h-[160px] aspect-square mx-auto rounded-[18px] sm:rounded-[24px] overflow-hidden border border-pink-200/70 shadow-md relative group bg-gradient-to-tr from-pink-100 to-rose-100 p-2 flex items-center justify-center">
                   <img
                     src="/macbook/git-it-girl.jpg"
                     alt="Git It Girl"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-center">
-                  {RESUME_EXPERIENCE.slice(2, 5).map((exp) => (
+                <div className="grid grid-cols-2 gap-1 sm:gap-2 text-center h-full max-h-[125px] sm:max-h-[160px] items-center content-center justify-items-center">
+                  {RESUME_EXPERIENCE.slice(2, 6).map((exp) => (
                     <button
                       key={exp.id}
                       onClick={() => setActiveItem(exp)}
-                      className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer"
+                      className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer max-w-[62px] w-full"
                     >
-                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_4px_12px_rgba(219,39,119,0.14)] flex items-center justify-center">
-                        <Briefcase className="w-7 h-7 text-[#9e2a52] stroke-[1.8]" />
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-xs flex items-center justify-center shrink-0">
+                        <Briefcase className="w-5 h-5 sm:w-6 sm:h-6 text-[#9e2a52] stroke-[1.8]" />
                       </div>
-                      <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[58px] sm:max-w-[64px]">
+                      <span className="text-[8.5px] sm:text-[10px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[56px] sm:max-w-[64px] block leading-tight">
                         {exp.title.split(" ")[0]}
                       </span>
                     </button>
@@ -2023,15 +2021,15 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
         </AnimatePresence>
 
         {/* 4-Dot Springboard Page Indicator */}
-        <div className="flex items-center justify-center gap-2 py-1.5 shrink-0">
+        <div className="flex items-center justify-center gap-1.5 py-0.5 sm:py-1 shrink-0">
           {[0, 1, 2, 3].map((page) => (
             <button
               key={page}
               onClick={() => setCurrentPage(page)}
-              className={`h-2 rounded-full transition-all duration-300 ${
+              className={`h-1.5 rounded-full transition-all duration-300 ${
                 currentPage === page
-                  ? "w-6 bg-[#b8295b] shadow-xs"
-                  : "w-2 bg-[#b8295b]/35 hover:bg-[#b8295b]/60"
+                  ? "w-5 bg-[#b8295b] shadow-xs"
+                  : "w-1.5 bg-[#b8295b]/35 hover:bg-[#b8295b]/60"
               }`}
             />
           ))}
@@ -2288,8 +2286,8 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
       {/* =================================================================== */}
       {/*  iOS Floating Dock (Phone + GitHub + LinkedIn + Email + Gallery!)    */}
       {/* =================================================================== */}
-      <div className="relative z-30 px-3.5 sm:px-4 pt-1 pb-6 sm:pb-7 shrink-0">
-        <div className="bg-white/45 backdrop-blur-2xl border border-white/70 rounded-[36px] py-2 px-3 flex items-center justify-around shadow-[0_12px_32px_rgba(219,39,119,0.22)]">
+      <div className="relative z-30 px-3 sm:px-4 pt-0 pb-3 sm:pb-5 shrink-0">
+        <div className="bg-white/45 backdrop-blur-2xl border border-white/70 rounded-[28px] sm:rounded-[36px] py-1.5 px-2 sm:px-3 flex items-center justify-around shadow-[0_10px_28px_rgba(219,39,119,0.2)]">
           {/* 1. Phone App */}
           <button
             onClick={() => {
@@ -2299,8 +2297,8 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
             className="flex flex-col items-center group active:scale-90 transition-transform relative cursor-pointer"
             title="About Nimra Wani"
           >
-            <div className="w-14 h-14 rounded-[22px] bg-gradient-to-b from-[#db4d78] via-[#c43864] to-[#a8254f] shadow-md flex items-center justify-center text-white border border-white/40">
-              <Phone className="w-6 h-6 fill-white" />
+            <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[22px] bg-gradient-to-b from-[#db4d78] via-[#c43864] to-[#a8254f] shadow-md flex items-center justify-center text-white border border-white/40">
+              <Phone className="w-5 h-5 sm:w-6 sm:h-6 fill-white" />
             </div>
           </button>
 
@@ -2312,8 +2310,8 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
             className="flex flex-col items-center group active:scale-90 transition-transform cursor-pointer"
             title="GitHub Profile"
           >
-            <div className="w-14 h-14 rounded-[22px] bg-gradient-to-b from-[#db4d78] via-[#c43864] to-[#a8254f] shadow-md flex items-center justify-center text-white border border-white/40">
-              <FaGithub className="w-6 h-6 fill-white" />
+            <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[22px] bg-gradient-to-b from-[#db4d78] via-[#c43864] to-[#a8254f] shadow-md flex items-center justify-center text-white border border-white/40">
+              <FaGithub className="w-5 h-5 sm:w-6 sm:h-6 fill-white" />
             </div>
           </a>
 
@@ -2325,8 +2323,8 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
             className="flex flex-col items-center group active:scale-90 transition-transform cursor-pointer"
             title="LinkedIn Profile"
           >
-            <div className="w-14 h-14 rounded-[22px] bg-gradient-to-b from-[#db4d78] via-[#c43864] to-[#a8254f] shadow-md flex items-center justify-center text-white border border-white/40">
-              <FaLinkedin className="w-6 h-6 fill-white" />
+            <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[22px] bg-gradient-to-b from-[#db4d78] via-[#c43864] to-[#a8254f] shadow-md flex items-center justify-center text-white border border-white/40">
+              <FaLinkedin className="w-5 h-5 sm:w-6 sm:h-6 fill-white" />
             </div>
           </a>
 
@@ -2336,8 +2334,8 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
             className="flex flex-col items-center group active:scale-90 transition-transform cursor-pointer"
             title="Official Mail"
           >
-            <div className="w-14 h-14 rounded-[22px] bg-gradient-to-b from-[#db4d78] via-[#c43864] to-[#a8254f] shadow-md flex items-center justify-center text-white border border-white/40">
-              <Mail className="w-6 h-6 text-white" />
+            <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[22px] bg-gradient-to-b from-[#db4d78] via-[#c43864] to-[#a8254f] shadow-md flex items-center justify-center text-white border border-white/40">
+              <Mail className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
             </div>
           </button>
 
@@ -2347,8 +2345,8 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
             className="flex flex-col items-center group active:scale-90 transition-transform cursor-pointer"
             title="Gallery & Photos"
           >
-            <div className="w-14 h-14 rounded-[22px] bg-gradient-to-b from-[#db4d78] via-[#c43864] to-[#a8254f] shadow-md flex items-center justify-center text-white border border-white/40">
-              <ImageIcon className="w-6 h-6 text-white" />
+            <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[22px] bg-gradient-to-b from-[#db4d78] via-[#c43864] to-[#a8254f] shadow-md flex items-center justify-center text-white border border-white/40">
+              <ImageIcon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
             </div>
           </button>
         </div>
@@ -3904,10 +3902,10 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
             homeIndicatorTouchStartY.current = null;
           }
         }}
-        className="fixed bottom-1 inset-x-0 z-60 flex justify-center py-2 cursor-pointer group"
+        className="fixed bottom-0.5 inset-x-0 z-60 flex justify-center items-center py-2 cursor-pointer group pointer-events-auto touch-none"
         title="Swipe up or tap for Home Screen"
       >
-        <div className="w-32 h-1 rounded-full bg-slate-900/40 group-hover:bg-slate-900/80 transition-all shadow-xs" />
+        <div className="w-28 sm:w-32 h-1 rounded-full bg-slate-900/40 group-hover:bg-slate-900/80 transition-all shadow-xs" />
       </div>
     </div>
   );
