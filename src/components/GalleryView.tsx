@@ -511,7 +511,7 @@ export const GalleryView = () => {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-grow p-4 md:p-6 overflow-y-auto scrollbar-none max-h-[55vh]">
+      <div className="flex-1 min-h-0 p-4 md:p-6 overflow-y-auto">
         <AnimatePresence mode="wait">
           
           {/* TAB 1: LIBRARY (DATE-WISE) */}

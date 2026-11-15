@@ -16,6 +16,7 @@ import { ProjectMarquee } from "@/components/ProjectMarquee";
 import { BentoGrid } from "@/components/BentoGrid";
 import { ActivityHeatmap } from "@/components/ActivityHeatmap";
 import { MacDesktop } from "@/components/MacDesktop";
+import { IPhoneView } from "@/components/IPhoneView";
 import {
   Home,
   User,
@@ -51,6 +52,24 @@ const Index = () => {
   const [showArcadeHub, setShowArcadeHub] = useState(false);
   const [isAboutFolderOpen, setIsAboutFolderOpen] = useState(false);
   
+  const [isMobileScreen, setIsMobileScreen] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    return window.innerWidth < 1024 || (window.innerHeight > window.innerWidth && window.innerWidth < 1024);
+  });
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobileScreen(window.innerWidth < 1024 || (window.innerHeight > window.innerWidth && window.innerWidth < 1024));
+    };
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    window.addEventListener("orientationchange", handleResize);
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("orientationchange", handleResize);
+    };
+  }, []);
+
   // Default to Pink MacBook desktop as the main portfolio
   const [viewMode, setViewMode] = useState<"mac" | "classic">(() => {
     const params = new URLSearchParams(window.location.search);
@@ -99,15 +118,19 @@ const Index = () => {
     },
     { icon: <Mail className="w-5 h-5" />, label: "Contact", href: "#contact" },
     {
-      icon: <Laptop className="w-5 h-5 text-pink-400" />,
-      label: "MacBook OS",
+      icon: <Laptop className="w-5 h-5" />,
+      label: isMobileScreen ? "iPhone View" : "MacBook View",
       onClick: () => handleSetViewMode("mac"),
     },
-    {
-      icon: <Gamepad2 className="w-5 h-5" />,
-      label: "Arcade",
-      onClick: () => setShowArcadeHub(true),
-    },
+    ...(!isMobileScreen
+      ? [
+          {
+            icon: <Gamepad2 className="w-5 h-5" />,
+            label: "Arcade",
+            onClick: () => setShowArcadeHub(true),
+          },
+        ]
+      : []),
   ];
 
 
@@ -115,6 +138,12 @@ const Index = () => {
   const handleClick = () => {
     window.open("/nimrawani_Resume.pdf");
   };
+
+  // Render iPhone layout on mobile screens by default; allow switching to normal classic portfolio if user chooses
+  if (isMobileScreen && viewMode !== "classic") {
+    return <IPhoneView onSwitchToClassic={() => handleSetViewMode("classic")} />;
+  }
+
   if (showEducationCampus) {
     return <EducationCampus onBack={() => setShowEducationCampus(false)} />;
   }
@@ -142,17 +171,6 @@ const Index = () => {
       ) : (
         /* 2. Classic Portfolio */
         <div className="relative min-h-screen pb-32 overflow-x-clip" style={{ overflowX: "clip" }}>
-          {/* Floating button to switch to Pink MacBook View */}
-          <motion.button
-            initial={{ opacity: 0, y: -20, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            onClick={() => handleSetViewMode("mac")}
-            className="fixed top-4 right-4 z-50 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pink-500 hover:bg-pink-600 text-white font-bold text-xs shadow-lg shadow-pink-500/25 transition-all hover:scale-105 cursor-pointer backdrop-blur-md"
-          >
-            <span>🌸 MacBook View</span>
-            <span className="text-[10px]">→</span>
-          </motion.button>
-
           <LetterGlitch
             glitchColors={[
               "rgba(99, 230, 190, 0.3)",
@@ -209,7 +227,7 @@ const Index = () => {
                     </Button>
                   </a>
                   <a
-                    href="https://linkedin.com/in/nimra-wani-b32438359"
+                    href="https://www.linkedin.com/in/nimra-wani"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full sm:w-auto"
@@ -318,7 +336,7 @@ const Index = () => {
                       </Button>
                     </a>
                     <a
-                      href="https://linkedin.com/in/nimra-wani-b32438359"
+                      href="https://www.linkedin.com/in/nimra-wani"
                       target="_blank"
                       rel="noopener noreferrer"
                     >

@@ -30,6 +30,7 @@ import {
 import { FaGithub, FaLinkedin, FaApple } from "react-icons/fa";
 import { GalleryView } from "./GalleryView";
 import { MacCalendarWidget } from "./MacCalendarWidget";
+import { IPhoneView } from "./IPhoneView";
 import { certificates, education, experience, achievements } from "../data.js";
 
 interface ProjectItem {
@@ -332,6 +333,27 @@ interface MacDesktopProps {
 export const MacDesktop: React.FC<MacDesktopProps> = ({
   onSwitchToClassic,
 }) => {
+  const checkIsMobileScreen = () => {
+    if (typeof window === "undefined") return false;
+    // Any screen narrower than 1024px or portrait orientation on mobile is iPhone
+    return window.innerWidth < 1024 || (window.innerHeight > window.innerWidth && window.innerWidth < 1024);
+  };
+
+  const [isMobile, setIsMobile] = useState<boolean>(() => checkIsMobileScreen());
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(checkIsMobileScreen());
+    };
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    window.addEventListener("orientationchange", checkMobile);
+    return () => {
+      window.removeEventListener("resize", checkMobile);
+      window.removeEventListener("orientationchange", checkMobile);
+    };
+  }, []);
+
   const [timeDigits, setTimeDigits] = useState<string>("12:00");
   const [cursiveDate, setCursiveDate] = useState<string>("today");
   const [timeStr, setTimeStr] = useState<string>("");
@@ -484,6 +506,10 @@ export const MacDesktop: React.FC<MacDesktopProps> = ({
     setNewTodoText("");
     setIsEditingTodo(false);
   };
+
+  if (isMobile) {
+    return <IPhoneView onSwitchToClassic={onSwitchToClassic} />;
+  }
 
   return (
     <div
@@ -776,7 +802,7 @@ export const MacDesktop: React.FC<MacDesktopProps> = ({
         </div>
 
         {/* Right side status items */}
-        <div className="flex items-center gap-2.5 text-slate-600 text-[10px] font-semibold">
+        <div className="flex items-center gap-2 text-slate-600 text-[10px] font-semibold">
           {onSwitchToClassic && (
             <button
               onClick={onSwitchToClassic}
@@ -1151,37 +1177,37 @@ export const MacDesktop: React.FC<MacDesktopProps> = ({
               ))}
             </div>
 
-            {/* Editable Sticky Note / Reminder (placed under the folders on the left) */}
+            {/* Frosted Blush Pink Reminders Widget (matches aesthetic macbook inspo) */}
             <DraggableItem>
               <div
-                className="w-52 sm:w-56 p-3 bg-[#fef9c3] border border-amber-200/80 rounded-2xl shadow-[0_8px_20px_-4px_rgba(217,119,6,0.15)] select-none relative group mt-1"
+                className="w-52 sm:w-56 p-3.5 bg-[#e8a3b8]/90 backdrop-blur-md border border-white/60 rounded-2xl shadow-[0_8px_24px_rgba(232,163,184,0.35)] select-none relative group mt-1 text-white"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-14 h-3.5 bg-pink-200/70 rounded-[2px] shadow-2xs -rotate-1 border border-pink-300/40" />
+                <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-14 h-3.5 bg-white/40 rounded-[2px] shadow-2xs -rotate-1 border border-white/50" />
 
-                <div className="flex items-center justify-between mb-1 border-b border-amber-300/50 pb-1">
-                  <h4 className="font-['Caveat'] text-lg font-bold text-amber-950">
+                <div className="flex items-center justify-between mb-1.5 border-b border-white/25 pb-1">
+                  <h4 className="font-['Caveat'] text-xl font-bold text-white tracking-wide">
                     To do:
                   </h4>
                   <button
                     onClick={() => setIsEditingTodo(!isEditingTodo)}
-                    className="text-amber-800 hover:text-amber-950 p-0.5 rounded hover:bg-amber-200/50 transition-colors"
+                    className="text-white/80 hover:text-white p-0.5 rounded hover:bg-white/20 transition-colors"
                     title="Add or Edit Task"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                   </button>
                 </div>
 
-                <ul className="font-['Caveat'] text-xs leading-snug text-amber-900 space-y-1">
+                <ul className="font-['Caveat'] text-sm leading-snug text-white/95 space-y-1">
                   {todos.map((todo) => (
                     <li
                       key={todo.id}
                       onClick={() => toggleTodoDone(todo.id)}
                       className={`cursor-pointer transition-all flex items-start gap-1.5 ${
-                        todo.done ? "line-through opacity-60 text-amber-700" : "hover:text-amber-950"
+                        todo.done ? "line-through opacity-60 text-white/70" : "hover:text-white"
                       }`}
                     >
-                      <span className="text-[10px] mt-0.5">
+                      <span className="text-xs mt-0.5">
                         {todo.done ? "✓" : "•"}
                       </span>
                       <span>{todo.text}</span>
@@ -1190,16 +1216,16 @@ export const MacDesktop: React.FC<MacDesktopProps> = ({
                 </ul>
 
                 {isEditingTodo && (
-                  <form onSubmit={addTodo} className="mt-2 pt-1 border-t border-amber-300/40 flex items-center gap-1">
+                  <form onSubmit={addTodo} className="mt-2 pt-1 border-t border-white/25 flex items-center gap-1">
                     <input
                       type="text"
                       value={newTodoText}
                       onChange={(e) => setNewTodoText(e.target.value)}
                       placeholder="New task..."
-                      className="w-full bg-white/70 border border-amber-300 rounded px-1.5 py-0.5 text-xs text-amber-950 font-['Caveat'] outline-none"
+                      className="w-full bg-white/25 border border-white/40 rounded px-2 py-0.5 text-xs text-white placeholder-white/60 font-['Caveat'] outline-none"
                       autoFocus
                     />
-                    <button type="submit" className="p-1 bg-amber-400 text-amber-950 rounded text-[10px] font-bold">
+                    <button type="submit" className="p-1 bg-white/35 hover:bg-white/50 text-white rounded text-[10px] font-bold">
                       <Plus className="w-3 h-3" />
                     </button>
                   </form>
@@ -1487,8 +1513,12 @@ export const MacDesktop: React.FC<MacDesktopProps> = ({
                 {/* 1. ABOUT THIS USER */}
                 {activeWindow === "about-user" && (
                   <div className="text-center py-2 space-y-4 max-w-lg mx-auto">
-                    <div className="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-tr from-pink-400 to-rose-400 flex items-center justify-center text-white text-2xl font-bold shadow-lg shadow-pink-300/40">
-                      NW
+                    <div className="w-20 h-20 min-w-[80px] min-h-[80px] max-w-[80px] max-h-[80px] mx-auto rounded-2xl p-1 bg-gradient-to-tr from-pink-400 via-purple-400 to-rose-400 shadow-xl shadow-pink-300/40 overflow-hidden shrink-0">
+                      <img
+                        src="/nimra-profile.jpg"
+                        alt="Nimra Wani"
+                        className="w-full h-full object-cover rounded-xl"
+                      />
                     </div>
                     <div>
                       <h2 className="text-2xl font-extrabold text-slate-900">Nimra Wani</h2>
@@ -1772,20 +1802,30 @@ export const MacDesktop: React.FC<MacDesktopProps> = ({
 
                 {/* 7. ABOUT NIMRA */}
                 {activeWindow === "about" && (
-                  <div className="space-y-4">
+                  <div className="space-y-4 max-w-xl mx-auto">
                     <div className="flex items-center gap-4 pb-4 border-b border-pink-100">
-                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-pink-400 to-rose-400 flex items-center justify-center text-white text-2xl font-bold shadow-md shadow-pink-300/40">
-                        NW
+                      <div className="w-20 h-20 min-w-[80px] min-h-[80px] max-w-[80px] max-h-[80px] rounded-2xl p-1 bg-gradient-to-tr from-pink-400 via-purple-400 to-rose-400 shadow-md shadow-pink-300/40 overflow-hidden shrink-0">
+                        <img
+                          src="/nimra-profile.jpg"
+                          alt="Nimra Wani"
+                          className="w-full h-full object-cover rounded-xl"
+                        />
                       </div>
-                      <div>
-                        <h2 className="text-xl font-black text-slate-900">Nimra Wani</h2>
-                        <p className="text-xs text-pink-600 font-semibold">Computer Science Engineer • Central University of Kashmir</p>
-                        <p className="text-xs text-slate-500 mt-0.5">Srinagar, Jammu & Kashmir, India</p>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="text-xl font-black text-slate-900 tracking-tight">Nimra Wani</h2>
+                          <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold inline-flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            Open to Work
+                          </span>
+                        </div>
+                        <p className="text-xs text-pink-600 font-semibold mt-1">Computer Science Engineer • Central University of Kashmir</p>
+                        <p className="text-xs text-slate-500 mt-0.5">📍 Srinagar, Jammu & Kashmir, India</p>
                       </div>
                     </div>
                     <div className="space-y-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
                       <p>
-                        Hello! I'm a passionate full-stack developer and AI/ML explorer dedicated to building clean, accessible, and high-impact digital experiences.
+                        Hello! I'm a passionate full-stack developer and AI/ML practitioner dedicated to building clean, accessible, and high-impact digital experiences.
                       </p>
                       <p>
                         My journey began with curiosity in school computer labs, evolving into engineering university portals, competitive hackathon platforms, and multilingual AI translation assistants.
@@ -1793,6 +1833,34 @@ export const MacDesktop: React.FC<MacDesktopProps> = ({
                       <p>
                         I love solving hard real-world problems with robust system architecture, clean UI design, and modern technologies.
                       </p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5 pt-1">
+                      <div className="p-2.5 rounded-xl bg-pink-50/80 border border-pink-100">
+                        <p className="text-[10px] uppercase font-bold text-pink-500 tracking-wider">Role</p>
+                        <p className="text-xs font-semibold text-slate-800 mt-0.5">Full Stack & AI/ML</p>
+                      </div>
+                      <div className="p-2.5 rounded-xl bg-purple-50/80 border border-purple-100">
+                        <p className="text-[10px] uppercase font-bold text-purple-500 tracking-wider">Education</p>
+                        <p className="text-xs font-semibold text-slate-800 mt-0.5">B.Tech CSE (CUK)</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-1">
+                      <button
+                        onClick={() => setActiveWindow("resume")}
+                        className="px-3 py-1.5 rounded-lg bg-pink-500 hover:bg-pink-600 text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5"
+                      >
+                        <FileText className="w-3.5 h-3.5" />
+                        View Resume
+                      </button>
+                      <button
+                        onClick={() => setActiveWindow("contact")}
+                        className="px-3 py-1.5 rounded-lg bg-pink-100 hover:bg-pink-200 text-pink-800 text-xs font-semibold transition-all flex items-center gap-1.5"
+                      >
+                        <Mail className="w-3.5 h-3.5" />
+                        Contact
+                      </button>
                     </div>
                   </div>
                 )}
@@ -1860,7 +1928,7 @@ export const MacDesktop: React.FC<MacDesktopProps> = ({
                         </div>
                         <ExternalLink className="w-4 h-4 text-slate-400" />
                       </a>
-                      <a href="https://linkedin.com/in/nimra-wani-b32438359" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-3 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-800 transition-colors">
+                      <a href="https://www.linkedin.com/in/nimra-wani" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-3 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-800 transition-colors">
                         <div className="p-2 rounded-lg bg-sky-600 text-white"><FaLinkedin className="w-4 h-4" /></div>
                         <div className="flex-1 min-w-0">
                           <span className="text-[10px] uppercase font-bold text-slate-400">LinkedIn</span>
