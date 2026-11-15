@@ -477,10 +477,10 @@ export const GalleryView = () => {
   }, [selectedAlbumId]);
 
   return (
-    <div className="flex flex-col h-full bg-pink-50/50 text-slate-800 font-sans rounded-2xl overflow-hidden relative border border-pink-200/80">
+    <div className="flex flex-col h-full bg-pink-50/40 text-slate-800 font-sans overflow-hidden relative">
       
       {/* Top Bar Navigation */}
-      <div className="flex items-center justify-between px-6 py-4 bg-white/85 border-b border-pink-200/70 backdrop-blur-md sticky top-0 z-30">
+      <div className="flex items-center justify-between px-5 py-3.5 bg-white/85 border-b border-pink-200/70 backdrop-blur-md sticky top-0 z-30">
         <div>
           <h2 className="text-xl font-extrabold tracking-tight flex items-center gap-2">
             <span className="bg-gradient-to-r from-pink-600 via-rose-500 to-pink-500 bg-clip-text text-transparent">
@@ -511,7 +511,7 @@ export const GalleryView = () => {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 min-h-0 p-4 md:p-6 overflow-y-auto">
+      <div className="flex-1 min-h-0 p-4 md:p-6 overflow-y-auto pb-24">
         <AnimatePresence mode="wait">
           
           {/* TAB 1: LIBRARY (DATE-WISE) */}

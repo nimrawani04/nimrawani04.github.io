@@ -904,8 +904,7 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
 
   // iMessage simulation
   const [chatMessages, setChatMessages] = useState<Array<{ sender: "nimra" | "user"; text: string }>>([
-    { sender: "nimra", text: "Hey! Welcome to my iPhone portfolio 🌸" },
-    { sender: "nimra", text: "I'm a Full-Stack Developer & AI/ML engineer. Send me a message below!" },
+    { sender: "nimra", text: "Welcome to my portfolio! I'm a full stack developer. Leave me a message below!" },
   ]);
   const [inputMessage, setInputMessage] = useState("");
 
@@ -913,6 +912,15 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
   const mouseStartX = useRef<number | null>(null);
+  const homeIndicatorTouchStartY = useRef<number | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Auto-scroll iMessage stream to bottom on new messages
+  useEffect(() => {
+    if (openApp === "imessage") {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [chatMessages, openApp]);
 
   // Clock updates every second
   useEffect(() => {
@@ -1239,34 +1247,80 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
     setCalcOperator(nextOperator === "=" ? null : nextOperator);
   };
 
-  // iMessage Send
-  const handleSendMessage = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!inputMessage.trim()) return;
-    const userText = inputMessage;
-    setChatMessages((p) => [...p, { sender: "user", text: userText }]);
-    setInputMessage("");
-
-    setTimeout(() => {
-      let reply = "Thanks for connecting! I'll get back to you soon 🌸";
-      const lower = userText.toLowerCase();
-      if (lower.includes("hire") || lower.includes("job") || lower.includes("work")) {
-        reply = "I'm actively Open to Work! You can email me at nimrawani04@gmail.com or view my resume directly!";
-      } else if (lower.includes("project") || lower.includes("ai")) {
-        reply = "Feel free to check out CUK Exam Flow, BIS AI, and GaashAI on my home screen!";
-      }
-      setChatMessages((p) => [...p, { sender: "nimra", text: reply }]);
-    }, 700);
+  // Universal iOS Home Indicator: return to springboard home screen
+  const goToHomeScreen = () => {
+    setActiveItem(null);
+    setOpenFolder(null);
+    setOpenApp(null);
+    setIsCalling(false);
+    setControlCenterOpen(false);
+    setNotificationCenterOpen(false);
+    setCurrentPage(0);
   };
 
-  // Standard clean native iOS time formatting
-  const timeStr = currentTime.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  // Predefined prompts for interactive curated messages
+  const QUICK_PROMPTS = [
+    "Tell me about your projects",
+    "Tell me about HerSpace",
+    "What is GaashAI?",
+    "Tell me about your research paper",
+    "Are you open to work?",
+    "How can I contact you?",
+  ];
+
+  // iMessage Send with smart keyword responses and curated queries
+  const handleSendMessage = (e?: React.FormEvent, customText?: string) => {
+    if (e) e.preventDefault();
+    const textToSend = customText ?? inputMessage;
+    if (!textToSend.trim()) return;
+    const userText = textToSend.trim();
+    setChatMessages((p) => [...p, { sender: "user", text: userText }]);
+    if (!customText) setInputMessage("");
+
+    setTimeout(() => {
+      let reply = "";
+      const lower = userText.toLowerCase();
+
+      if (lower.includes("herspace") || lower.includes("her space")) {
+        reply = "HerSpace is a comprehensive women's health, safety, and community platform featuring wellness tracking, mentorship networks, and AI-powered health advice. Live at: https://her-space-connect.vercel.app/";
+      } else if (lower.includes("gaash") || lower.includes("gash") || lower.includes("gaashai")) {
+        reply = "GaashAI is a regional multilingual AI assistant bridging Kashmiri, Urdu, and English with document OCR, text translation, and speech synthesis. Live at: https://gaash-ai.vercel.app/";
+      } else if (lower.includes("cuk") || lower.includes("exam") || lower.includes("exam flow")) {
+        reply = "CUK Exam Flow is an automated, secure examination management system built with Supabase Row-Level Security, role-based workflows, and cryptographic audit logs. Live at: https://secure-exam-flow.vercel.app/";
+      } else if (lower.includes("bis") || lower.includes("safety") || lower.includes("standards")) {
+        reply = "BIS AI is an AI-powered product safety and regulatory standards verification platform with multilingual RAG queries and offline PWA architecture. Live at: https://bis-ai.vercel.app/";
+      } else if (lower.includes("research") || lower.includes("paper") || lower.includes("memory") || lower.includes("llm") || lower.includes("agent") || lower.includes("closed-loop")) {
+        reply = "I am actively researching and authoring a paper on 'Closed-Loop Memory Lifecycles for LLM Agents', focusing on persistent episodic memory, consolidation, and long-horizon autonomy for AI agents.";
+      } else if (lower.includes("open to work") || lower.includes("hire") || lower.includes("job") || lower.includes("available") || lower.includes("opportunity")) {
+        reply = "Yes, I am actively Open to Work! I'm actively seeking full-time and internship opportunities in software engineering, full stack development, and AI/ML. You can reach me via email at nimrawani04@gmail.com or on LinkedIn at linkedin.com/in/nimra-wani.";
+      } else if (lower.includes("contact") || lower.includes("email") || lower.includes("reach") || lower.includes("touch") || lower.includes("call") || lower.includes("message") || lower.includes("linkedin")) {
+        reply = "You can reach me directly via email at nimrawani04@gmail.com or on LinkedIn at linkedin.com/in/nimra-wani. Feel free to get in touch anytime!";
+      } else if (lower.includes("project") || lower.includes("portfolio") || lower.includes("built") || lower.includes("apps") || lower.includes("creations")) {
+        reply = "My major projects include HerSpace (Women's Health & Support), GaashAI (Multilingual Regional AI), CUK Exam Flow (Secure ERP), and BIS AI (Product Safety Assistant). Which one would you like to explore?";
+      } else if (lower.includes("resume") || lower.includes("cv")) {
+        reply = "You can view and download my official curriculum vitae anytime from the Utilities folder on the home screen or directly via /nimrawani_Resume.pdf.";
+      } else if (lower.includes("hi") || lower.includes("hello") || lower.includes("hey") || lower.includes("salam")) {
+        reply = "Hi! Great to connect with you. How can I help you explore my projects, research, or experience?";
+      } else if (lower.includes("skill") || lower.includes("tech") || lower.includes("stack")) {
+        reply = "My core stack includes React, TypeScript, Python, Supabase, PostgreSQL, Tailwind CSS, MediaPipe, and modern AI/LLM APIs.";
+      } else {
+        reply = "Sorry, I didn't get your message. You can ask me about my projects (HerSpace, GaashAI, CUK Exam Flow, BIS AI), my research paper on LLM Agents, my tech stack, or my contact info (email & LinkedIn)!";
+      }
+
+      setChatMessages((p) => [...p, { sender: "nimra", text: reply }]);
+    }, 600);
+  };
+
+  // Strict 24-hour military time formatting (HH:mm - NO AM/PM!)
+  const hours = currentTime.getHours().toString().padStart(2, "0");
+  const minutes = currentTime.getMinutes().toString().padStart(2, "0");
+  const timeStr = `${hours}:${minutes}`;
   const dayNum = 15;
   const weekdayCalligraphy = "Saturday";
 
   return (
     <div
-      className="relative w-full h-[100dvh] overflow-hidden select-none font-sans"
+      className="relative w-full h-[100dvh] max-h-[100dvh] flex flex-col justify-between overflow-hidden select-none font-sans"
       style={{
         background: activeWallpaper.image
           ? `url(${activeWallpaper.image}) center/cover no-repeat`
@@ -1291,7 +1345,7 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
       {/* =================================================================== */}
       {/*  iOS STATUS BAR & DYNAMIC ISLAND (Native Sans Time!)               */}
       {/* =================================================================== */}
-      <div className="relative z-30 flex items-center justify-between px-6 pt-2 pb-1 text-slate-800 font-semibold text-xs drop-shadow-xs">
+      <div className="relative z-30 shrink-0 flex items-center justify-between px-6 pt-2 pb-1 text-slate-800 font-semibold text-xs drop-shadow-xs">
         {/* Left: Clock (Clean native iOS status bar style!) */}
         <div
           onClick={() => setNotificationCenterOpen(true)}
@@ -1317,14 +1371,17 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
           <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
         </div>
 
-        {/* Right: Signal, Wi-Fi, Battery */}
+        {/* Right: Cellular or Wi-Fi, Battery */}
         <div
           onClick={() => setControlCenterOpen(true)}
           className="flex items-center gap-2 cursor-pointer hover:opacity-80 active:scale-95 transition-transform"
           title="Tap for Control Center"
         >
-          <span className="text-[10px] text-[#4a1828] font-bold">5G</span>
-          <Wifi className="w-3.5 h-3.5 text-[#4a1828]" />
+          {!wifiEnabled ? (
+            <span className="text-[10px] text-[#4a1828] font-bold">5G</span>
+          ) : (
+            <Wifi className="w-3.5 h-3.5 text-[#4a1828]" />
+          )}
           <div className="flex items-center gap-0.5">
             <span className="text-[10px] font-bold text-[#4a1828]">{batteryLevel}%</span>
             <div className="w-5 h-2.5 border border-[#4a1828] rounded-[4px] p-0.5 flex items-center">
@@ -1340,7 +1397,7 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
       {/* =================================================================== */}
       {/*  SPRINGBOARD HORIZONTAL SWIPER (4 PAGES)                            */}
       {/* =================================================================== */}
-      <div className="relative z-20 h-[calc(100dvh-125px)] flex flex-col justify-between px-4 sm:px-6 pt-1 pb-1">
+      <div className="relative z-20 flex-1 min-h-0 flex flex-col justify-between px-3.5 sm:px-6 pt-1 pb-1 overflow-y-auto sm:overflow-hidden">
         <AnimatePresence mode="wait">
           {/* ------------------------------------------------------------- */}
           {/*  PAGE 0: PROJECTS SCREEN (Real Resume Projects & Box Widgets!) */}
@@ -1352,7 +1409,7 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.2 }}
-              className="space-y-3.5"
+              className="flex-1 min-h-0 flex flex-col justify-around py-0.5 space-y-1.5 sm:space-y-3"
             >
               {/* ZONE 1 (Top): Square Box Weather Widget on Left + 4 Real Projects on Right */}
               <div className="grid grid-cols-2 gap-3.5 items-center">
@@ -1395,10 +1452,10 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                       onClick={() => setActiveItem(p)}
                       className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer"
                     >
-                      <div className="w-14 h-14 rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_5px_14px_rgba(219,39,119,0.15)] flex items-center justify-center">
+                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_4px_12px_rgba(219,39,119,0.14)] flex items-center justify-center">
                         <ShieldCheck className="w-7 h-7 text-[#9e2a52] stroke-[1.8]" />
                       </div>
-                      <span className="text-[10.5px] font-semibold text-[#4a1828] text-center mt-1 truncate max-w-[64px]">
+                      <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[58px] sm:max-w-[64px]">
                         {p.title}
                       </span>
                     </button>
@@ -1415,21 +1472,21 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                       onClick={() => setActiveItem(p)}
                       className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer"
                     >
-                      <div className="w-14 h-14 rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_5px_14px_rgba(219,39,119,0.15)] flex items-center justify-center">
+                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_4px_12px_rgba(219,39,119,0.14)] flex items-center justify-center">
                         <Heart className="w-7 h-7 text-[#9e2a52] stroke-[1.8]" />
                       </div>
-                      <span className="text-[10.5px] font-semibold text-[#4a1828] text-center mt-1 truncate max-w-[64px]">
+                      <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[58px] sm:max-w-[64px]">
                         {p.title}
                       </span>
                     </button>
                   ))}
                 </div>
 
-                <div className="w-full aspect-square rounded-[28px] overflow-hidden border border-white/90 shadow-[0_8px_20px_rgba(244,114,182,0.18)] bg-white/90 backdrop-blur-md p-1.5 flex items-center justify-center">
+                <div className="w-full aspect-square rounded-[28px] overflow-hidden border border-pink-200/70 shadow-[0_8px_20px_rgba(244,114,182,0.18)] relative group bg-gradient-to-tr from-pink-200 to-rose-200">
                   <img
                     src="/macbook/princess-crown-pink.jpg"
                     alt="Princess Crown"
-                    className="w-full h-full object-cover rounded-[22px]"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
               </div>
@@ -1441,7 +1498,7 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                     {weekdayCalligraphy}
                   </div>
                   <div className="text-center my-auto flex items-center justify-center">
-                    <span className="text-7xl font-black font-['Playfair_Display',serif] text-[#9d174d] leading-none drop-shadow-sm tracking-tighter">
+                    <span className="text-5xl sm:text-7xl font-black font-['Playfair_Display',serif] text-[#9d174d] leading-none drop-shadow-sm tracking-tighter">
                       {dayNum}
                     </span>
                   </div>
@@ -1457,10 +1514,10 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                       onClick={() => setActiveItem(p)}
                       className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer"
                     >
-                      <div className="w-14 h-14 rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_5px_14px_rgba(219,39,119,0.15)] flex items-center justify-center">
+                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_4px_12px_rgba(219,39,119,0.14)] flex items-center justify-center">
                         <Code className="w-7 h-7 text-[#9e2a52] stroke-[1.8]" />
                       </div>
-                      <span className="text-[10.5px] font-semibold text-[#4a1828] text-center mt-1 truncate max-w-[64px]">
+                      <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[58px] sm:max-w-[64px]">
                         {p.title}
                       </span>
                     </button>
@@ -1480,15 +1537,15 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 20 }}
               transition={{ duration: 0.2 }}
-              className="space-y-3.5"
+              className="flex-1 min-h-0 flex flex-col justify-around py-0.5 space-y-1.5 sm:space-y-3"
             >
               {/* ZONE 1 (Top): Pink Lilies Box Widget on Left + 2 Education Apps on Right */}
               <div className="grid grid-cols-2 gap-3.5 items-center">
-                <div className="w-full aspect-square rounded-[28px] overflow-hidden border border-white/90 shadow-[0_8px_20px_rgba(244,114,182,0.18)] bg-white/90 backdrop-blur-md p-1.5 flex items-center justify-center">
+                <div className="w-full aspect-square rounded-[28px] overflow-hidden border border-pink-200/70 shadow-[0_8px_20px_rgba(244,114,182,0.18)] relative group bg-gradient-to-tr from-pink-100 to-rose-100">
                   <img
                     src="/macbook/pink-lilies-cutesy.jpg"
                     alt="Pink Lilies"
-                    className="w-full h-full object-cover rounded-[22px]"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
 
@@ -1497,10 +1554,10 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                     onClick={() => setActiveItem(RESUME_EDUCATION[0])}
                     className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer"
                   >
-                    <div className="w-14 h-14 rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_5px_14px_rgba(219,39,119,0.15)] flex items-center justify-center">
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_4px_12px_rgba(219,39,119,0.14)] flex items-center justify-center">
                       <GraduationCap className="w-7 h-7 text-[#9e2a52] stroke-[1.8]" />
                     </div>
-                    <span className="text-[10.5px] font-semibold text-[#4a1828] text-center mt-1 truncate max-w-[64px]">
+                    <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[58px] sm:max-w-[64px]">
                       B.Tech CSE
                     </span>
                   </button>
@@ -1509,10 +1566,10 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                     onClick={() => setActiveItem(RESUME_EDUCATION[1])}
                     className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer"
                   >
-                    <div className="w-14 h-14 rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_5px_14px_rgba(219,39,119,0.15)] flex items-center justify-center">
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_4px_12px_rgba(219,39,119,0.14)] flex items-center justify-center">
                       <BookOpen className="w-7 h-7 text-[#9e2a52] stroke-[1.8]" />
                     </div>
-                    <span className="text-[10.5px] font-semibold text-[#4a1828] text-center mt-1 truncate max-w-[64px]">
+                    <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[58px] sm:max-w-[64px]">
                       DPS Srinagar
                     </span>
                   </button>
@@ -1521,10 +1578,10 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                     onClick={() => setActiveItem(RESUME_EXPERIENCE[0])}
                     className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer"
                   >
-                    <div className="w-14 h-14 rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_5px_14px_rgba(219,39,119,0.15)] flex items-center justify-center">
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_4px_12px_rgba(219,39,119,0.14)] flex items-center justify-center">
                       <Code className="w-7 h-7 text-[#9e2a52] stroke-[1.8]" />
                     </div>
-                    <span className="text-[10.5px] font-semibold text-[#4a1828] text-center mt-1 truncate max-w-[64px]">
+                    <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[58px] sm:max-w-[64px]">
                       Web Dev
                     </span>
                   </button>
@@ -1533,10 +1590,10 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                     onClick={() => setActiveItem(RESUME_EXPERIENCE[1])}
                     className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer"
                   >
-                    <div className="w-14 h-14 rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_5px_14px_rgba(219,39,119,0.15)] flex items-center justify-center">
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_4px_12px_rgba(219,39,119,0.14)] flex items-center justify-center">
                       <Sparkles className="w-7 h-7 text-[#9e2a52] stroke-[1.8]" />
                     </div>
-                    <span className="text-[10.5px] font-semibold text-[#4a1828] text-center mt-1 truncate max-w-[64px]">
+                    <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[58px] sm:max-w-[64px]">
                       Design Lead
                     </span>
                   </button>
@@ -1566,32 +1623,32 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                       }
                       className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer"
                     >
-                      <div className="w-14 h-14 rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_5px_14px_rgba(219,39,119,0.15)] flex items-center justify-center">
+                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_4px_12px_rgba(219,39,119,0.14)] flex items-center justify-center">
                         <Award className="w-7 h-7 text-[#9e2a52] stroke-[1.8]" />
                       </div>
-                      <span className="text-[10.5px] font-semibold text-[#4a1828] text-center mt-1 truncate max-w-[64px]">
+                      <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[58px] sm:max-w-[64px]">
                         {cert.title.split(" ")[0]} {cert.title.split(" ")[1] || ""}
                       </span>
                     </button>
                   ))}
                 </div>
 
-                <div className="w-full aspect-square rounded-[28px] overflow-hidden border border-white/90 shadow-[0_8px_20px_rgba(244,114,182,0.18)] bg-white/90 backdrop-blur-md p-1.5 flex items-center justify-center">
+                <div className="w-full aspect-square rounded-[28px] overflow-hidden border border-pink-200/70 shadow-[0_8px_20px_rgba(244,114,182,0.18)] relative group bg-gradient-to-tr from-pink-100 to-rose-100">
                   <img
                     src="/macbook/barbie-engineer.jpg"
                     alt="Barbie Engineer"
-                    className="w-full h-full object-cover rounded-[22px]"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
               </div>
 
               {/* ZONE 3 (Bottom): "Life Goes On" Box Widget + 4 More Certificates */}
               <div className="grid grid-cols-2 gap-3.5 items-center">
-                <div className="w-full aspect-square rounded-[28px] overflow-hidden border border-white/90 shadow-[0_8px_20px_rgba(244,114,182,0.18)] bg-white/90 backdrop-blur-md p-1.5 flex items-center justify-center">
+                <div className="w-full aspect-square rounded-[28px] overflow-hidden border border-pink-200/70 shadow-[0_8px_20px_rgba(244,114,182,0.18)] relative group bg-gradient-to-tr from-pink-100 to-rose-100">
                   <img
                     src="/macbook/life-goes-on.jpg"
                     alt="Life Goes On"
-                    className="w-full h-full object-cover rounded-[22px]"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
 
@@ -1616,10 +1673,10 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                       }
                       className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer"
                     >
-                      <div className="w-14 h-14 rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_5px_14px_rgba(219,39,119,0.15)] flex items-center justify-center">
+                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_4px_12px_rgba(219,39,119,0.14)] flex items-center justify-center">
                         <Award className="w-7 h-7 text-[#9e2a52] stroke-[1.8]" />
                       </div>
-                      <span className="text-[10.5px] font-semibold text-[#4a1828] text-center mt-1 truncate max-w-[64px]">
+                      <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[58px] sm:max-w-[64px]">
                         {cert.title.split(" ")[0]} {cert.title.split(" ")[1] || ""}
                       </span>
                     </button>
@@ -1639,15 +1696,15 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 20 }}
               transition={{ duration: 0.2 }}
-              className="space-y-3.5"
+              className="flex-1 min-h-0 flex flex-col justify-around py-0.5 space-y-1.5 sm:space-y-3"
             >
               {/* ZONE 1 (Top): Star Girl Box Widget on Left + Achievements on Right */}
               <div className="grid grid-cols-2 gap-3.5 items-center">
-                <div className="w-full aspect-square rounded-[28px] overflow-hidden border border-white/90 shadow-[0_8px_20px_rgba(244,114,182,0.18)] bg-white/90 backdrop-blur-md p-1.5 flex items-center justify-center">
+                <div className="w-full aspect-square rounded-[28px] overflow-hidden border border-pink-200/70 shadow-[0_8px_20px_rgba(244,114,182,0.18)] relative group bg-gradient-to-tr from-pink-100 to-rose-100">
                   <img
                     src="/macbook/star-girl.png"
                     alt="Star Girl"
-                    className="w-full h-full object-cover rounded-[22px]"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
 
@@ -1658,10 +1715,10 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                       onClick={() => setActiveItem(ach)}
                       className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer"
                     >
-                      <div className="w-14 h-14 rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_5px_14px_rgba(219,39,119,0.15)] flex items-center justify-center">
+                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_4px_12px_rgba(219,39,119,0.14)] flex items-center justify-center">
                         <Award className="w-7 h-7 text-[#9e2a52] stroke-[1.8]" />
                       </div>
-                      <span className="text-[10.5px] font-semibold text-[#4a1828] text-center mt-1 truncate max-w-[64px]">
+                      <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[58px] sm:max-w-[64px]">
                         {ach.title.split("–")[1]?.trim() || ach.title.split(" ")[0]}
                       </span>
                     </button>
@@ -1678,32 +1735,32 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                       onClick={() => setActiveItem(hon)}
                       className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer"
                     >
-                      <div className="w-14 h-14 rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_5px_14px_rgba(219,39,119,0.15)] flex items-center justify-center">
+                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_4px_12px_rgba(219,39,119,0.14)] flex items-center justify-center">
                         <Star className="w-7 h-7 text-[#9e2a52] stroke-[1.8]" />
                       </div>
-                      <span className="text-[10.5px] font-semibold text-[#4a1828] text-center mt-1 truncate max-w-[64px]">
+                      <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[58px] sm:max-w-[64px]">
                         {hon.title.split(" ")[0]} {hon.title.split(" ")[1] || ""}
                       </span>
                     </button>
                   ))}
                 </div>
 
-                <div className="w-full aspect-square rounded-[28px] overflow-hidden border border-white/90 shadow-[0_8px_20px_rgba(244,114,182,0.18)] bg-white/90 backdrop-blur-md p-1.5 flex items-center justify-center">
+                <div className="w-full aspect-square rounded-[28px] overflow-hidden border border-pink-200/70 shadow-[0_8px_20px_rgba(244,114,182,0.18)] relative group bg-gradient-to-tr from-pink-100 to-rose-100">
                   <img
                     src="/macbook/she-is-an-engineer.png"
                     alt="She is an engineer."
-                    className="w-full h-full object-cover rounded-[22px]"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
               </div>
 
               {/* ZONE 3 (Bottom): "Git It Girl" Box Widget on Left + 3 Experiences on Right */}
               <div className="grid grid-cols-2 gap-3.5 items-center">
-                <div className="w-full aspect-square rounded-[28px] overflow-hidden border border-white/90 shadow-[0_8px_20px_rgba(244,114,182,0.18)] bg-white/90 backdrop-blur-md p-1.5 flex items-center justify-center">
+                <div className="w-full aspect-square rounded-[28px] overflow-hidden border border-pink-200/70 shadow-[0_8px_20px_rgba(244,114,182,0.18)] relative group bg-gradient-to-tr from-pink-100 to-rose-100">
                   <img
                     src="/macbook/git-it-girl.jpg"
                     alt="Git It Girl"
-                    className="w-full h-full object-cover rounded-[22px]"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
 
@@ -1714,10 +1771,10 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                       onClick={() => setActiveItem(exp)}
                       className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer"
                     >
-                      <div className="w-14 h-14 rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_5px_14px_rgba(219,39,119,0.15)] flex items-center justify-center">
+                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[20px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-[0_4px_12px_rgba(219,39,119,0.14)] flex items-center justify-center">
                         <Briefcase className="w-7 h-7 text-[#9e2a52] stroke-[1.8]" />
                       </div>
-                      <span className="text-[10.5px] font-semibold text-[#4a1828] text-center mt-1 truncate max-w-[64px]">
+                      <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[58px] sm:max-w-[64px]">
                         {exp.title.split(" ")[0]}
                       </span>
                     </button>
@@ -1737,7 +1794,7 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 20 }}
               transition={{ duration: 0.2 }}
-              className="h-full flex flex-col justify-between space-y-2.5 pb-1"
+              className="flex-1 min-h-0 flex flex-col justify-between space-y-2.5 pb-1"
             >
               {/* Search Bar */}
               <div className="relative shrink-0">
@@ -1966,7 +2023,7 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
         </AnimatePresence>
 
         {/* 4-Dot Springboard Page Indicator */}
-        <div className="flex items-center justify-center gap-2 py-1">
+        <div className="flex items-center justify-center gap-2 py-1.5 shrink-0">
           {[0, 1, 2, 3].map((page) => (
             <button
               key={page}
@@ -2231,8 +2288,8 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
       {/* =================================================================== */}
       {/*  iOS Floating Dock (Phone + GitHub + LinkedIn + Email + Gallery!)    */}
       {/* =================================================================== */}
-      <div className="relative z-30 px-4 pb-2">
-        <div className="bg-white/45 backdrop-blur-2xl border border-white/70 rounded-[36px] py-2.5 px-3 flex items-center justify-around shadow-[0_12px_32px_rgba(219,39,119,0.22)]">
+      <div className="relative z-30 px-3.5 sm:px-4 pt-1 pb-6 sm:pb-7 shrink-0">
+        <div className="bg-white/45 backdrop-blur-2xl border border-white/70 rounded-[36px] py-2 px-3 flex items-center justify-around shadow-[0_12px_32px_rgba(219,39,119,0.22)]">
           {/* 1. Phone App */}
           <button
             onClick={() => {
@@ -2295,18 +2352,6 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
             </div>
           </button>
         </div>
-
-        {/* Bottom Home Indicator Bar */}
-        <div
-          onClick={() => {
-            setActiveItem(null);
-            setOpenFolder(null);
-            setOpenApp(null);
-            setControlCenterOpen(false);
-            setNotificationCenterOpen(false);
-          }}
-          className="w-32 h-1 bg-[#8c1d44]/50 rounded-full mx-auto mt-2 cursor-pointer hover:bg-[#8c1d44] transition-colors"
-        />
       </div>
 
       {/* =================================================================== */}
@@ -2463,7 +2508,13 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
             </div>
 
             {/* App Body Content */}
-            <div className={`flex-1 min-h-0 overflow-y-auto overflow-x-hidden ${openApp === "photos" ? "p-0 flex flex-col" : "p-4 sm:p-6 flex flex-col justify-center"}`}>
+            <div className={`flex-1 min-h-0 overflow-y-auto overflow-x-hidden ${
+              openApp === "photos"
+                ? "p-0 flex flex-col"
+                : openApp === "imessage"
+                ? "p-3 sm:p-4 pb-7 sm:pb-8 flex flex-col h-full"
+                : "p-4 sm:p-6 pb-7 sm:pb-8 flex flex-col justify-center"
+            }`}>
               {/* ----------------------------------------------------------- */}
               {/*  1. THE PHONE / CALL APP (Centered, Cute Pink Aesthetics)   */}
               {/* ----------------------------------------------------------- */}
@@ -2517,6 +2568,9 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                         <p className="text-xs text-emerald-400 font-mono">
                           Connected: {Math.floor(callDuration / 60)}:
                           {(callDuration % 60).toString().padStart(2, "0")}
+                        </p>
+                        <p className="text-xs text-pink-200/90 max-w-xs mx-auto pt-1 font-medium">
+                          Welcome to my portfolio! I'm a full stack developer. Leave me a message below!
                         </p>
                       </div>
 
@@ -2594,13 +2648,15 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                           <MessageSquare className="w-5 h-5 text-pink-600" />
                           <span className="text-[10px] font-bold">Message</span>
                         </button>
-                        <button
-                          onClick={() => setIsCalling(true)}
-                          className="flex flex-col items-center gap-1 p-2.5 rounded-2xl bg-white/80 hover:bg-white border border-pink-200/50 active:scale-95 transition-transform text-[#831843] shadow-xs"
+                        <a
+                          href="https://www.linkedin.com/in/nimra-wani"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex flex-col items-center gap-1 p-2.5 rounded-2xl bg-white/80 hover:bg-white border border-pink-200/50 active:scale-95 transition-transform text-[#831843] shadow-xs cursor-pointer"
                         >
-                          <Phone className="w-5 h-5 text-emerald-600" />
-                          <span className="text-[10px] font-bold">Call</span>
-                        </button>
+                          <FaLinkedin className="w-5 h-5 text-[#0a66c2]" />
+                          <span className="text-[10px] font-bold">LinkedIn</span>
+                        </a>
                         <button
                           onClick={() => setOpenApp("mail")}
                           className="flex flex-col items-center gap-1 p-2.5 rounded-2xl bg-white/80 hover:bg-white border border-pink-200/50 active:scale-95 transition-transform text-[#831843] shadow-xs"
@@ -2648,11 +2704,11 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
 
                   {/* KEYPAD TAB */}
                   {phoneTab === "keypad" && (
-                    <div className="space-y-4 my-auto">
+                    <div className="space-y-4 my-auto w-full flex flex-col items-center">
                       <div className="h-12 flex items-center justify-center text-3xl font-mono font-bold text-pink-900 tracking-wider">
                         {dialedNumber || " "}
                       </div>
-                      <div className="grid grid-cols-3 gap-3 max-w-xs mx-auto">
+                      <div className="grid grid-cols-3 gap-3.5 max-w-xs w-full mx-auto justify-items-center">
                         {[
                           ["1", ""],
                           ["2", "ABC"],
@@ -2677,23 +2733,30 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                           </button>
                         ))}
                       </div>
-                      <div className="flex items-center justify-center gap-6 pt-2">
-                        <button
-                          onClick={() => {
-                            if (dialedNumber) setIsCalling(true);
-                          }}
-                          className="w-16 h-16 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center shadow-lg active:scale-95 transition-transform"
-                        >
-                          <Phone className="w-7 h-7" />
-                        </button>
-                        {dialedNumber && (
+
+                      {/* Call Action Row: 3 Columns ensuring the Call Button is 100% Dead Centered! */}
+                      <div className="grid grid-cols-3 gap-3.5 max-w-xs w-full mx-auto items-center pt-2">
+                        <div />
+                        <div className="flex justify-center">
                           <button
-                            onClick={() => setDialedNumber((p) => p.slice(0, -1))}
-                            className="w-10 h-10 rounded-full bg-pink-200 text-pink-900 flex items-center justify-center active:scale-95"
+                            onClick={() => {
+                              if (dialedNumber) setIsCalling(true);
+                            }}
+                            className="w-16 h-16 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center shadow-lg active:scale-95 transition-transform"
                           >
-                            ⌫
+                            <Phone className="w-7 h-7" />
                           </button>
-                        )}
+                        </div>
+                        <div className="flex justify-center">
+                          {dialedNumber && (
+                            <button
+                              onClick={() => setDialedNumber((p) => p.slice(0, -1))}
+                              className="w-12 h-12 rounded-full bg-pink-200/80 hover:bg-pink-300 text-pink-900 flex items-center justify-center active:scale-95 text-xl font-bold transition-all shadow-xs"
+                            >
+                              ⌫
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   )}
@@ -2707,7 +2770,6 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                           name: "HerSpace",
                           subtitle: "Women's Health, Safety & AI Support",
                           type: "Outgoing",
-                          time: "10:42 AM",
                           url: "https://her-space-connect.vercel.app/",
                           badge: "Live Site ↗",
                           outgoing: true,
@@ -2717,37 +2779,15 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                           name: "GaashAI",
                           subtitle: "Multilingual AI Assistant (Kashmiri, Urdu, Eng)",
                           type: "Outgoing",
-                          time: "Yesterday",
                           url: "https://gaash-ai.vercel.app/",
                           badge: "Live Site ↗",
                           outgoing: true,
-                        },
-                        {
-                          id: "research-paper",
-                          name: "Applied AI Research Paper",
-                          subtitle: "Low-Resource NLP & Regional AI Submission",
-                          type: "Incoming",
-                          time: "Nov 13",
-                          url: "https://2ai-conference.org/",
-                          badge: "Paper ↙",
-                          incoming: true,
-                        },
-                        {
-                          id: "classic-portfolio",
-                          name: "Classical Portfolio",
-                          subtitle: "Original Dark Terminal & Web View",
-                          type: "Missed",
-                          time: "Nov 11",
-                          badge: "Missed ↩",
-                          missed: true,
-                          isClassic: true,
                         },
                         {
                           id: "cuk-exam",
                           name: "CUK Exam Flow",
                           subtitle: "Secure University Exam ERP & RLS Security",
                           type: "Outgoing",
-                          time: "Nov 09",
                           url: "https://secure-exam-flow.vercel.app/",
                           badge: "Live Site ↗",
                           outgoing: true,
@@ -2757,20 +2797,27 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                           name: "BIS AI Platform",
                           subtitle: "Product Safety Standards & Multilingual RAG",
                           type: "Outgoing",
-                          time: "Nov 05",
                           url: "https://bis-ai.vercel.app/",
                           badge: "Live Site ↗",
                           outgoing: true,
                         },
                         {
-                          id: "rasta-ai",
-                          name: "Rasta AI",
-                          subtitle: "Smart Multi-Domain Assistance (Cursor 2nd)",
-                          type: "Outgoing",
-                          time: "Oct 28",
-                          url: "https://cursor-hackathon-roan.vercel.app/",
-                          badge: "Live Site ↗",
-                          outgoing: true,
+                          id: "classic-portfolio",
+                          name: "Classical Portfolio",
+                          subtitle: "Original Dark Terminal & Web View",
+                          type: "Missed",
+                          badge: "Missed ↩",
+                          missed: true,
+                          isClassic: true,
+                        },
+                        {
+                          id: "research-paper",
+                          name: "Closed-Loop Memory Lifecycles for LLM Agents",
+                          subtitle: "Research Paper • Active Research (Unpublished)",
+                          type: "Incoming",
+                          badge: "Incoming ↙",
+                          incoming: true,
+                          isResearch: true,
                         },
                       ].map((item, idx) => (
                         <div
@@ -2785,9 +2832,8 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                               }
                             } else if (item.url) {
                               window.open(item.url, "_blank", "noopener,noreferrer");
-                            } else if (item.id === "research-paper") {
-                              const paper = RESUME_PROJECTS.find((p) => p.id === "2ai-conf");
-                              if (paper) setActiveItem(paper);
+                            } else if (item.isResearch) {
+                              alert("Research Paper: 'Closed-Loop Memory Lifecycles for LLM Agents' is in active development.");
                             }
                           }}
                           className={`p-3 rounded-2xl bg-white/90 border ${
@@ -2852,17 +2898,16 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                                 >
                                   {item.type}
                                 </span>
-                                <span className="text-[9px] text-slate-400">• Tap to open</span>
+                                <span className="text-[9px] text-slate-400">
+                                  {item.isResearch ? "• In Progress (Unpublished)" : "• Tap to open"}
+                                </span>
                               </div>
                             </div>
                           </div>
-                          <div className="text-right shrink-0 pl-2">
-                            <span className="text-[10px] text-slate-400 font-medium">{item.time}</span>
-                            <div className="mt-1">
-                              <span className="w-6 h-6 rounded-full bg-pink-50 group-hover:bg-pink-100 flex items-center justify-center text-pink-600 ml-auto transition-colors">
-                                <Info className="w-3.5 h-3.5" />
-                              </span>
-                            </div>
+                          <div className="shrink-0 pl-2 flex items-center">
+                            <span className="w-7 h-7 rounded-full bg-pink-50 group-hover:bg-pink-100 flex items-center justify-center text-pink-600 transition-colors">
+                              <Info className="w-3.5 h-3.5" />
+                            </span>
                           </div>
                         </div>
                       ))}
@@ -2875,9 +2920,9 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
               {/*  2. iMESSAGE APP                                            */}
               {/* ----------------------------------------------------------- */}
               {openApp === "imessage" && (
-                <div className="max-w-md mx-auto w-full h-full flex flex-col justify-between">
+                <div className="max-w-md mx-auto w-full h-full flex flex-col justify-between min-h-0">
                   {/* Chat Header */}
-                  <div className="text-center pb-2 border-b border-pink-200/50">
+                  <div className="text-center pb-2 border-b border-pink-200/50 shrink-0">
                     <div className="w-12 h-12 rounded-full mx-auto p-0.5 bg-pink-400">
                       <img src="/nimra-profile.jpg" alt="Nimra" className="w-full h-full object-cover rounded-full" />
                     </div>
@@ -2888,7 +2933,7 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                   </div>
 
                   {/* Messages Stream */}
-                  <div className="flex-1 overflow-y-auto py-4 space-y-2.5">
+                  <div className="flex-1 min-h-0 overflow-y-auto py-3 px-1 space-y-2.5">
                     {chatMessages.map((msg, idx) => (
                       <div
                         key={idx}
@@ -2905,10 +2950,25 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                         </div>
                       </div>
                     ))}
+                    <div ref={messagesEndRef} />
+                  </div>
+
+                  {/* Curated Predefined Prompt Chips */}
+                  <div className="shrink-0 pt-2 pb-1.5 overflow-x-auto flex items-center gap-1.5 no-scrollbar">
+                    {QUICK_PROMPTS.map((prompt, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => handleSendMessage(undefined, prompt)}
+                        className="px-2.5 py-1 rounded-full bg-pink-100/90 hover:bg-pink-200 border border-pink-200 text-[10.5px] font-bold text-pink-800 whitespace-nowrap shrink-0 active:scale-95 transition-all shadow-2xs"
+                      >
+                        {prompt}
+                      </button>
+                    ))}
                   </div>
 
                   {/* Message Input */}
-                  <form onSubmit={handleSendMessage} className="flex items-center gap-2 pt-2 border-t border-pink-200/50">
+                  <form onSubmit={handleSendMessage} className="shrink-0 flex items-center gap-2 pt-2 border-t border-pink-200/50">
                     <input
                       type="text"
                       placeholder="Type a message..."
@@ -3828,6 +3888,27 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
           </div>
         )}
       </AnimatePresence>
+
+      {/* Universal iOS Home Indicator (Always visible across all apps, modals, folders & springboard) */}
+      <div
+        onClick={goToHomeScreen}
+        onTouchStart={(e) => {
+          homeIndicatorTouchStartY.current = e.touches[0].clientY;
+        }}
+        onTouchEnd={(e) => {
+          if (homeIndicatorTouchStartY.current !== null) {
+            const diffY = e.changedTouches[0].clientY - homeIndicatorTouchStartY.current;
+            if (diffY < -20) {
+              goToHomeScreen();
+            }
+            homeIndicatorTouchStartY.current = null;
+          }
+        }}
+        className="fixed bottom-1 inset-x-0 z-60 flex justify-center py-2 cursor-pointer group"
+        title="Swipe up or tap for Home Screen"
+      >
+        <div className="w-32 h-1 rounded-full bg-slate-900/40 group-hover:bg-slate-900/80 transition-all shadow-xs" />
+      </div>
     </div>
   );
 };
