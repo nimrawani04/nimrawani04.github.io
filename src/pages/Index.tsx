@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import { DecryptedText } from "@/components/DecryptedText";
 import { Dock } from "@/components/Dock";
 import { LetterGlitch } from "@/components/LetterGlitch";
@@ -6,11 +6,6 @@ import { ProjectCard } from "@/components/ProjectCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import CookingGame from "@/components/CookingGame";
-import CityQuest from "@/components/CityQuest";
-import BugDungeon from "@/components/BugDungeon";
-import MemoryLab from "@/components/MemoryLab";
-import EducationCampus from "@/components/EducationCampus";
 import { Folder } from "@/components/Folder";
 import { ProjectMarquee } from "@/components/ProjectMarquee";
 import { BentoGrid } from "@/components/BentoGrid";
@@ -43,6 +38,16 @@ import {
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 
+const CookingGame = lazy(() => import("@/components/CookingGame"));
+
+const CityQuest = lazy(() => import("@/components/CityQuest"));
+
+const BugDungeon = lazy(() => import("@/components/BugDungeon"));
+
+const MemoryLab = lazy(() => import("@/components/MemoryLab"));
+
+const EducationCampus = lazy(() => import("@/components/EducationCampus"));
+
 const Index = () => {
   const [showGame, setShowGame] = useState(() => new URLSearchParams(window.location.search).has("kitchen") || new URLSearchParams(window.location.search).has("kitchengame"));
   const [showCityQuest, setShowCityQuest] = useState(() => new URLSearchParams(window.location.search).has("city") || new URLSearchParams(window.location.search).has("cityquest"));
@@ -71,19 +76,9 @@ const Index = () => {
   }, []);
 
   // Default to Pink MacBook desktop as the main portfolio
-  const [viewMode, setViewMode] = useState<"mac" | "classic">(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("view") === "classic") return "classic";
-    if (params.get("view") === "mac") return "mac";
-    const saved = sessionStorage.getItem("preferred_view");
-    if (saved === "mac" || saved === "classic") return saved;
-    return "mac";
-  });
-
-  const handleSetViewMode = (mode: "mac" | "classic") => {
-    sessionStorage.setItem("preferred_view", mode);
-    setViewMode(mode);
-  };
+  const [viewMode, handleSetViewMode] = useState<"mac" | "classic">(
+    () => new URLSearchParams(window.location.search).get("view") === "classic" ? "classic" : "mac"
+  );
 
   // Reset scroll and disable main body scrolling when in mac view or a game is active
   useEffect(() => {
@@ -145,19 +140,19 @@ const Index = () => {
   }
 
   if (showEducationCampus) {
-    return <EducationCampus onBack={() => setShowEducationCampus(false)} />;
+    return <Suspense fallback={<main className="portfolio-intro" role="status">Opening game…</main>}><EducationCampus onBack={() => setShowEducationCampus(false)} /></Suspense>;
   }
   if (showMemoryLab) {
-    return <MemoryLab onBack={() => setShowMemoryLab(false)} />;
+    return <Suspense fallback={<main className="portfolio-intro" role="status">Opening game…</main>}><MemoryLab onBack={() => setShowMemoryLab(false)} /></Suspense>;
   }
   if (showBugDungeon) {
-    return <BugDungeon onBack={() => setShowBugDungeon(false)} />;
+    return <Suspense fallback={<main className="portfolio-intro" role="status">Opening game…</main>}><BugDungeon onBack={() => setShowBugDungeon(false)} /></Suspense>;
   }
   if (showCityQuest) {
-    return <CityQuest onBack={() => setShowCityQuest(false)} />;
+    return <Suspense fallback={<main className="portfolio-intro" role="status">Opening game…</main>}><CityQuest onBack={() => setShowCityQuest(false)} /></Suspense>;
   }
   if (showGame) {
-    return <CookingGame onBack={() => setShowGame(false)} />;
+    return <Suspense fallback={<main className="portfolio-intro" role="status">Opening game…</main>}><CookingGame onBack={() => setShowGame(false)} /></Suspense>;
   }
 
   return (

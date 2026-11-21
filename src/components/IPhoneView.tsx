@@ -1,7 +1,10 @@
+import { useDeviceBattery } from "./useDeviceBattery";
 import React, { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   Wifi,
+  Plane,
+  Signal,
   Sun,
   Volume2,
   VolumeX,
@@ -52,11 +55,7 @@ import {
   Info,
   Music,
   Play,
-  Pause,
-  SkipForward,
-  SkipBack,
   Radio,
-  Power,
   QrCode,
   MapPin,
   Flame,
@@ -69,6 +68,7 @@ import {
   Laptop,
 } from "lucide-react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
+import "../css/IPhoneView.css";
 import { GalleryView } from "./GalleryView";
 import { certificates, education, experience, achievements, projects } from "../data.js";
 
@@ -91,6 +91,13 @@ export interface DetailItem {
   github?: string;
   iconName?: string;
   color?: string;
+}
+
+const projectIcons = [ShieldCheck, Bot, Globe, GraduationCap, Languages, Heart, Code, MapPin, Users, Sparkles, BookOpen, Sun];
+function ProjectAppIcon({ project }: { project: DetailItem }) {
+  const index = Math.max(0, RESUME_PROJECTS.findIndex(item => item.id === project.id));
+  const Icon = projectIcons[index];
+  return <Icon aria-hidden="true" className="w-5 h-5 sm:w-6 sm:h-6 stroke-[1.8]" />;
 }
 
 // 12 Real Projects from Nimra Wani's Resume
@@ -632,7 +639,14 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
   // 1: Certificates & Education (Square Box Widgets + Education/Cert Apps)
   // 2: Achievements & Honors (Square Box Widgets + Achievement/Honor Apps)
   // 3: App Library (Full-height categorized 2x2 square box grid, spreads down to bottom!)
-  const [currentPage, setCurrentPage] = useState<number>(0);
+  const [currentPage, selectPage] = useState<number>(0);
+  const [pageDirection, setPageDirection] = useState(1);
+  const reducedMotion = useReducedMotion();
+  const setCurrentPage = (next: React.SetStateAction<number>) => {
+    const destination = typeof next === "function" ? next(currentPage) : next;
+    setPageDirection(destination >= currentPage ? 1 : -1);
+    selectPage(destination);
+  };
   const totalPages = 4;
 
   // Active Detail Sheet or App (NO DONE BUTTON, Left Swipe / < Back to return)
@@ -745,7 +759,7 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
         id: Date.now(),
         title: noteFormTitle,
         tag: noteFormTag || "Engineering",
-        date: "Nov 15, 2026",
+        date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
         content: noteFormContent,
       };
       setNotesList((prev) => [newNote, ...prev]);
@@ -762,6 +776,21 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
   // System State
   const [controlCenterOpen, setControlCenterOpen] = useState(false);
   const [notificationCenterOpen, setNotificationCenterOpen] = useState(false);
+  const controlCenterRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!controlCenterOpen) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const frame = requestAnimationFrame(() => controlCenterRef.current?.querySelector<HTMLButtonElement>(".iphone-control-header button")?.focus());
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { event.preventDefault(); setControlCenterOpen(false); }
+    };
+    document.addEventListener("keydown", onEscape);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("keydown", onEscape);
+      if (previous?.isConnected) previous.focus();
+    };
+  }, [controlCenterOpen]);
   const [brightness, setBrightness] = useState(88);
   const [volume, setVolume] = useState(75);
   const [showVolumeHud, setShowVolumeHud] = useState(false);
@@ -775,14 +804,12 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
   const [nightModeOn, setNightModeOn] = useState(false);
   const [rotationLock, setRotationLock] = useState(true);
   const [focusMode, setFocusMode] = useState(false);
-  const [isPlayingMusic, setIsPlayingMusic] = useState(false);
 
   // Active Wallpaper (Only Cute Pink options!)
   const [activeWallpaper, setActiveWallpaper] = useState(PINK_WALLPAPERS[0]);
 
   // Battery & Clock
-  const [batteryLevel, setBatteryLevel] = useState(55);
-  const [isCharging, setIsCharging] = useState(false);
+  const { batteryLevel, isCharging } = useDeviceBattery();
   const [currentTime, setCurrentTime] = useState(new Date());
 
   // Dynamic Weather with Subtle Pastel Colors (NO RED, Local Places Only!)
@@ -1033,19 +1060,7 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
     }
   }, [openApp]);
 
-  // Battery API
-  useEffect(() => {
-    if ("getBattery" in navigator) {
-      (navigator as any).getBattery().then((battery: any) => {
-        setBatteryLevel(Math.round(battery.level * 100));
-        setIsCharging(battery.charging);
-        battery.addEventListener("levelchange", () =>
-          setBatteryLevel(Math.round(battery.level * 100))
-        );
-        battery.addEventListener("chargingchange", () => setIsCharging(battery.charging));
-      });
-    }
-  }, []);
+
 
   // Back Navigation Helper
   const handleBackNavigation = () => {
@@ -1249,6 +1264,7 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
 
   // Universal iOS Home Indicator: return to springboard home screen
   const goToHomeScreen = () => {
+    setNoteModalOpen(false);
     setActiveItem(null);
     setOpenFolder(null);
     setOpenApp(null);
@@ -1315,12 +1331,13 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
   const hours = currentTime.getHours().toString().padStart(2, "0");
   const minutes = currentTime.getMinutes().toString().padStart(2, "0");
   const timeStr = `${hours}:${minutes}`;
-  const dayNum = 15;
-  const weekdayCalligraphy = "Saturday";
+  const dayNum = currentTime.getDate();
+  const monthName = currentTime.toLocaleDateString("en-US", { month: "long" });
+  const weekdayCalligraphy = currentTime.toLocaleDateString("en-US", { weekday: "long" });
 
   return (
     <div
-      className="relative w-full h-[100dvh] max-h-[100dvh] flex flex-col justify-between overflow-hidden select-none font-sans"
+      className="iphone-view relative w-full h-[100dvh] max-h-[100dvh] flex flex-col justify-between overflow-hidden select-none font-sans"
       style={{
         background: activeWallpaper.image
           ? `url(${activeWallpaper.image}) center/cover no-repeat`
@@ -1345,9 +1362,9 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
       {/* =================================================================== */}
       {/*  iOS STATUS BAR & DYNAMIC ISLAND (Native Sans Time!)               */}
       {/* =================================================================== */}
-      <div className="relative z-30 shrink-0 flex items-center justify-between px-6 pt-2 pb-1 text-slate-800 font-semibold text-xs drop-shadow-xs">
+      <div className="iphone-status relative z-30 shrink-0 flex items-center justify-between px-6 pt-2 pb-1 text-slate-800 font-semibold text-xs drop-shadow-xs">
         {/* Left: Clock (Clean native iOS status bar style!) */}
-        <div
+        <button aria-label="Notification Centre"
           onClick={() => setNotificationCenterOpen(true)}
           className="flex items-center gap-1 cursor-pointer hover:opacity-80 active:scale-95 transition-transform"
           title="Tap for Notification Centre"
@@ -1355,24 +1372,20 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
           <span className="font-semibold text-xs tracking-tight text-[#4a1828]">
             {timeStr}
           </span>
-          <span className="w-1.5 h-1.5 rounded-full bg-pink-500 animate-pulse ml-0.5" />
-        </div>
+
+        </button>
 
         {/* Center: Dynamic Island Pill */}
-        <div
+        <button aria-label="Control Center"
           onClick={() => setControlCenterOpen(true)}
-          className="w-24 h-6 bg-black rounded-full flex items-center justify-between px-2.5 shadow-md cursor-pointer hover:scale-105 active:scale-95 transition-all"
+          className="iphone-island w-24 h-6 bg-black rounded-full flex items-center justify-between px-2.5 shadow-md cursor-pointer hover:scale-105 active:scale-95 transition-all"
           title="Dynamic Island • Tap for Control Center"
         >
-          <div className="w-2.5 h-2.5 rounded-full bg-slate-900 border border-slate-700 flex items-center justify-center">
-            <div className="w-1 h-1 rounded-full bg-pink-400" />
-          </div>
-          <span className="text-[9px] font-mono text-pink-300 font-bold tracking-wider">🌸 NW</span>
-          <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-        </div>
+          <span className="iphone-island-lens" aria-hidden="true" />
+        </button>
 
         {/* Right: Cellular or Wi-Fi, Battery */}
-        <div
+        <button aria-label="Control Center"
           onClick={() => setControlCenterOpen(true)}
           className="flex items-center gap-2 cursor-pointer hover:opacity-80 active:scale-95 transition-transform"
           title="Tap for Control Center"
@@ -1391,25 +1404,29 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
               />
             </div>
           </div>
-        </div>
+        </button>
       </div>
 
       {/* =================================================================== */}
       {/*  SPRINGBOARD HORIZONTAL SWIPER (4 PAGES)                            */}
       {/* =================================================================== */}
-      <div className="relative z-20 flex-1 min-h-0 flex flex-col justify-between px-3 sm:px-5 pt-0.5 pb-0 overflow-hidden select-none">
-        <AnimatePresence mode="wait">
+      <div className="iphone-springboard relative z-20 flex-1 min-h-0 flex flex-col justify-between px-3 sm:px-5 pt-0.5 pb-0 overflow-hidden select-none">
+        <AnimatePresence initial={false} custom={pageDirection} mode="popLayout">
           {/* ------------------------------------------------------------- */}
           {/*  PAGE 0: PROJECTS SCREEN (Real Resume Projects & Box Widgets!) */}
           {/* ------------------------------------------------------------- */}
           {currentPage === 0 && (
             <motion.div
               key="page-0"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.2 }}
-              className="flex-1 min-h-0 flex flex-col justify-between py-0.5 gap-1 sm:gap-2 overflow-hidden"
+              custom={pageDirection}
+              variants={{
+                enter: (direction: number) => ({ opacity: 0, x: reducedMotion ? 0 : direction * 36 }),
+                shown: { opacity: 1, x: 0 },
+                leave: (direction: number) => ({ opacity: 0, x: reducedMotion ? 0 : -direction * 36 }),
+              }}
+              initial="enter" animate="shown" exit="leave"
+              transition={{ duration: reducedMotion ? 0 : 0.2, ease: [0.2, 0.75, 0.3, 1] }}
+              className="iphone-home-page flex-1 min-h-0 flex flex-col justify-between py-0.5 gap-1 sm:gap-2 overflow-hidden"
             >
               {/* ZONE 1 (Top): Square Box Weather Widget on Left + 4 Real Projects on Right */}
               <div className="flex-1 min-h-0 grid grid-cols-2 gap-2 sm:gap-3 items-center">
@@ -1417,19 +1434,14 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                   onClick={() => setOpenApp("weather")}
                   className="h-full max-h-[125px] sm:max-h-[160px] aspect-square mx-auto rounded-[18px] sm:rounded-[24px] overflow-hidden relative shadow-md border border-white/90 p-2 sm:p-3 flex flex-col justify-between cursor-pointer group active:scale-95 transition-all select-none"
                 >
-                  <img
-                    src="/macbook/srinagar-weather-bg.jpg"
-                    alt="Srinagar Sky"
-                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/35" />
+                  <div aria-hidden="true" className="iphone-weather-sky absolute inset-0" />
 
                   <div className="relative z-10">
                     <div className="flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-white/95">
                       <MapPin className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-pink-300" />
-                      <span className="font-['Playfair_Display',serif]">{weatherCity}</span>
+                      <span>{weatherCity}</span>
                     </div>
-                    <div className="text-2xl sm:text-3xl font-black tracking-tight drop-shadow-md mt-0.5 text-white font-['Playfair_Display',serif]">
+                    <div className="text-4xl font-light tracking-tight mt-0.5 text-white">
                       {weatherTemp}°
                     </div>
                   </div>
@@ -1449,11 +1461,11 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                   {RESUME_PROJECTS.slice(0, 4).map((p) => (
                     <button
                       key={p.id}
-                      onClick={() => setActiveItem(p)}
+                      data-project-app={p.id} onClick={() => setActiveItem(p)}
                       className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer max-w-[62px] w-full"
                     >
                       <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-xs flex items-center justify-center shrink-0">
-                        <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6 text-[#9e2a52] stroke-[1.8]" />
+                        <ProjectAppIcon project={p} />
                       </div>
                       <span className="text-[8.5px] sm:text-[10px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[56px] sm:max-w-[64px] block leading-tight">
                         {p.title}
@@ -1469,11 +1481,11 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                   {RESUME_PROJECTS.slice(4, 8).map((p) => (
                     <button
                       key={p.id}
-                      onClick={() => setActiveItem(p)}
+                      data-project-app={p.id} onClick={() => setActiveItem(p)}
                       className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer max-w-[62px] w-full"
                     >
                       <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-xs flex items-center justify-center shrink-0">
-                        <Heart className="w-5 h-5 sm:w-6 sm:h-6 text-[#9e2a52] stroke-[1.8]" />
+                        <ProjectAppIcon project={p} />
                       </div>
                       <span className="text-[8.5px] sm:text-[10px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[56px] sm:max-w-[64px] block leading-tight">
                         {p.title}
@@ -1503,7 +1515,7 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                     </span>
                   </div>
                   <div className="text-[9.5px] sm:text-[11px] font-['Caveat',cursive] text-pink-700 font-bold text-center">
-                    November • Kashmir
+                    {monthName} • Kashmir
                   </div>
                 </div>
 
@@ -1511,11 +1523,11 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                   {RESUME_PROJECTS.slice(8, 12).map((p) => (
                     <button
                       key={p.id}
-                      onClick={() => setActiveItem(p)}
+                      data-project-app={p.id} onClick={() => setActiveItem(p)}
                       className="flex flex-col items-center group active:scale-95 transition-transform cursor-pointer max-w-[62px] w-full"
                     >
                       <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] sm:rounded-[18px] bg-gradient-to-b from-white/95 via-pink-50/90 to-[#fed9e5]/90 border border-white/90 shadow-xs flex items-center justify-center shrink-0">
-                        <Code className="w-5 h-5 sm:w-6 sm:h-6 text-[#9e2a52] stroke-[1.8]" />
+                        <ProjectAppIcon project={p} />
                       </div>
                       <span className="text-[8.5px] sm:text-[10px] font-semibold text-[#4a1828] text-center mt-0.5 truncate max-w-[56px] sm:max-w-[64px] block leading-tight">
                         {p.title}
@@ -1533,11 +1545,15 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
           {currentPage === 1 && (
             <motion.div
               key="page-1"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              transition={{ duration: 0.2 }}
-              className="flex-1 min-h-0 flex flex-col justify-between py-0.5 gap-1 sm:gap-2 overflow-hidden"
+              custom={pageDirection}
+              variants={{
+                enter: (direction: number) => ({ opacity: 0, x: reducedMotion ? 0 : direction * 36 }),
+                shown: { opacity: 1, x: 0 },
+                leave: (direction: number) => ({ opacity: 0, x: reducedMotion ? 0 : -direction * 36 }),
+              }}
+              initial="enter" animate="shown" exit="leave"
+              transition={{ duration: reducedMotion ? 0 : 0.2, ease: [0.2, 0.75, 0.3, 1] }}
+              className="iphone-home-page flex-1 min-h-0 flex flex-col justify-between py-0.5 gap-1 sm:gap-2 overflow-hidden"
             >
               {/* ZONE 1 (Top): Pink Lilies Box Widget on Left + 2 Education & 2 Experience Apps on Right */}
               <div className="flex-1 min-h-0 grid grid-cols-2 gap-2 sm:gap-3 items-center">
@@ -1692,11 +1708,15 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
           {currentPage === 2 && (
             <motion.div
               key="page-2"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              transition={{ duration: 0.2 }}
-              className="flex-1 min-h-0 flex flex-col justify-between py-0.5 gap-1 sm:gap-2 overflow-hidden"
+              custom={pageDirection}
+              variants={{
+                enter: (direction: number) => ({ opacity: 0, x: reducedMotion ? 0 : direction * 36 }),
+                shown: { opacity: 1, x: 0 },
+                leave: (direction: number) => ({ opacity: 0, x: reducedMotion ? 0 : -direction * 36 }),
+              }}
+              initial="enter" animate="shown" exit="leave"
+              transition={{ duration: reducedMotion ? 0 : 0.2, ease: [0.2, 0.75, 0.3, 1] }}
+              className="iphone-home-page flex-1 min-h-0 flex flex-col justify-between py-0.5 gap-1 sm:gap-2 overflow-hidden"
             >
               {/* ZONE 1 (Top): Star Girl Box Widget on Left + 4 Achievements on Right */}
               <div className="flex-1 min-h-0 grid grid-cols-2 gap-2 sm:gap-3 items-center">
@@ -1788,28 +1808,34 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
           {currentPage === 3 && (
             <motion.div
               key="page-3"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              transition={{ duration: 0.2 }}
-              className="flex-1 min-h-0 flex flex-col justify-between space-y-2.5 pb-1"
+              custom={pageDirection}
+              variants={{
+                enter: (direction: number) => ({ opacity: 0, x: reducedMotion ? 0 : direction * 36 }),
+                shown: { opacity: 1, x: 0 },
+                leave: (direction: number) => ({ opacity: 0, x: reducedMotion ? 0 : -direction * 36 }),
+              }}
+              initial="enter" animate="shown" exit="leave"
+              transition={{ duration: reducedMotion ? 0 : 0.2, ease: [0.2, 0.75, 0.3, 1] }}
+              className="iphone-library-page flex-1 min-h-0 flex flex-col justify-between space-y-2.5 pb-1"
             >
               {/* Search Bar */}
               <div className="relative shrink-0">
                 <Search className="w-4 h-4 text-pink-700/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
-                  placeholder="App Library Search..."
+                  placeholder="Search folders"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-9 pr-4 py-2 rounded-2xl bg-white/60 backdrop-blur-xl border border-white/80 text-xs font-semibold text-[#4a1828] placeholder-pink-800/40 focus:outline-hidden focus:ring-2 focus:ring-pink-400"
                 />
               </div>
 
+              {searchQuery.trim() && !["projects", "certificates", "education", "experience", "achievements", "honors", "utilities", "contact"].some(name => name.includes(searchQuery.trim().toLowerCase())) &&
+                <p className="text-center text-sm py-5">No folders found</p>}
               {/* Categorized 1:1 Square Boxes Grid: Spreads down till the bottom dock! */}
-              <div className="grid grid-cols-2 gap-3 flex-1 min-h-0 overflow-y-auto pr-0.5 pb-2">
+              <div className="iphone-library-grid grid grid-cols-2 gap-3 flex-1 min-h-0 overflow-y-auto pr-0.5 pb-2">
                 {/* 1. PROJECTS BOX */}
-                <div
+                <button type="button" hidden={!"projects".includes(searchQuery.trim().toLowerCase())}
                   onClick={() => setOpenFolder("projects")}
                   className="w-full aspect-square rounded-[28px] bg-white/55 backdrop-blur-xl border border-white/80 shadow-[0_8px_20px_rgba(244,114,182,0.14)] p-3 flex flex-col justify-between cursor-pointer group hover:bg-white/75 active:scale-95 transition-all"
                 >
@@ -1831,10 +1857,10 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                       {RESUME_PROJECTS.length}
                     </span>
                   </div>
-                </div>
+                </button>
 
                 {/* 2. CERTIFICATES BOX */}
-                <div
+                <button type="button" hidden={!"certificates".includes(searchQuery.trim().toLowerCase())}
                   onClick={() => setOpenFolder("certificates")}
                   className="w-full aspect-square rounded-[28px] bg-white/55 backdrop-blur-xl border border-white/80 shadow-[0_8px_20px_rgba(244,114,182,0.14)] p-3 flex flex-col justify-between cursor-pointer group hover:bg-white/75 active:scale-95 transition-all"
                 >
@@ -1856,10 +1882,10 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                       {certificates.length}
                     </span>
                   </div>
-                </div>
+                </button>
 
                 {/* 3. EDUCATION BOX */}
-                <div
+                <button type="button" hidden={!"education".includes(searchQuery.trim().toLowerCase())}
                   onClick={() => setOpenFolder("education")}
                   className="w-full aspect-square rounded-[28px] bg-white/55 backdrop-blur-xl border border-white/80 shadow-[0_8px_20px_rgba(244,114,182,0.14)] p-3 flex flex-col justify-between cursor-pointer group hover:bg-white/75 active:scale-95 transition-all"
                 >
@@ -1885,10 +1911,10 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                       {RESUME_EDUCATION.length}
                     </span>
                   </div>
-                </div>
+                </button>
 
                 {/* 4. EXPERIENCE BOX */}
-                <div
+                <button type="button" hidden={!"experience".includes(searchQuery.trim().toLowerCase())}
                   onClick={() => setOpenFolder("experience")}
                   className="w-full aspect-square rounded-[28px] bg-white/55 backdrop-blur-xl border border-white/80 shadow-[0_8px_20px_rgba(244,114,182,0.14)] p-3 flex flex-col justify-between cursor-pointer group hover:bg-white/75 active:scale-95 transition-all"
                 >
@@ -1910,10 +1936,10 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                       {RESUME_EXPERIENCE.length}
                     </span>
                   </div>
-                </div>
+                </button>
 
                 {/* 5. ACHIEVEMENTS BOX */}
-                <div
+                <button type="button" hidden={!"achievements".includes(searchQuery.trim().toLowerCase())}
                   onClick={() => setOpenFolder("achievements")}
                   className="w-full aspect-square rounded-[28px] bg-white/55 backdrop-blur-xl border border-white/80 shadow-[0_8px_20px_rgba(244,114,182,0.14)] p-3 flex flex-col justify-between cursor-pointer group hover:bg-white/75 active:scale-95 transition-all"
                 >
@@ -1935,10 +1961,10 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                       {achievementsList.length}
                     </span>
                   </div>
-                </div>
+                </button>
 
                 {/* 6. HONORS BOX */}
-                <div
+                <button type="button" hidden={!"honors".includes(searchQuery.trim().toLowerCase())}
                   onClick={() => setOpenFolder("honors")}
                   className="w-full aspect-square rounded-[28px] bg-white/55 backdrop-blur-xl border border-white/80 shadow-[0_8px_20px_rgba(244,114,182,0.14)] p-3 flex flex-col justify-between cursor-pointer group hover:bg-white/75 active:scale-95 transition-all"
                 >
@@ -1960,10 +1986,10 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                       {RESUME_HONORS.length}
                     </span>
                   </div>
-                </div>
+                </button>
 
                 {/* 7. UTILITIES BOX (Classic Portfolio + Resume PDF together in Utilities folder!) */}
-                <div
+                <button type="button" hidden={!"utilities".includes(searchQuery.trim().toLowerCase())}
                   onClick={() => setOpenFolder("utilities")}
                   className="w-full aspect-square rounded-[28px] bg-white/55 backdrop-blur-xl border border-white/80 shadow-[0_8px_20px_rgba(244,114,182,0.14)] p-3 flex flex-col justify-between cursor-pointer group hover:bg-white/75 active:scale-95 transition-all"
                 >
@@ -1987,10 +2013,10 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                     </span>
                     <span className="text-[9.5px] text-pink-700 font-bold">2 Items</span>
                   </div>
-                </div>
+                </button>
 
                 {/* 8. CONTACT BOX */}
-                <div
+                <button type="button" hidden={!"contact".includes(searchQuery.trim().toLowerCase())}
                   onClick={() => setOpenFolder("contact")}
                   className="w-full aspect-square rounded-[28px] bg-white/55 backdrop-blur-xl border border-white/80 shadow-[0_8px_20px_rgba(244,114,182,0.14)] p-3 flex flex-col justify-between cursor-pointer group hover:bg-white/75 active:scale-95 transition-all"
                 >
@@ -2014,17 +2040,19 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                     </span>
                     <span className="text-[9.5px] text-pink-700 font-bold">4 Links</span>
                   </div>
-                </div>
+                </button>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
 
         {/* 4-Dot Springboard Page Indicator */}
-        <div className="flex items-center justify-center gap-1.5 py-0.5 sm:py-1 shrink-0">
+        <div className="iphone-page-dots flex items-center justify-center gap-1.5 py-0.5 sm:py-1 shrink-0">
           {[0, 1, 2, 3].map((page) => (
             <button
               key={page}
+              aria-label={`Home page ${page + 1} of 4`}
+              aria-current={currentPage === page ? "page" : undefined}
               onClick={() => setCurrentPage(page)}
               className={`h-1.5 rounded-full transition-all duration-300 ${
                 currentPage === page
@@ -2041,13 +2069,16 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
       {/* =================================================================== */}
       <AnimatePresence>
         {openFolder && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md p-4">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+            exit={{ opacity: 0, pointerEvents: "none" }} transition={{ duration: reducedMotion ? 0 : 0.18 }}
+            className="iphone-folder-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md p-4">
             <div className="absolute inset-0" onClick={() => setOpenFolder(null)} />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
+              initial={{ scale: reducedMotion ? 1 : 0.94, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="relative w-full max-w-xs bg-white/95 backdrop-blur-2xl border border-white/90 rounded-[32px] p-5 shadow-2xl z-10 space-y-4"
+              exit={{ scale: reducedMotion ? 1 : 0.94, opacity: 0 }}
+              transition={{ duration: reducedMotion ? 0 : 0.2, ease: "easeOut" }}
+              className="iphone-folder relative w-full max-w-xs bg-white/95 backdrop-blur-2xl border border-white/90 rounded-[32px] p-5 shadow-2xl z-10 space-y-4"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Folder Header */}
@@ -2056,7 +2087,7 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                   {openFolder}
                 </span>
                 <button
-                  onClick={() => setOpenFolder(null)}
+                  aria-label="Close folder" onClick={() => setOpenFolder(null)}
                   className="w-7 h-7 rounded-full bg-pink-100 hover:bg-pink-200 text-pink-700 flex items-center justify-center"
                 >
                   <X className="w-4 h-4" />
@@ -2279,14 +2310,14 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                 )}
               </div>
             </motion.div>
-          </div>
+          </motion.div>
         )}
       </AnimatePresence>
 
       {/* =================================================================== */}
       {/*  iOS Floating Dock (Phone + GitHub + LinkedIn + Email + Gallery!)    */}
       {/* =================================================================== */}
-      <div className="relative z-30 px-3 sm:px-4 pt-0 pb-3 sm:pb-5 shrink-0">
+      <div className="iphone-dock relative z-30 px-3 sm:px-4 pt-0 pb-3 sm:pb-5 shrink-0">
         <div className="bg-white/45 backdrop-blur-2xl border border-white/70 rounded-[28px] sm:rounded-[36px] py-1.5 px-2 sm:px-3 flex items-center justify-around shadow-[0_10px_28px_rgba(219,39,119,0.2)]">
           {/* 1. Phone App */}
           <button
@@ -2346,7 +2377,9 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
             title="Gallery & Photos"
           >
             <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-[18px] sm:rounded-[22px] bg-gradient-to-b from-[#db4d78] via-[#c43864] to-[#a8254f] shadow-md flex items-center justify-center text-white border border-white/40">
-              <ImageIcon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+              <span className="iphone-photos-mark" aria-hidden="true">{Array.from({ length: 8 }, (_, index) => (
+                <i key={index} style={{ transform: `rotate(${index * 45}deg)`, background: `hsl(${index * 45} 83% 57% / .85)` }} />
+              ))}</span>
             </div>
           </button>
         </div>
@@ -2358,14 +2391,14 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
       <AnimatePresence>
         {activeItem && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 25 }}
+            initial={{ opacity: 0, scale: reducedMotion ? 1 : 0.94, y: reducedMotion ? 0 : 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 25 }}
-            transition={{ type: "spring", damping: 28, stiffness: 320 }}
-            className="fixed inset-0 z-50 bg-gradient-to-b from-[#fff0f5] via-[#fce7f3] to-[#fed7ea] flex flex-col justify-between overflow-hidden"
+            exit={{ opacity: 0, scale: reducedMotion ? 1 : 0.94, y: reducedMotion ? 0 : 12, pointerEvents: "none" }}
+            transition={{ duration: reducedMotion ? 0 : 0.26, ease: [0.2, 0.75, 0.3, 1] }}
+            className="iphone-detail fixed inset-0 z-50 bg-gradient-to-b from-[#fff0f5] via-[#fce7f3] to-[#fed7ea] flex flex-col justify-between overflow-hidden"
           >
             {/* Top iOS Header with < Back Button (Native clean time font!) */}
-            <div className="h-11 px-4 flex items-center justify-between border-b border-pink-200/50 bg-white/70 backdrop-blur-md shrink-0">
+            <div className="iphone-app-toolbar h-11 px-4 flex items-center justify-between border-b border-pink-200/50 bg-white/70 backdrop-blur-md shrink-0">
               <button
                 onClick={handleBackNavigation}
                 className="flex items-center gap-1 text-pink-600 font-bold text-xs active:scale-95 transition-transform cursor-pointer py-1 pr-2"
@@ -2467,11 +2500,7 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
               </div>
             </div>
 
-            {/* Bottom Home Indicator Bar */}
-            <div
-              onClick={() => setActiveItem(null)}
-              className="w-32 h-1 bg-[#8c1d44]/50 rounded-full mx-auto mb-2 cursor-pointer hover:bg-[#8c1d44] transition-colors"
-            />
+            <div aria-hidden="true" className="h-4 shrink-0" />
           </motion.div>
         )}
       </AnimatePresence>
@@ -2482,14 +2511,15 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
       <AnimatePresence>
         {openApp && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 25 }}
+            initial={{ opacity: 0, scale: reducedMotion ? 1 : 0.94, y: reducedMotion ? 0 : 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 25 }}
-            transition={{ type: "spring", damping: 28, stiffness: 320 }}
-            className="fixed inset-0 z-50 flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#fff0f5] via-[#fce7f3] to-[#fed7ea] text-slate-800"
+            exit={{ opacity: 0, scale: reducedMotion ? 1 : 0.94, y: reducedMotion ? 0 : 12, pointerEvents: "none" }}
+            transition={{ duration: reducedMotion ? 0 : 0.26, ease: [0.2, 0.75, 0.3, 1] }}
+            data-iphone-app={openApp}
+            className="iphone-app fixed inset-0 z-50 flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#fff0f5] via-[#fce7f3] to-[#fed7ea] text-slate-800"
           >
             {/* Top iOS Header with < Back Button (Native clean time font!) */}
-            <div className="h-11 px-4 flex items-center justify-between border-b border-pink-200/50 bg-white/70 backdrop-blur-md shrink-0">
+            <div className="iphone-app-toolbar h-11 px-4 flex items-center justify-between border-b border-pink-200/50 bg-white/70 backdrop-blur-md shrink-0">
               <button
                 onClick={handleBackNavigation}
                 className="flex items-center gap-1 font-bold text-xs active:scale-95 transition-transform cursor-pointer py-1 pr-2 text-pink-700"
@@ -2498,9 +2528,10 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                 <span>Back</span>
               </button>
 
-              <div className="w-20 h-5 bg-black rounded-full flex items-center justify-center">
-                <span className="text-[9px] font-mono font-bold text-pink-300">🌸 NW</span>
-              </div>
+              <strong className="iphone-app-title">
+                {{ phone: "Contacts", imessage: "Messages", calculator: "Calculator", settings: "Settings",
+                  notes: "Notes", weather: "Weather", photos: "Photos", mail: "Mail" }[openApp]}
+              </strong>
 
               <div className="text-xs font-semibold text-[#4a1828]">{timeStr}</div>
             </div>
@@ -3190,7 +3221,7 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                         <span>{brightness}%</span>
                       </div>
                       <input
-                        type="range"
+                        type="range" aria-label="Brightness"
                         min="20"
                         max="100"
                         value={brightness}
@@ -3300,7 +3331,7 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                   <div className="text-center space-y-0.5 pt-2">
                     <div className="flex items-center justify-center gap-1.5 text-base font-bold text-[#4a1828]">
                       <MapPin className="w-4 h-4 text-pink-500" />
-                      <span className="font-['Playfair_Display',serif]">{weatherCity}</span>
+                      <span>{weatherCity}</span>
                       <button
                         onClick={detectLocationWeather}
                         className="p-1 hover:bg-pink-100/60 rounded-full transition-colors text-pink-600"
@@ -3484,11 +3515,7 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
               )}
             </div>
 
-            {/* Bottom Home Indicator Bar */}
-            <div
-              onClick={() => setOpenApp(null)}
-              className="w-32 h-1 bg-[#8c1d44]/50 rounded-full mx-auto mb-2 cursor-pointer hover:bg-[#8c1d44] transition-colors"
-            />
+            <div aria-hidden="true" className="h-4 shrink-0" />
           </motion.div>
         )}
       </AnimatePresence>
@@ -3513,7 +3540,7 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
                   {editingNoteId ? "Edit Note" : "New Note"}
                 </span>
                 <button
-                  type="button"
+                  type="button" aria-label="Close note editor"
                   onClick={() => setNoteModalOpen(false)}
                   className="w-7 h-7 rounded-full bg-pink-100 text-pink-700 flex items-center justify-center"
                 >
@@ -3581,185 +3608,57 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
       {/* =================================================================== */}
       <AnimatePresence>
         {controlCenterOpen && (
-          <div className="fixed inset-0 z-50 flex flex-col justify-start bg-black/40 backdrop-blur-2xl p-4">
-            <div className="absolute inset-0" onClick={() => setControlCenterOpen(false)} />
-            <motion.div
-              initial={{ y: -60, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -60, opacity: 0 }}
-              className="relative w-full max-w-sm mx-auto z-10 space-y-3 pt-2"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center justify-between text-white/90 px-1 pb-1">
-                <span className="text-lg font-light">+</span>
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-semibold text-white/80">Jio • {batteryLevel}%</span>
-                  <button onClick={() => setControlCenterOpen(false)} className="text-white hover:opacity-70">
-                    <Power className="w-4 h-4" />
-                  </button>
+          <motion.div ref={controlCenterRef} className="iphone-control-center" onTouchStart={event => event.stopPropagation()} onTouchEnd={event => event.stopPropagation()} onMouseDown={event => event.stopPropagation()} onMouseUp={event => event.stopPropagation()} role="dialog" aria-modal="true" aria-label="Control Center"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: "none" }}
+            transition={{ duration: reducedMotion ? 0 : 0.22 }}
+            onKeyDown={event => {
+              if (event.key === "Escape") setControlCenterOpen(false);
+              if (event.key === "Tab") {
+                const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(".iphone-controls button, .iphone-controls input"));
+                const first = controls[0], last = controls[controls.length - 1];
+                if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+                else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+              }
+            }}>
+            <button className="iphone-control-dismiss" aria-label="Dismiss Control Center" onClick={() => setControlCenterOpen(false)} />
+            <motion.div className="iphone-controls"
+              initial={{ y: reducedMotion ? 0 : -28, scale: reducedMotion ? 1 : 1.05 }}
+              animate={{ y: 0, scale: 1 }} exit={{ y: reducedMotion ? 0 : -18, scale: reducedMotion ? 1 : 1.03 }}
+              transition={{ duration: reducedMotion ? 0 : 0.3, ease: [0.2, 0.75, 0.3, 1] }}>
+              <header className="iphone-control-header"><span>{airplaneMode ? "Airplane Mode" : wifiEnabled ? "Wi-Fi" : "Cellular"} · {batteryLevel}%</span>
+                <button autoFocus aria-label="Close Control Center" onClick={() => setControlCenterOpen(false)}><X size={20} /></button>
+              </header>
+              <div className="iphone-control-grid">
+                <div className="ios-control-platter ios-connectivity">
+                  <button aria-label="Airplane Mode" aria-pressed={airplaneMode} data-color="orange" onClick={() => setAirplaneMode(!airplaneMode)}><Plane /></button>
+                  <button aria-label="Cellular Data" aria-pressed={cellularEnabled} data-color="green" onClick={() => setCellularEnabled(!cellularEnabled)}><Signal /></button>
+                  <button aria-label="Wi-Fi" aria-pressed={wifiEnabled} data-color="blue" onClick={() => setWifiEnabled(!wifiEnabled)}><Wifi /></button>
+                  <button aria-label="Bluetooth" aria-pressed={bluetoothEnabled} data-color="blue" onClick={() => setBluetoothEnabled(!bluetoothEnabled)}><Bluetooth /></button>
                 </div>
-              </div>
-
-              {/* Connectivity Platter & Now Playing */}
-              <div className="grid grid-cols-2 gap-3">
-                <div className="p-3 rounded-[28px] bg-white/20 backdrop-blur-2xl border border-white/25 shadow-xl grid grid-cols-2 gap-2.5">
-                  <button
-                    onClick={() => setAirplaneMode(!airplaneMode)}
-                    className={`w-11 h-11 rounded-full flex items-center justify-center transition-all ${
-                      airplaneMode ? "bg-amber-500 text-white" : "bg-white/20 text-white"
-                    }`}
-                  >
-                    <span className="text-base">✈️</span>
-                  </button>
-                  <button className="w-11 h-11 rounded-full bg-white/20 text-white flex items-center justify-center">
-                    <Radio className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => setWifiEnabled(!wifiEnabled)}
-                    className={`w-11 h-11 rounded-full flex items-center justify-center transition-all ${
-                      wifiEnabled ? "bg-blue-500 text-white" : "bg-white/20 text-white"
-                    }`}
-                  >
-                    <Wifi className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => setCellularEnabled(!cellularEnabled)}
-                    className={`w-11 h-11 rounded-full flex items-center justify-center transition-all ${
-                      cellularEnabled ? "bg-emerald-500 text-white" : "bg-white/20 text-white"
-                    }`}
-                  >
-                    <Sliders className="w-4 h-4" />
-                  </button>
+                <div className="ios-control-platter ios-media" aria-label="No media playing">
+                  <span className="ios-media-art"><Music size={28} /></span><strong>Not Playing</strong><Play size={23} fill="currentColor" aria-hidden="true" opacity={0.45} />
                 </div>
-
-                <div className="p-3 rounded-[28px] bg-white/20 backdrop-blur-2xl border border-white/25 shadow-xl flex flex-col justify-between text-white">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10.5px] font-semibold text-white/90 truncate">Developer Chill</span>
-                    <Radio className="w-3.5 h-3.5 text-white/70" />
-                  </div>
-                  <div className="text-[9.5px] text-white/70">Kashmir Lofi Session</div>
-                  <div className="flex items-center justify-center gap-3 text-white/90 pt-1">
-                    <SkipBack className="w-3.5 h-3.5 cursor-pointer" />
-                    <button
-                      onClick={() => setIsPlayingMusic(!isPlayingMusic)}
-                      className="w-7 h-7 rounded-full bg-white text-slate-900 flex items-center justify-center shadow-md active:scale-95 transition-transform"
-                    >
-                      {isPlayingMusic ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
-                    </button>
-                    <SkipForward className="w-3.5 h-3.5 cursor-pointer" />
-                  </div>
+                <button className="ios-control-circle" aria-label="Rotation Lock" aria-pressed={rotationLock} onClick={() => setRotationLock(!rotationLock)}><Lock /></button>
+                <button className="ios-control-circle" aria-label="Open Photos" onClick={() => { setControlCenterOpen(false); setOpenApp("photos"); }}><ImageIcon /></button>
+                <div className="ios-control-slider" style={{ gridColumn: 3, gridRow: "2 / span 2" }}>
+                  <div className="ios-slider-fill" style={{ height: `${(brightness - 15) / 85 * 100}%` }} />
+                  <Sun aria-hidden="true" />
+                  <input type="range" aria-label="Brightness" min="15" max="100" value={brightness} onChange={event => setBrightness(Number(event.target.value))} />
                 </div>
-              </div>
-
-              {/* Row 2: Toggles */}
-              <div className="grid grid-cols-4 gap-2.5">
-                <button
-                  onClick={() => setRotationLock(!rotationLock)}
-                  className={`w-full aspect-square rounded-full flex items-center justify-center shadow-lg transition-all ${
-                    rotationLock ? "bg-white text-rose-500" : "bg-white/20 text-white"
-                  }`}
-                >
-                  <Lock className="w-4 h-4" />
-                </button>
-                <button className="w-full aspect-square rounded-full bg-white/20 text-white flex items-center justify-center shadow-lg">
-                  <Layers className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => setFocusMode(!focusMode)}
-                  className={`col-span-2 h-full rounded-full flex items-center justify-center gap-1.5 px-3 shadow-lg transition-all ${
-                    focusMode ? "bg-purple-600 text-white" : "bg-white/20 text-white"
-                  }`}
-                >
-                  <Moon className="w-3.5 h-3.5" />
-                  <span className="text-xs font-semibold">Focus</span>
-                </button>
-              </div>
-
-              {/* REFINED SLIDERS */}
-              <div className="grid grid-cols-2 gap-3 h-28">
-                {/* Sleeker Brightness Slider */}
-                <div className="relative w-full h-full rounded-[24px] bg-white/20 backdrop-blur-2xl border border-white/25 overflow-hidden flex flex-col justify-end p-2.5 select-none">
-                  <div
-                    className="absolute left-0 right-0 bottom-0 bg-white transition-all duration-75"
-                    style={{ height: `${brightness}%` }}
-                  />
-                  <input
-                    type="range"
-                    min="15"
-                    max="100"
-                    value={brightness}
-                    onChange={(e) => setBrightness(Number(e.target.value))}
-                    className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                  />
-                  <div className="relative z-10 flex items-center justify-center text-amber-500">
-                    <Sun className="w-5 h-5 stroke-[2.2]" />
-                  </div>
+                <div className="ios-control-slider" style={{ gridColumn: 4, gridRow: "2 / span 2" }}>
+                  <div className="ios-slider-fill" style={{ height: `${volume}%` }} />
+                  {volume === 0 ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
+                  <input type="range" aria-label="Volume" min="0" max="100" value={volume} onChange={event => setVolume(Number(event.target.value))} />
                 </div>
-
-                {/* Sleeker Volume Slider */}
-                <div className="relative w-full h-full rounded-[24px] bg-white/20 backdrop-blur-2xl border border-white/25 overflow-hidden flex flex-col justify-end p-2.5 select-none">
-                  <div
-                    className="absolute left-0 right-0 bottom-0 bg-white transition-all duration-75"
-                    style={{ height: `${volume}%` }}
-                  />
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    value={volume}
-                    onChange={(e) => setVolume(Number(e.target.value))}
-                    className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                  />
-                  <div className="relative z-10 flex items-center justify-center text-slate-800">
-                    {volume === 0 ? (
-                      <VolumeX className="w-5 h-5 stroke-[2.2]" />
-                    ) : (
-                      <Volume2 className="w-5 h-5 stroke-[2.2]" />
-                    )}
-                  </div>
-                </div>
+                <button className="ios-control-focus" aria-label="Focus" aria-pressed={focusMode} onClick={() => setFocusMode(!focusMode)}><span><Moon fill="currentColor" /></span><span><strong>{focusMode ? "Do Not Disturb" : "Focus"}</strong>{focusMode && <small>On</small>}</span><ChevronRight size={14} /></button>
+                <button className="ios-control-circle" aria-label="Flashlight" aria-pressed={flashlightOn} onClick={() => setFlashlightOn(!flashlightOn)}><Flashlight /></button>
+                <button className="ios-control-circle" aria-label="Open Calculator" onClick={() => { setControlCenterOpen(false); setOpenApp("calculator"); }}><Calculator /></button>
+                <button className="ios-control-circle" aria-label="Open Camera Roll" onClick={() => { setControlCenterOpen(false); setOpenApp("photos"); }}><Camera /></button>
+                <button className="ios-control-circle" aria-label="Open Notes" onClick={() => { setControlCenterOpen(false); setOpenApp("notes"); }}><Edit3 /></button>
               </div>
-
-              {/* Bottom Toggles */}
-              <div className="grid grid-cols-4 gap-2.5">
-                <button
-                  onClick={() => setFlashlightOn(!flashlightOn)}
-                  className={`w-full aspect-square rounded-full flex items-center justify-center shadow-lg transition-all ${
-                    flashlightOn ? "bg-white text-slate-900" : "bg-white/20 text-white"
-                  }`}
-                >
-                  <Flashlight className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => {
-                    setControlCenterOpen(false);
-                    setOpenApp("calculator");
-                  }}
-                  className="w-full aspect-square rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center shadow-lg transition-all"
-                >
-                  <Calculator className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => {
-                    setControlCenterOpen(false);
-                    setOpenApp("photos");
-                  }}
-                  className="w-full aspect-square rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center shadow-lg transition-all"
-                >
-                  <Camera className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => {
-                    setControlCenterOpen(false);
-                    setOpenApp("notes");
-                  }}
-                  className="w-full aspect-square rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center shadow-lg transition-all"
-                >
-                  <Edit3 className="w-4 h-4" />
-                </button>
-              </div>
+              <button className="iphone-control-done" onClick={() => setControlCenterOpen(false)}>Return to Home</button>
             </motion.div>
-          </div>
+          </motion.div>
         )}
       </AnimatePresence>
 
@@ -3781,7 +3680,7 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
               {/* Clean Native iOS Lock Screen Time (Restored as requested!) */}
               <div className="text-center space-y-1">
                 <div className="text-xs font-semibold text-white/90 tracking-wide font-['Playfair_Display',serif] italic">
-                  {weekdayCalligraphy}, {dayNum} Nov
+                  {weekdayCalligraphy}, {dayNum} {monthName}
                 </div>
                 <div className="text-7xl font-extrabold tracking-tighter leading-none text-white/95 drop-shadow-lg">
                   {timeStr}
@@ -3865,7 +3764,8 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
 
             <div className="relative z-10 flex items-center justify-between px-6 pb-4">
               <button
-                onClick={() => setFlashlightOn(!flashlightOn)}
+                aria-label="Flashlight" aria-pressed={flashlightOn}
+                    onClick={() => setFlashlightOn(!flashlightOn)}
                 className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${
                   flashlightOn ? "bg-white text-slate-900" : "bg-white/20 text-white hover:bg-white/30"
                 }`}
@@ -3874,6 +3774,7 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
               </button>
 
               <button
+                    aria-label="Open Photos"
                 onClick={() => {
                   setNotificationCenterOpen(false);
                   setOpenApp("photos");
@@ -3888,12 +3789,16 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
       </AnimatePresence>
 
       {/* Universal iOS Home Indicator (Always visible across all apps, modals, folders & springboard) */}
-      <div
+      <button
+        type="button" aria-label="Home Screen"
         onClick={goToHomeScreen}
         onTouchStart={(e) => {
+          e.stopPropagation();
           homeIndicatorTouchStartY.current = e.touches[0].clientY;
         }}
+        onTouchCancel={() => { homeIndicatorTouchStartY.current = null; }}
         onTouchEnd={(e) => {
+          e.stopPropagation();
           if (homeIndicatorTouchStartY.current !== null) {
             const diffY = e.changedTouches[0].clientY - homeIndicatorTouchStartY.current;
             if (diffY < -20) {
@@ -3902,11 +3807,11 @@ export const IPhoneView: React.FC<IPhoneViewProps> = ({ onSwitchToClassic }) => 
             homeIndicatorTouchStartY.current = null;
           }
         }}
-        className="fixed bottom-0.5 inset-x-0 z-60 flex justify-center items-center py-2 cursor-pointer group pointer-events-auto touch-none"
+        className="fixed bottom-0.5 left-1/2 -translate-x-1/2 w-40 z-[60] flex justify-center items-center py-2 cursor-pointer group pointer-events-auto touch-none"
         title="Swipe up or tap for Home Screen"
       >
-        <div className="w-28 sm:w-32 h-1 rounded-full bg-slate-900/40 group-hover:bg-slate-900/80 transition-all shadow-xs" />
-      </div>
+        <span aria-hidden="true" className="w-28 sm:w-32 h-1 rounded-full bg-slate-900/40 group-hover:bg-slate-900/80 transition-all shadow-xs" />
+      </button>
     </div>
   );
 };

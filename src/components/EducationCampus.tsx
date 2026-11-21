@@ -1789,8 +1789,8 @@ export default function EducationCampus({ onBack }: { onBack: () => void }) {
             {/* School Campus visual interactive layout */}
             <div className="ec-map-canvas">
               {/* Dynamic pathway lines connecting the school block */}
-              <svg className="ec-map-pathways" width="100%" height="100%">
-                <path d="M 18% 18% L 58% 15% L 75% 40% L 48% 58% L 15% 60% L 35% 36% Z" className="ec-pathway-line" />
+              <svg className="ec-map-pathways" width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path d="M 18 18 L 58 15 L 75 40 L 48 58 L 15 60 L 35 36 Z" vectorEffect="non-scaling-stroke" className="ec-pathway-line" />
               </svg>
 
               {/* Aesthetic Wind tree foliage */}
@@ -2526,8 +2526,8 @@ export default function EducationCampus({ onBack }: { onBack: () => void }) {
 
             {/* University interactive canvas */}
             <div className="ec-map-canvas">
-              <svg className="ec-map-pathways" width="100%" height="100%">
-                <path d="M 18% 22% L 58% 16% L 75% 45% L 48% 72% L 15% 68% L 35% 40% Z" className="ec-pathway-line" />
+              <svg className="ec-map-pathways" width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path d="M 18 22 L 58 16 L 75 45 L 48 72 L 15 68 L 35 40 Z" vectorEffect="non-scaling-stroke" className="ec-pathway-line" />
               </svg>
 
               {/* Modern Cyber aesthetic trees */}

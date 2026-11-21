@@ -33,10 +33,20 @@
   <!-- Canonical URL -->
   <link rel="canonical" href="https://nimrawani.vercel.app/" />
 
+  <style>
+    body { margin: 0; }
+    .desktop-startup { height: 100dvh; background: linear-gradient(135deg, #fcd5e2, #f9c5d7 30%, #f7b5cc 60%, #fabed3); }
+    @media (scripting: none) { .desktop-startup { display: none; } }
+    .skip-link:not(:focus) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
+    .portfolio-intro { min-height: 100vh; display: grid; align-content: center; justify-items: start; padding: 2rem max(2rem, 12vw); box-sizing: border-box; background: #f9d8e5; color: #352631; font: 1rem/1.5 system-ui, sans-serif; }
+    .portfolio-intro h1 { margin: 0; }
+    .portfolio-intro p { max-width: 36rem; }
+    .portfolio-intro a { color: #682348; }
+  </style>
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
   <!-- Mobile Browser Theme Color -->
   <meta name="theme-color" content="#0b1329" />
@@ -54,13 +64,12 @@
 </head>
 
 <body>
-  <a href="#portfolio-summary" class="skip-link">
-    Skip to portfolio summary
+  <a href="#root" class="skip-link">
+    Skip to portfolio
   </a>
-  <div id="root" aria-label="Nimra Wani portfolio"></div>
-  <script type="module" src="/src/main.tsx" defer></script>
-  <noscript>
-    <main style="font-family: sans-serif; max-width: 700px; margin: 2rem auto; padding: 1rem;">
+  <div id="root" tabindex="-1" aria-label="Nimra Wani portfolio">
+    <div class="desktop-startup" role="status" aria-label="Opening portfolio"></div>
+    <noscript><style>.desktop-startup { display:none }</style><main class="portfolio-intro">
       <h1>Nimra Wani — Full-stack &amp; AI/ML Developer</h1>
       <p>Computer Science student at Central University of Kashmir. I build full-stack web apps and AI-powered tools.</p>
       <h2>Featured Projects</h2>
@@ -72,8 +81,9 @@
       </ul>
       <h2>Contact</h2>
       <p>Email: <a href="mailto:nimrawani04@gmail.com">nimrawani04@gmail.com</a> · <a href="https://github.com/nimrawani04">GitHub</a> · <a href="https://linkedin.com/in/nimra-wani-b32438359">LinkedIn</a></p>
-    </main>
-  </noscript>
+    </main></noscript>
+  </div>
+  <script type="module" src="/src/main.tsx"></script>
 </body>
 
 </html>

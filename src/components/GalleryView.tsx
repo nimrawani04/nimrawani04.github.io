@@ -1,5 +1,5 @@
-import { useState, useMemo, useRef, useEffect, memo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useMemo, useRef, useEffect, useLayoutEffect, memo } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { 
   Calendar, 
   FolderHeart, 
@@ -41,6 +41,7 @@ function getSharedObserver(): IntersectionObserver {
 // Optimized lazy-loading image — uses shared observer + native loading="lazy"
 const LazyImage = memo(({ src, alt, className }: { src: string; alt: string; className?: string }) => {
   const imgRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
   const [isVisible, setIsVisible] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -67,7 +68,7 @@ const LazyImage = memo(({ src, alt, className }: { src: string; alt: string; cla
           width={400}
           height={400}
           onLoad={() => setIsLoaded(true)}
-          style={{ opacity: isLoaded ? 1 : 0, transition: 'opacity 0.3s ease' }}
+          style={{ opacity: isLoaded ? 1 : 0, transition: reducedMotion ? 'none' : 'opacity 140ms ease-out' }}
           className="w-full h-full object-cover"
         />
       )}
@@ -367,14 +368,106 @@ interface Album {
   photoCount: number;
 }
 
-export const GalleryView = () => {
-  const [galleryTab, setGalleryTab] = useState<"library" | "albums" | "favorites" | "search">("library");
+function PhotoTile({ desktop, photo, favorite, open, toggle }: {
+  desktop: boolean; photo: Photo; favorite: boolean; open: (trigger: HTMLButtonElement) => void; toggle: () => void;
+}) {
+  return (
+    <div className="photo-tile">
+      <button className="photo-thumb" aria-label={`Open ${photo.title}`} onClick={event => {
+          if (!desktop || event.detail === 0 || (event.nativeEvent as PointerEvent).pointerType === "touch") open(event.currentTarget);
+          else event.currentTarget.focus();
+        }}
+        onDoubleClick={event => { if (desktop) open(event.currentTarget); }}>
+        <LazyImage src={photo.src} alt={photo.title} className="w-full h-full" />
+        <span>{photo.title}</span>
+      </button>
+      <button className="photo-heart" aria-label={`Favorite ${photo.title}`} aria-pressed={favorite} onClick={toggle}>
+        <Heart size={14} fill={favorite ? "currentColor" : "none"} />
+      </button>
+    </div>
+  );
+}
+
+export type PhotoCollection = "library" | "albums" | "favorites" | "search";
+export const GalleryView = ({ desktop = false, collection, onCollectionChange }: {
+  desktop?: boolean; collection?: PhotoCollection; onCollectionChange?: (tab: PhotoCollection) => void;
+}) => {
+  const [localTab, setLocalTab] = useState<PhotoCollection>("library");
+  const galleryTab = collection ?? localTab;
+  const setGalleryTab = onCollectionChange ?? setLocalTab;
   const [selectedAlbumId, setSelectedAlbumId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [favorites, setFavorites] = useState<string[]>(["kcet3", "cursor1"]);
+  const [favorites, setFavorites] = useState<string[]>(() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem("portfolio-photo-favorites") ?? "null");
+      if (Array.isArray(stored)) return stored.filter(id => PHOTOS.some(photo => photo.id === id));
+    } catch { /* Storage may be unavailable in private browsing. */ }
+    return ["kcet3", "cursor1"];
+  });
+  const [thumbnailColumns, setThumbnailColumns] = useState(3);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [lightboxList, setLightboxList] = useState<Photo[]>([]);
 
+  const viewer = useRef<HTMLDialogElement>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const nav = useRef<HTMLElement>(null);
+  const scroll = useRef<HTMLDivElement>(null);
+  const fade = useRef<Animation | null>(null);
+  const reducedMotion = useReducedMotion();
+  const collectionPage = galleryTab === "albums" && selectedAlbumId ? selectedAlbumId : galleryTab;
+  useLayoutEffect(() => {
+    if (scroll.current) scroll.current.scrollTop = 0;
+  }, [collectionPage]);
+
+  const [showInfo, setShowInfo] = useState(false);
+  const filmstrip = useRef<HTMLDivElement>(null);
+  const desktopViewer = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const strip = filmstrip.current;
+    const thumb = strip?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (strip && thumb) strip.scrollLeft = thumb.offsetLeft - (strip.clientWidth - thumb.offsetWidth) / 2;
+  }, [lightboxIndex]);
+  useEffect(() => { setLightboxIndex(null); }, [collectionPage]);
+  const viewerOpen = lightboxIndex !== null;
+  useLayoutEffect(() => {
+    if (desktop && viewerOpen) {
+      desktopViewer.current?.focus({ preventScroll: true });
+      return () => { opener.current?.focus({ preventScroll: true }); };
+    }
+    const dialog = viewer.current;
+    if (!viewerOpen || !dialog) return;
+    dialog.showModal();
+    if (!reducedMotion) {
+      fade.current = dialog.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 150, easing: "ease-out", fill: "both",
+      });
+    }
+    return () => {
+      if (fade.current) {
+        fade.current.onfinish = null;
+        fade.current.cancel();
+        fade.current = null;
+      }
+      dialog.close();
+      const target = opener.current?.isConnected ? opener.current :
+        nav.current?.querySelector<HTMLButtonElement>('button[aria-current="page"]');
+      target?.focus({ preventScroll: true });
+    };
+  }, [viewerOpen, reducedMotion, desktop]);
+
+  function closeViewer() {
+    const animation = fade.current;
+    if (!animation || reducedMotion || Number(animation.currentTime) <= 0) {
+      setLightboxIndex(null);
+      return;
+    }
+    if (animation.playbackRate < 0) return;
+    animation.onfinish = () => setLightboxIndex(null);
+    animation.reverse();
+  }
+  useEffect(() => {
+    try { localStorage.setItem("portfolio-photo-favorites", JSON.stringify(favorites)); } catch { /* Keep session favorites in memory. */ }
+  }, [favorites]);
   // 1. Group Photos by Date
   const dateGroups = useMemo(() => {
     const groups: { [key: string]: Photo[] } = {};
@@ -451,7 +544,9 @@ export const GalleryView = () => {
   };
 
   // Open Lightbox
-  const openLightbox = (photoList: Photo[], index: number) => {
+  const openLightbox = (photoList: Photo[], index: number, trigger: HTMLButtonElement) => {
+    setShowInfo(false);
+    opener.current = trigger;
     setLightboxList(photoList);
     setLightboxIndex(index);
   };
@@ -477,13 +572,13 @@ export const GalleryView = () => {
   }, [selectedAlbumId]);
 
   return (
-    <div className="flex flex-col h-full bg-pink-50/40 text-slate-800 font-sans overflow-hidden relative">
+    <div className={`photos-app ${desktop ? "photos-desktop" : "photos-compact"}`}>
       
       {/* Top Bar Navigation */}
-      <div className="flex items-center justify-between px-5 py-3.5 bg-white/85 border-b border-pink-200/70 backdrop-blur-md sticky top-0 z-30">
+      <div className="photos-heading flex items-center justify-between px-5 py-3.5 bg-white/85 border-b border-pink-200/70 backdrop-blur-md sticky top-0 z-30">
         <div>
           <h2 className="text-xl font-extrabold tracking-tight flex items-center gap-2">
-            <span className="bg-gradient-to-r from-pink-600 via-rose-500 to-pink-500 bg-clip-text text-transparent">
+            <span>
               {galleryTab === "library" && "Photos Library"}
               {galleryTab === "albums" && (selectedAlbumId ? selectedAlbum?.name : "Albums")}
               {galleryTab === "favorites" && "Favorites"}
@@ -491,13 +586,19 @@ export const GalleryView = () => {
             </span>
           </h2>
           <p className="text-[10px] text-pink-600/70 uppercase tracking-widest font-semibold mt-0.5">
-            {galleryTab === "library" && "Moments Timeline"}
-            {galleryTab === "albums" && (selectedAlbumId ? "Collection detail" : "My Collections")}
-            {galleryTab === "favorites" && "Bookmarked photos"}
-            {galleryTab === "search" && "Find project highlights"}
+            {galleryTab === "library" && `${PHOTOS.length} photos`}
+            {galleryTab === "albums" && (selectedAlbumId ? `${albumPhotos.length} photos` : `${albums.length} albums`)}
+            {galleryTab === "favorites" && `${favoritePhotos.length} photos`}
+            {galleryTab === "search" && `${searchedPhotos.length} photos`}
           </p>
         </div>
 
+        {desktop && (galleryTab !== "albums" || selectedAlbumId) && (
+          <label className="mac-photo-zoom">Size
+            <input type="range" min="2" max="5" value={7 - thumbnailColumns} aria-label="Thumbnail size"
+              onChange={event => setThumbnailColumns(7 - Number(event.target.value))} />
+          </label>
+        )}
         {/* Back Button if in album detail view */}
         {galleryTab === "albums" && selectedAlbumId && (
           <button
@@ -511,78 +612,43 @@ export const GalleryView = () => {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 min-h-0 p-4 md:p-6 overflow-y-auto pb-24">
-        <AnimatePresence mode="wait">
+      <div className="photos-scroll" ref={scroll}>
+        <motion.div key={collectionPage}
+          initial={reducedMotion ? false : { opacity: 0.68, y: 3 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reducedMotion ? 0 : 0.15, ease: "easeOut" }}>
           
           {/* TAB 1: LIBRARY (DATE-WISE) */}
           {galleryTab === "library" && (
-            <motion.div
-              key="library-tab"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
-              className="space-y-6"
-            >
+            <div className="space-y-6">
               {dateGroups.map((group) => (
                 <div key={group.date} className="space-y-3">
                   {/* Sticky Date Title */}
-                  <div className="flex items-center justify-between border-b border-pink-200/70 pb-1 pt-2 sticky top-0 bg-pink-50/90 backdrop-blur-xs z-10">
-                    <span className="text-sm font-black text-slate-800 tracking-wide flex items-center gap-2">
-                      <Calendar className="w-4 h-4 text-pink-500" />
+                  <div className="photo-date-heading">
+                    <span className="text-[13px] font-semibold text-slate-800 flex items-center gap-2">
+                      <Calendar className="w-3.5 h-3.5 text-slate-500" />
                       {group.date}
                     </span>
-                    <span className="text-[10px] font-bold text-pink-700 bg-pink-100 px-2 py-0.5 rounded-full border border-pink-200">
+                    <span className="text-[11px] text-slate-500">
                       {group.photos.length} Photo{group.photos.length > 1 ? "s" : ""}
                     </span>
                   </div>
 
                   {/* Grid */}
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 gap-3" style={desktop ? { gridTemplateColumns: `repeat(${thumbnailColumns}, minmax(0, 1fr))` } : undefined}>
                     {group.photos.map((photo, index) => (
-                      <div
-                        key={photo.id}
-                        onClick={() => openLightbox(group.photos, index)}
-                        className="group relative aspect-square bg-white rounded-2xl border border-pink-200/80 overflow-hidden cursor-zoom-in shadow-xs hover:shadow-md hover:shadow-pink-200/60 hover:scale-[1.02] transition-all duration-200"
-                      >
-                        {/* Hover Overlay */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-pink-950/80 via-pink-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 flex flex-col justify-end p-3 text-left">
-                          <span className="text-xs font-bold text-white line-clamp-1">{photo.title}</span>
-                          <span className="text-[9px] text-pink-200 font-semibold">{photo.albumName}</span>
-                        </div>
-
-                        {/* Favorite Badge */}
-                        <button
-                          onClick={(e) => toggleFavorite(photo.id, e)}
-                          className="absolute top-2 right-2 p-1.5 rounded-full bg-white/80 border border-pink-200/70 text-slate-700 hover:bg-white transition-all z-20 shadow-xs"
-                        >
-                          <Heart 
-                            className={`w-3.5 h-3.5 ${favorites.includes(photo.id) ? "fill-pink-500 text-pink-500" : "text-pink-300"}`} 
-                          />
-                        </button>
-
-                        <LazyImage 
-                          src={photo.src} 
-                          alt={photo.title}
-                          className="w-full h-full"
-                        />
-                      </div>
+                      <PhotoTile desktop={desktop} key={photo.id} photo={photo} favorite={favorites.includes(photo.id)}
+                        open={trigger => openLightbox(group.photos, index, trigger)} toggle={() => toggleFavorite(photo.id)} />
                     ))}
                   </div>
                 </div>
               ))}
-            </motion.div>
+            </div>
           )}
 
           {/* TAB 2: ALBUMS */}
           {galleryTab === "albums" && (
-            <motion.div
-              key="albums-tab"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
-            >
+            <div>
               {!selectedAlbumId ? (
                 /* Album Grid */
                 <div className="space-y-4">
@@ -593,7 +659,7 @@ export const GalleryView = () => {
 
                   <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-4">
                     {albums.map((album) => (
-                      <div
+                      <button
                         key={album.id}
                         onClick={() => setSelectedAlbumId(album.id)}
                         className="group flex flex-col cursor-pointer text-left hover:-translate-y-1 transition-transform duration-200"
@@ -617,7 +683,7 @@ export const GalleryView = () => {
                           <h4 className="text-xs font-bold text-slate-800 group-hover:text-pink-600 transition-colors line-clamp-1">{album.name}</h4>
                           <p className="text-[10px] text-pink-600/70 font-semibold mt-0.5">{album.photoCount} Photos</p>
                         </div>
-                      </div>
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -625,55 +691,25 @@ export const GalleryView = () => {
                 /* Album Details View */
                 <div className="space-y-4">
                   <div className="flex items-center gap-2 text-xs font-bold text-pink-700 pb-2 border-b border-pink-200/70">
-                    <span className="text-pink-500 cursor-pointer" onClick={() => setSelectedAlbumId(null)}>Albums</span>
+                    <button onClick={() => setSelectedAlbumId(null)}>Albums</button>
                     <span>/</span>
                     <span className="text-slate-800">{selectedAlbum?.name}</span>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5" style={desktop ? { gridTemplateColumns: `repeat(${thumbnailColumns}, minmax(0, 1fr))` } : undefined}>
                     {albumPhotos.map((photo, index) => (
-                      <div
-                        key={photo.id}
-                        onClick={() => openLightbox(albumPhotos, index)}
-                        className="group relative aspect-square bg-white rounded-2xl border border-pink-200/80 overflow-hidden cursor-zoom-in shadow-xs hover:shadow-md hover:shadow-pink-200/50 hover:scale-[1.02] transition-transform duration-200"
-                      >
-                        <div className="absolute inset-0 bg-gradient-to-t from-pink-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 flex flex-col justify-end p-3 text-left">
-                          <span className="text-xs font-bold text-white line-clamp-1">{photo.title}</span>
-                          <span className="text-[9px] text-pink-200 font-semibold">{photo.date}</span>
-                        </div>
-
-                        <button
-                          onClick={(e) => toggleFavorite(photo.id, e)}
-                          className="absolute top-2 right-2 p-1.5 rounded-full bg-white/80 border border-pink-200/70 text-slate-700 hover:bg-white transition-all z-20 shadow-xs"
-                        >
-                          <Heart 
-                            className={`w-3.5 h-3.5 ${favorites.includes(photo.id) ? "fill-pink-500 text-pink-500" : "text-pink-300"}`} 
-                          />
-                        </button>
-
-                        <LazyImage 
-                          src={photo.src} 
-                          alt={photo.title}
-                          className="w-full h-full"
-                        />
-                      </div>
+                      <PhotoTile desktop={desktop} key={photo.id} photo={photo} favorite={favorites.includes(photo.id)}
+                        open={trigger => openLightbox(albumPhotos, index, trigger)} toggle={() => toggleFavorite(photo.id)} />
                     ))}
                   </div>
                 </div>
               )}
-            </motion.div>
+            </div>
           )}
 
           {/* TAB 3: FAVORITES */}
           {galleryTab === "favorites" && (
-            <motion.div
-              key="favorites-tab"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
-              className="space-y-4"
-            >
+            <div className="space-y-4">
               {favoritePhotos.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-pink-400 space-y-3">
                   <div className="p-4 rounded-full bg-pink-100 border border-pink-200 text-pink-500">
@@ -685,47 +721,19 @@ export const GalleryView = () => {
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5" style={desktop ? { gridTemplateColumns: `repeat(${thumbnailColumns}, minmax(0, 1fr))` } : undefined}>
                   {favoritePhotos.map((photo, index) => (
-                    <div
-                      key={photo.id}
-                      onClick={() => openLightbox(favoritePhotos, index)}
-                      className="group relative aspect-square bg-white rounded-2xl border border-pink-200/80 overflow-hidden cursor-zoom-in shadow-xs hover:shadow-md hover:shadow-pink-200/50 hover:scale-[1.02] transition-transform duration-200"
-                    >
-                      <div className="absolute inset-0 bg-gradient-to-t from-pink-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 flex flex-col justify-end p-3 text-left">
-                        <span className="text-xs font-bold text-white line-clamp-1">{photo.title}</span>
-                        <span className="text-[9px] text-pink-200 font-semibold">{photo.albumName}</span>
-                      </div>
-
-                      <button
-                        onClick={(e) => toggleFavorite(photo.id, e)}
-                        className="absolute top-2 right-2 p-1.5 rounded-full bg-white/90 border border-pink-200 text-pink-500 hover:bg-white transition-all z-20 shadow-xs"
-                      >
-                        <Heart className="w-3.5 h-3.5 fill-pink-500 text-pink-500" />
-                      </button>
-
-                      <LazyImage 
-                        src={photo.src} 
-                        alt={photo.title}
-                        className="w-full h-full"
-                      />
-                    </div>
-                  ))}
+                      <PhotoTile desktop={desktop} key={photo.id} photo={photo} favorite={favorites.includes(photo.id)}
+                        open={trigger => openLightbox(favoritePhotos, index, trigger)} toggle={() => toggleFavorite(photo.id)} />
+                    ))}
                 </div>
               )}
-            </motion.div>
+            </div>
           )}
 
           {/* TAB 4: SEARCH */}
           {galleryTab === "search" && (
-            <motion.div
-              key="search-tab"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
-              className="space-y-4"
-            >
+            <div className="space-y-4">
               {/* Search input container */}
               <div className="relative">
                 <Search className="w-4 h-4 text-pink-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -738,7 +746,7 @@ export const GalleryView = () => {
                 />
                 {searchQuery && (
                   <button
-                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear search" onClick={() => setSearchQuery("")}
                     className="p-1 text-pink-400 hover:text-pink-600 absolute right-3 top-1/2 -translate-y-1/2"
                   >
                     <X className="w-3 h-3" />
@@ -756,92 +764,67 @@ export const GalleryView = () => {
                   <p className="text-[10px] text-pink-600 uppercase tracking-wider font-bold">
                     Found {searchedPhotos.length} Match{searchedPhotos.length > 1 ? "es" : ""}
                   </p>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5" style={desktop ? { gridTemplateColumns: `repeat(${thumbnailColumns}, minmax(0, 1fr))` } : undefined}>
                     {searchedPhotos.map((photo, index) => (
-                      <div
-                        key={photo.id}
-                        onClick={() => openLightbox(searchedPhotos, index)}
-                        className="group relative aspect-square bg-white rounded-2xl border border-pink-200/80 overflow-hidden cursor-zoom-in shadow-xs hover:shadow-md hover:shadow-pink-200/50 hover:scale-[1.02] transition-transform duration-200"
-                      >
-                        <div className="absolute inset-0 bg-gradient-to-t from-pink-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 flex flex-col justify-end p-3 text-left">
-                          <span className="text-xs font-bold text-white line-clamp-1">{photo.title}</span>
-                          <span className="text-[9px] text-pink-200 font-semibold">{photo.albumName}</span>
-                        </div>
-
-                        <button
-                          onClick={(e) => toggleFavorite(photo.id, e)}
-                          className="absolute top-2 right-2 p-1.5 rounded-full bg-white/80 border border-pink-200/70 text-slate-700 hover:bg-white transition-all z-20 shadow-xs"
-                        >
-                          <Heart 
-                            className={`w-3.5 h-3.5 ${favorites.includes(photo.id) ? "fill-pink-500 text-pink-500" : "text-pink-300"}`} 
-                          />
-                        </button>
-
-                        <LazyImage 
-                          src={photo.src} 
-                          alt={photo.title}
-                          className="w-full h-full"
-                        />
-                      </div>
+                      <PhotoTile desktop={desktop} key={photo.id} photo={photo} favorite={favorites.includes(photo.id)}
+                        open={trigger => openLightbox(searchedPhotos, index, trigger)} toggle={() => toggleFavorite(photo.id)} />
                     ))}
                   </div>
                 </div>
               )}
-            </motion.div>
+            </div>
           )}
 
-        </AnimatePresence>
+        </motion.div>
       </div>
 
       {/* Bottom Tab Bar Navigation */}
-      <div className="mt-auto px-6 py-3 bg-white/90 border-t border-pink-200/80 backdrop-blur-md flex items-center justify-around text-slate-500 select-none z-30">
-        <button
-          onClick={() => { setGalleryTab("library"); setSelectedAlbumId(null); }}
-          className={`flex flex-col items-center gap-1 transition-colors ${galleryTab === "library" ? "text-pink-600 font-bold" : "hover:text-pink-500"}`}
-        >
-          <ImageIcon className="w-4 h-4" />
-          <span className="text-[9px] font-bold tracking-wider">Library</span>
-        </button>
+      <nav ref={nav} className="photos-nav" aria-label="Photo collections">
+        {([{ id: "library", name: "Library", Icon: ImageIcon }, { id: "albums", name: "Albums", Icon: Layers },
+          { id: "favorites", name: "Favorites", Icon: Heart }, { id: "search", name: "Search", Icon: Search }] as const)
+          .map(({ id, name, Icon }) => <button key={id} aria-current={galleryTab === id ? "page" : undefined}
+            onClick={() => { setGalleryTab(id); setSelectedAlbumId(null); }}>
+            <Icon size={17} />{name}
+          </button>)}
+      </nav>
 
-        <button
-          onClick={() => { setGalleryTab("albums"); setSelectedAlbumId(null); }}
-          className={`flex flex-col items-center gap-1 transition-colors ${galleryTab === "albums" ? "text-pink-600 font-bold" : "hover:text-pink-500"}`}
-        >
-          <Layers className="w-4 h-4" />
-          <span className="text-[9px] font-bold tracking-wider">Albums</span>
-        </button>
-
-        <button
-          onClick={() => { setGalleryTab("favorites"); setSelectedAlbumId(null); }}
-          className={`flex flex-col items-center gap-1 transition-colors ${galleryTab === "favorites" ? "text-pink-600 font-bold" : "hover:text-pink-500"}`}
-        >
-          <div className="relative">
-            <Heart className="w-4 h-4" />
-            {favoritePhotos.length > 0 && (
-              <span className="absolute -top-1 -right-1 w-1.5 h-1.5 bg-pink-500 rounded-full animate-ping" />
-            )}
+      {desktop && currentLightboxPhoto && (
+        <section ref={desktopViewer} role="region" aria-label="Photo viewer" tabIndex={-1} className="mac-photo-detail"
+          onKeyDown={event => {
+            if (event.key === "Escape" || (event.key === " " && event.target === event.currentTarget)) {
+              event.preventDefault(); closeViewer();
+            } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+              event.preventDefault(); navigateLightbox(event.key === "ArrowLeft" ? "prev" : "next");
+            }
+          }}>
+          <header className="mac-photo-tools">
+            <button title="Back to collection" onClick={closeViewer}><ChevronLeft size={17} />Back</button>
+            <div aria-live="polite"><strong>{currentLightboxPhoto.date}</strong><small>{currentLightboxPhoto.albumName}</small></div>
+            <button aria-label="Favorite this photo" aria-pressed={favorites.includes(currentLightboxPhoto.id)} onClick={() => toggleFavorite(currentLightboxPhoto.id)}><Heart size={17} fill={favorites.includes(currentLightboxPhoto.id) ? "currentColor" : "none"} /></button>
+            <button aria-label="Photo information" aria-expanded={showInfo} onClick={() => setShowInfo(!showInfo)}><Info size={17} /></button>
+          </header>
+          <div className="mac-photo-stage">
+            <motion.img key={currentLightboxPhoto.id} initial={reducedMotion ? false : {opacity:.7}} animate={{opacity:1}} transition={{duration:.13}}
+              src={currentLightboxPhoto.src} alt={currentLightboxPhoto.title} onDoubleClick={closeViewer} />
+            {showInfo && <aside><strong>{currentLightboxPhoto.title}</strong><p>{currentLightboxPhoto.description}</p><small>{currentLightboxPhoto.date}</small></aside>}
           </div>
-          <span className="text-[9px] font-bold tracking-wider">Favorites</span>
-        </button>
-
-        <button
-          onClick={() => { setGalleryTab("search"); setSelectedAlbumId(null); }}
-          className={`flex flex-col items-center gap-1 transition-colors ${galleryTab === "search" ? "text-pink-600 font-bold" : "hover:text-pink-500"}`}
-        >
-          <Search className="w-4 h-4" />
-          <span className="text-[9px] font-bold tracking-wider">Search</span>
-        </button>
-      </div>
-
-      {/* LIGHTBOX MODAL */}
-      <AnimatePresence>
-        {currentLightboxPhoto && lightboxIndex !== null && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex flex-col justify-between bg-slate-950/95 backdrop-blur-2xl p-4 md:p-6"
-          >
+          <footer className="mac-photo-film">
+            <button aria-label="Previous photo" onClick={() => navigateLightbox("prev")}><ChevronLeft size={17}/></button>
+            <div ref={filmstrip}>{lightboxList.map((photo,index) => <button key={photo.id} aria-label={`View photo ${index+1}: ${photo.title}`} aria-current={index === lightboxIndex} onClick={() => setLightboxIndex(index)}>
+              <img src={photo.src} alt="" loading="lazy" /></button>)}</div>
+            <button aria-label="Next photo" onClick={() => navigateLightbox("next")}><ChevronRight size={17}/></button>
+          </footer>
+        </section>
+      )}
+      {!desktop && currentLightboxPhoto && (
+          <dialog ref={viewer} aria-label="Photo viewer" className="photos-viewer"
+            onCancel={event => { event.preventDefault(); closeViewer(); }}
+            onKeyDown={event => {
+              if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                event.preventDefault();
+                navigateLightbox(event.key === "ArrowLeft" ? "prev" : "next");
+              }
+            }}>
             {/* Top Toolbar */}
             <div className="flex items-center justify-between py-3 px-4 text-pink-100">
               <div className="flex flex-col text-left">
@@ -851,7 +834,7 @@ export const GalleryView = () => {
 
               <div className="flex items-center gap-3">
                 <button
-                  onClick={() => toggleFavorite(currentLightboxPhoto.id)}
+                  aria-label="Favorite this photo" aria-pressed={favorites.includes(currentLightboxPhoto.id)} onClick={() => toggleFavorite(currentLightboxPhoto.id)}
                   className="p-2 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 text-pink-300 transition-colors"
                 >
                   <Heart 
@@ -860,7 +843,7 @@ export const GalleryView = () => {
                 </button>
 
                 <button
-                  onClick={() => setLightboxIndex(null)}
+                  autoFocus onClick={closeViewer}
                   className="p-2 rounded-full bg-white/10 border border-white/20 hover:bg-pink-500/30 text-white transition-colors"
                   title="Close Lightbox"
                 >
@@ -873,8 +856,8 @@ export const GalleryView = () => {
             <div className="flex-grow flex items-center justify-between relative overflow-hidden px-4 md:px-12 my-auto">
               {lightboxList.length > 1 && (
                 <button
-                  onClick={(e) => navigateLightbox("prev", e)}
-                  className="absolute left-4 z-25 p-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-all shadow-md group active:scale-95"
+                  aria-label="Previous photo" onClick={(e) => navigateLightbox("prev", e)}
+                  className="absolute left-4 z-20 p-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-all shadow-md group active:scale-95"
                 >
                   <ChevronLeft className="w-5 h-5 group-hover:-translate-x-0.5 transition-transform" />
                 </button>
@@ -882,11 +865,11 @@ export const GalleryView = () => {
 
               <div className="w-full h-full max-h-[60vh] flex items-center justify-center">
                 <motion.img
+                  onDoubleClick={desktop ? closeViewer : undefined}
                   key={currentLightboxPhoto.id}
-                  initial={{ scale: 0.95, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.95, opacity: 0 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 25 }}
+                  initial={reducedMotion ? false : { opacity: 0.65 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: reducedMotion ? 0 : 0.12, ease: "easeOut" }}
                   src={currentLightboxPhoto.src}
                   alt={currentLightboxPhoto.title}
                   className="max-w-full max-h-full object-contain rounded-xl shadow-[0_0_50px_rgba(244,114,182,0.25)] border border-pink-400/20 select-none"
@@ -895,8 +878,8 @@ export const GalleryView = () => {
 
               {lightboxList.length > 1 && (
                 <button
-                  onClick={(e) => navigateLightbox("next", e)}
-                  className="absolute right-4 z-25 p-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-all shadow-md group active:scale-95"
+                  aria-label="Next photo" onClick={(e) => navigateLightbox("next", e)}
+                  className="absolute right-4 z-20 p-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-all shadow-md group active:scale-95"
                 >
                   <ChevronRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
                 </button>
@@ -910,7 +893,7 @@ export const GalleryView = () => {
                   <Info className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-white">{currentLightboxPhoto.title}</h3>
+                  <h3 aria-live="polite" className="text-sm font-bold text-white">{currentLightboxPhoto.title}</h3>
                   {currentLightboxPhoto.description && (
                     <p className="text-[11px] text-pink-200 mt-1 leading-relaxed">{currentLightboxPhoto.description}</p>
                   )}
@@ -924,9 +907,8 @@ export const GalleryView = () => {
               </div>
             </div>
 
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </dialog>
+      )}
 
     </div>
   );
