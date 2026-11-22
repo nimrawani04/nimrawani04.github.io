@@ -29,6 +29,7 @@ import {
   CloudSun,
   Laptop,
   Unlock,
+  Bot,
 } from "lucide-react";
 import { FaGithub, FaLinkedin, FaApple } from "react-icons/fa";
 import { useDockMotion } from "./useDockMotion";
@@ -37,7 +38,6 @@ import { MacMenus, type DesktopCommand } from "./MacMenus";
 import { toast } from "sonner";
 import { GalleryView, type PhotoCollection } from "./GalleryView";
 import { MacCalendarWidget } from "./MacCalendarWidget";
-import { IPhoneView } from "./IPhoneView";
 import { certificates, education, experience, achievements } from "../data.js";
 
 interface ProjectItem {
@@ -399,10 +399,12 @@ const DraggableItem = ({
 interface MacDesktopProps {
   onOpenArcadeHub?: () => void;
   onSwitchToClassic?: () => void;
+  onSwitchToRobot?: () => void;
 }
 
 export const MacDesktop: React.FC<MacDesktopProps> = ({
   onSwitchToClassic,
+  onSwitchToRobot,
 }) => {
   const checkIsMobileScreen = () => {
     if (typeof window === "undefined") return false;
@@ -674,7 +676,7 @@ export const MacDesktop: React.FC<MacDesktopProps> = ({
   const menuAppName = activeWindow && !minimized && !closing ? foregroundName : "Finder";
   const finderMenus = [
     { name: "Apple", groups: [[about, { ...projects, label: "System Projects..." }, experienceCommand],
-      [calendarCommand, ...(onSwitchToClassic ? [{ label: "Classic Portfolio View", run: onSwitchToClassic }] : [])],
+      [calendarCommand, ...(onSwitchToClassic ? [{ label: "Classic Portfolio View", run: onSwitchToClassic }] : []), ...(onSwitchToRobot ? [{ label: "Robot Hub 🤖", run: onSwitchToRobot }] : [])],
       [{ label: "Lock Screen", run: () => setIsLocked(true) }]] },
     { name: menuAppName, groups: [[about, projects], [{ label: "Spotlight Search", run: () => setPanel("spotlight") }]] },
     { name: "File", groups: [[projects, windowCommand("View Resume.pdf", "resume")],
@@ -809,8 +811,12 @@ export const MacDesktop: React.FC<MacDesktopProps> = ({
     };
   }, [panel, isLocked, isMobile, activeWindow, minimized, closing]);
 
+  // Small screens must not render Mac view; redirect to Classic view
   if (isMobile) {
-    return <IPhoneView onSwitchToClassic={onSwitchToClassic} />;
+    if (onSwitchToClassic) {
+      onSwitchToClassic();
+    }
+    return null;
   }
 
   return (
@@ -849,6 +855,17 @@ export const MacDesktop: React.FC<MacDesktopProps> = ({
 
         {/* Right side status items */}
         <div className="mac-status-items">
+          {onSwitchToRobot && (
+            <button
+              onClick={onSwitchToRobot}
+              className="mac-classic-switch"
+              title="Return to Robot Hub"
+            >
+              <Bot size={15} aria-hidden="true" />
+              <span className="hidden md:inline">Robot Hub</span>
+            </button>
+          )}
+
           {onSwitchToClassic && (
             <button
               onClick={onSwitchToClassic}
@@ -1706,19 +1723,16 @@ export const MacDesktop: React.FC<MacDesktopProps> = ({
                           Open to Work
                         </span>
                       </div>
-                      <p className="text-xs text-blue-600 font-semibold mt-1">Computer Science Engineer • Central University of Kashmir</p>
-                      <p className="text-xs text-slate-500 mt-0.5">📍 Srinagar, Jammu & Kashmir, India</p>
+                      <p className="text-xs text-blue-600 font-semibold mt-1">Computer Science Undergraduate • Full-Stack Developer</p>
+                      <p className="text-xs text-slate-500 mt-0.5">📍 Central University of Kashmir • Srinagar, J&K</p>
                     </div>
                   </div>
                   <div className="space-y-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
                     <p>
-                      Hello! I'm a passionate full-stack developer and AI/ML practitioner dedicated to building clean, accessible, and high-impact digital experiences.
+                      I'm Nimra Wani, a Computer Science undergraduate and Full-Stack Developer passionate about solving real-world problems through software development, Artificial Intelligence, and innovation.
                     </p>
                     <p>
-                      My journey began with curiosity in school computer labs, evolving into engineering university portals, competitive hackathon platforms, and multilingual AI translation assistants.
-                    </p>
-                    <p>
-                      I love solving hard real-world problems with robust system architecture, clean UI design, and modern technologies.
+                      I focus on building practical, user-centric applications and have worked on AI-powered platforms, intelligent assistants, and full-stack solutions, while actively contributing to open-source communities.
                     </p>
                   </div>
 

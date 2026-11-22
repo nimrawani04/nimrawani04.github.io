@@ -11,7 +11,7 @@ import { ProjectMarquee } from "@/components/ProjectMarquee";
 import { BentoGrid } from "@/components/BentoGrid";
 import { ActivityHeatmap } from "@/components/ActivityHeatmap";
 import { MacDesktop } from "@/components/MacDesktop";
-import { IPhoneView } from "@/components/IPhoneView";
+import { RobotHub } from "@/components/RobotHub";
 import {
   Home,
   User,
@@ -34,6 +34,7 @@ import {
   Cpu,
   Image,
   Laptop,
+  Bot,
 } from "lucide-react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
@@ -75,15 +76,27 @@ const Index = () => {
     };
   }, []);
 
-  // Default to Pink MacBook desktop as the main portfolio
-  const [viewMode, handleSetViewMode] = useState<"mac" | "classic">(
-    () => new URLSearchParams(window.location.search).get("view") === "classic" ? "classic" : "mac"
+  // Default view is the interactive Robot Hub; can switch to MacBook desktop or Classic view
+  const [viewMode, handleSetViewMode] = useState<"robot" | "mac" | "classic">(
+    () => {
+      const v = new URLSearchParams(window.location.search).get("view");
+      if (v === "classic") return "classic";
+      if (v === "mac") return "mac";
+      return "robot";
+    }
   );
 
-  // Reset scroll and disable main body scrolling when in mac view or a game is active
+  // If on small screens, ensure Mac view is never active (only for big tabs, laptops & bigger screens)
+  useEffect(() => {
+    if (isMobileScreen && viewMode === "mac") {
+      handleSetViewMode("classic");
+    }
+  }, [isMobileScreen, viewMode]);
+
+  // Reset scroll and disable main body scrolling when in mac view, robot hub, or a game is active
   useEffect(() => {
     const isAnyGameActive = showGame || showCityQuest || showBugDungeon || showMemoryLab || showEducationCampus;
-    if (isAnyGameActive || viewMode === "mac") {
+    if (isAnyGameActive || viewMode === "mac" || viewMode === "robot") {
       window.scrollTo(0, 0);
       document.body.style.overflow = "hidden";
     } else {
@@ -113,12 +126,17 @@ const Index = () => {
     },
     { icon: <Mail className="w-5 h-5" />, label: "Contact", href: "#contact" },
     {
-      icon: <Laptop className="w-5 h-5" />,
-      label: isMobileScreen ? "iPhone View" : "MacBook View",
-      onClick: () => handleSetViewMode("mac"),
+      icon: <Bot className="w-5 h-5" />,
+      label: "Robot Hub",
+      onClick: () => handleSetViewMode("robot"),
     },
     ...(!isMobileScreen
       ? [
+          {
+            icon: <Laptop className="w-5 h-5" />,
+            label: "MacBook View",
+            onClick: () => handleSetViewMode("mac"),
+          },
           {
             icon: <Gamepad2 className="w-5 h-5" />,
             label: "Arcade",
@@ -128,15 +146,18 @@ const Index = () => {
       : []),
   ];
 
-
-
   const handleClick = () => {
     window.open("/nimrawani_Resume.pdf");
   };
 
-  // Render iPhone layout on mobile screens by default; allow switching to normal classic portfolio if user chooses
-  if (isMobileScreen && viewMode !== "classic") {
-    return <IPhoneView onSwitchToClassic={() => handleSetViewMode("classic")} />;
+  // 1. Robot Hub landing view
+  if (viewMode === "robot") {
+    return (
+      <RobotHub
+        onOpenClassic={() => handleSetViewMode("classic")}
+        onOpenMac={() => handleSetViewMode("mac")}
+      />
+    );
   }
 
   if (showEducationCampus) {
@@ -162,6 +183,7 @@ const Index = () => {
         <MacDesktop
           onOpenArcadeHub={() => setShowArcadeHub(true)}
           onSwitchToClassic={() => handleSetViewMode("classic")}
+          onSwitchToRobot={() => handleSetViewMode("robot")}
         />
       ) : (
         /* 2. Classic Portfolio */

@@ -35,66 +35,79 @@ export const Folder = ({ isOpen, onClose }: FolderProps) => {
 
   const skillCategories = [
     {
-      title: "Frontend Engineering",
+      title: "Programming Languages",
+      subtitle: "Core Systems, Logic & Scripting",
+      icon: <Terminal className="w-4 h-4 text-amber-400" />,
+      dotColor: "bg-amber-400",
+      skills: [
+        "Python",
+        "C",
+        "C++",
+        "JavaScript",
+        "TypeScript",
+        "HTML5",
+        "CSS3",
+      ],
+    },
+    {
+      title: "Frontend Development",
       subtitle: "User Interfaces, Modern Web & Accessible UX",
       icon: <Globe className="w-4 h-4 text-cyan-400" />,
       dotColor: "bg-cyan-400",
       skills: [
         "React",
-        "TypeScript",
-        "Next.js",
-        "JavaScript (ES6+)",
         "Tailwind CSS",
-        "HTML5 / CSS3",
-        "Framer Motion",
-        "PWA Architecture",
-        "Web Accessibility (WCAG)",
+        "Bootstrap",
       ],
     },
     {
-      title: "AI & Machine Learning",
-      subtitle: "Conversational Agents, RAG & Vision Models",
-      icon: <Sparkles className="w-4 h-4 text-purple-400" />,
-      dotColor: "bg-purple-400",
-      skills: [
-        "Python",
-        "RAG Pipelines",
-        "Prompt Engineering",
-        "MediaPipe Vision AI",
-        "OCR Document Processing",
-        "Speech Synthesis APIs",
-        "Vector Search & Embeddings",
-        "Responsible AI Principles",
-      ],
-    },
-    {
-      title: "Backend & Database",
-      subtitle: "Data Pipelines, Auth & Cloud Workflows",
+      title: "Backend Development",
+      subtitle: "Server Architecture, APIs & Microservices",
       icon: <Database className="w-4 h-4 text-emerald-400" />,
       dotColor: "bg-emerald-400",
       skills: [
-        "PostgreSQL",
-        "Supabase (Auth & RLS)",
-        "Supabase Realtime Sync",
-        "RESTful API Design",
-        "SQL Schema Optimization",
-        "Vercel Deployment",
-        "Web3Forms Integration",
+        "Node.js",
+        "Express.js",
+        "REST APIs",
       ],
     },
     {
-      title: "Systems & Embedded Hardware",
-      subtitle: "Algorithms, Version Control & Embedded IoT",
-      icon: <Terminal className="w-4 h-4 text-amber-400" />,
-      dotColor: "bg-amber-400",
+      title: "AI / Machine Learning",
+      subtitle: "Data Analytics, Intelligent Agents & Vision Models",
+      icon: <Sparkles className="w-4 h-4 text-purple-400" />,
+      dotColor: "bg-purple-400",
       skills: [
-        "Data Structures & Algorithms",
-        "C / C++",
-        "Git & GitHub Workflows",
-        "Arduino Microcontrollers",
-        "Ultrasonic & IR Sensor Interfacing",
-        "Linux Basics",
-        "Vite Tooling",
+        "Pandas",
+        "NumPy",
+        "Scikit-learn",
+        "RAG",
+        "LLM Integration",
+        "Computer Vision",
+      ],
+    },
+    {
+      title: "Databases & Deployment",
+      subtitle: "Structured Data, Cloud Hosting & Edge Delivery",
+      icon: <Database className="w-4 h-4 text-rose-400" />,
+      dotColor: "bg-rose-400",
+      skills: [
+        "PostgreSQL",
+        "MySQL",
+        "Vercel",
+        "Netlify",
+      ],
+    },
+    {
+      title: "Tools & Hardware",
+      subtitle: "Version Control, Developer Tools & Embedded IoT",
+      icon: <Cpu className="w-4 h-4 text-blue-400" />,
+      dotColor: "bg-blue-400",
+      skills: [
+        "Git",
+        "GitHub",
+        "VS Code",
+        "Arduino",
+        "Embedded Systems",
       ],
     },
   ];
@@ -177,15 +190,26 @@ export const Folder = ({ isOpen, onClose }: FolderProps) => {
                     className="space-y-5"
                   >
                     {/* Header */}
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-xl bg-cyan-500/10 border border-cyan-500/20">
-                        <Sparkles className="w-5 h-5 text-cyan-400" />
+                    <div className="flex items-center gap-4 border-b border-slate-800/80 pb-4">
+                      <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 border-cyan-500/40 p-0.5 bg-slate-900/80 shadow-md shrink-0">
+                        <img
+                          src="/nimra-profile.jpg"
+                          alt="Nimra Wani"
+                          className="w-full h-full object-cover rounded-xl"
+                        />
                       </div>
                       <div>
-                        <h3 className="text-lg md:text-xl font-black text-slate-100 tracking-tight">
-                          ABOUT <span className="bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">NIMRA WANI</span>
-                        </h3>
-                        <p className="text-[10px] text-cyan-400/80 uppercase tracking-widest font-semibold mt-0.5">Who Am I / Identity Module</p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-lg md:text-xl font-black text-slate-100 tracking-tight">
+                            ABOUT <span className="bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">NIMRA WANI</span>
+                          </h3>
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold inline-flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                            Open to Work
+                          </span>
+                        </div>
+                        <p className="text-xs text-cyan-400/90 font-semibold mt-1">Computer Science Undergraduate | Full-Stack Developer</p>
+                        <p className="text-[10px] text-slate-400 mt-0.5">Central University of Kashmir • Srinagar, J&K</p>
                       </div>
                     </div>
 
@@ -197,10 +221,7 @@ export const Folder = ({ isOpen, onClose }: FolderProps) => {
                         
                         <div className="relative space-y-3 z-10">
                           <p>
-                            I’m a web developer and AI/ML enthusiast focused on creating dynamic, responsive, and user-centered digital experiences. I enjoy transforming ideas into clean, accessible web applications backed by intuitive design and modern engineering practices.
-                          </p>
-                          <p>
-                            With a strong foundation in mathematical reasoning and analytical problem-solving, I explore how intelligent systems, neural networks, and data-driven models integrate with modern web technologies to build scalable, forward-thinking solutions.
+                            I'm Nimra Wani, a Computer Science undergraduate and Full-Stack Developer passionate about solving real-world problems through software development, Artificial Intelligence, and innovation. I focus on building practical, user-centric applications and have worked on AI-powered platforms, intelligent assistants, and full-stack solutions, while actively contributing to open-source communities.
                           </p>
                         </div>
                       </div>
