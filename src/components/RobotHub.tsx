@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Volume2,
   VolumeX,
-  ArrowLeft,
   FileText,
   ExternalLink,
   Download,
@@ -408,53 +407,36 @@ export const RobotHub: React.FC<RobotHubProps> = ({ onOpenClassic, onOpenMac }) 
         backgroundSize: "26px 26px",
       }}
     >
-      {/* Top Left Navigation / Audio Controls */}
-      <div className="absolute top-5 left-5 z-20 flex items-center gap-3">
-        <button
-          onClick={() => {
-            safePlayClick();
-            setRobotPos({
-              x: dimensions.width * 0.5 - robotHalfW,
-              y: dimensions.height * 0.22,
-            });
-            setTargetPos(null);
-            setActiveFolderId(null);
-          }}
-          className="w-11 h-11 rounded-full bg-slate-900 text-white flex items-center justify-center hover:bg-slate-800 transition-transform active:scale-95 shadow-md border-2 border-slate-700"
-          title="Reset Robot Position"
-        >
-          <ArrowLeft className="w-5 h-5 stroke-[2.5]" />
-        </button>
-
+      {/* Top Left Audio Toggle Control (No back arrow) */}
+      <div className="absolute top-4 left-4 sm:top-5 sm:left-6 z-20">
         <button
           onClick={() => setIsMuted(!isMuted)}
-          className="w-11 h-11 rounded-full bg-white/80 hover:bg-white text-slate-800 flex items-center justify-center transition-all border border-slate-300 shadow-sm"
+          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-white text-slate-800 flex items-center justify-center transition-all border-2 border-slate-900 shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] active:scale-95"
           title={isMuted ? "Unmute Audio" : "Mute Audio"}
         >
-          {isMuted ? <VolumeX className="w-5 h-5 text-slate-400" /> : <Volume2 className="w-5 h-5 text-cyan-600" />}
+          {isMuted ? (
+            <VolumeX className="w-4 h-4 sm:w-5 sm:h-5 text-slate-400" />
+          ) : (
+            <Volume2 className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-600" />
+          )}
         </button>
       </div>
 
-      {/* Top Right Header Banner */}
-      <div className="absolute top-6 right-6 md:top-8 md:right-10 z-10 text-right pointer-events-none">
-        <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-wider text-slate-900 mb-2 drop-shadow-sm">
+      {/* Top Right Header Banner (Responsive sizing & padding so no collision on mobile) */}
+      <div className="absolute top-4 right-4 sm:top-6 sm:right-6 md:top-8 md:right-10 z-10 text-right pointer-events-none max-w-[65vw] sm:max-w-none">
+        <h1 className="text-base sm:text-2xl md:text-3xl font-extrabold tracking-wider text-slate-900 mb-1 sm:mb-2 drop-shadow-sm truncate sm:overflow-visible">
           NIMRA WANI
         </h1>
-        <p className="text-[9px] sm:text-[10px] md:text-xs tracking-wider text-slate-700 font-bold opacity-90">
+        <p className="text-[8px] sm:text-[10px] md:text-xs tracking-wider text-slate-700 font-bold opacity-90">
           WALK OVER A FOLDER OR CLICK
         </p>
       </div>
 
-      {/* Bottom Left Navigation Hints */}
-      <div className="absolute bottom-6 left-6 z-10 pointer-events-none text-slate-600">
-        <p className="text-[9px] sm:text-[10px] md:text-xs tracking-wider uppercase font-bold">
-          WASD OR ARROW KEYS TO MOVE
+      {/* Bottom Navigation Hint (Clean single-line hint tailored to device) */}
+      <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 z-10 pointer-events-none text-slate-600 max-w-[85vw]">
+        <p className="text-[8px] sm:text-[10px] md:text-xs tracking-wider uppercase font-bold truncate">
+          {isMobile ? "TAP OR DRAG SCREEN TO WALK" : "WASD OR ARROW KEYS TO MOVE"}
         </p>
-        {isMobile && (
-          <p className="text-[8px] sm:text-[9px] text-slate-500 mt-1 tracking-wider uppercase">
-            OR TAP / DRAG SCREEN TO WALK
-          </p>
-        )}
       </div>
 
       {/* The 3 Folders on Canvas */}
@@ -531,86 +513,6 @@ export const RobotHub: React.FC<RobotHubProps> = ({ onOpenClassic, onOpenMac }) 
         />
       </div>
 
-      {/* Mobile Touch Directional Controls (Virtual D-Pad for phones) */}
-      {isMobile && !isLoading && !showAboutModal && !showResumeModal && (
-        <div className="absolute bottom-5 right-5 z-20 flex flex-col items-center gap-1 bg-slate-900/10 backdrop-blur-sm p-2 rounded-2xl border border-slate-900/20 shadow-md">
-          <button
-            onPointerDown={() => {
-              keysPressed.current["w"] = true;
-              setTargetPos(null);
-            }}
-            onPointerUp={() => {
-              keysPressed.current["w"] = false;
-            }}
-            onPointerLeave={() => {
-              keysPressed.current["w"] = false;
-            }}
-            onPointerCancel={() => {
-              keysPressed.current["w"] = false;
-            }}
-            className="w-10 h-10 bg-slate-900 text-white rounded-lg flex items-center justify-center active:bg-cyan-600 text-sm shadow"
-          >
-            ▲
-          </button>
-          <div className="flex gap-1">
-            <button
-              onPointerDown={() => {
-                keysPressed.current["a"] = true;
-                setTargetPos(null);
-              }}
-              onPointerUp={() => {
-                keysPressed.current["a"] = false;
-              }}
-              onPointerLeave={() => {
-                keysPressed.current["a"] = false;
-              }}
-              onPointerCancel={() => {
-                keysPressed.current["a"] = false;
-              }}
-              className="w-10 h-10 bg-slate-900 text-white rounded-lg flex items-center justify-center active:bg-cyan-600 text-sm shadow"
-            >
-              ◀
-            </button>
-            <button
-              onPointerDown={() => {
-                keysPressed.current["s"] = true;
-                setTargetPos(null);
-              }}
-              onPointerUp={() => {
-                keysPressed.current["s"] = false;
-              }}
-              onPointerLeave={() => {
-                keysPressed.current["s"] = false;
-              }}
-              onPointerCancel={() => {
-                keysPressed.current["s"] = false;
-              }}
-              className="w-10 h-10 bg-slate-900 text-white rounded-lg flex items-center justify-center active:bg-cyan-600 text-sm shadow"
-            >
-              ▼
-            </button>
-            <button
-              onPointerDown={() => {
-                keysPressed.current["d"] = true;
-                setTargetPos(null);
-              }}
-              onPointerUp={() => {
-                keysPressed.current["d"] = false;
-              }}
-              onPointerLeave={() => {
-                keysPressed.current["d"] = false;
-              }}
-              onPointerCancel={() => {
-                keysPressed.current["d"] = false;
-              }}
-              className="w-10 h-10 bg-slate-900 text-white rounded-lg flex items-center justify-center active:bg-cyan-600 text-sm shadow"
-            >
-              ▶
-            </button>
-          </div>
-        </div>
-      )}
-
       {/* ================= 100% LOADING SEQUENCE ================= */}
       <AnimatePresence>
         {isLoading && (
@@ -624,18 +526,6 @@ export const RobotHub: React.FC<RobotHubProps> = ({ onOpenClassic, onOpenMac }) 
               backgroundSize: "26px 26px",
             }}
           >
-            {/* Top-left cancel button */}
-            <button
-              onClick={() => {
-                setIsLoading(false);
-                setActiveFolderId(null);
-              }}
-              className="absolute top-6 left-6 w-11 h-11 rounded-full bg-slate-900 text-white flex items-center justify-center hover:bg-slate-800 transition-transform active:scale-95 shadow-md border-2 border-slate-700"
-              title="Cancel"
-            >
-              <ArrowLeft className="w-5 h-5 stroke-[2.5]" />
-            </button>
-
             {/* Central Loading Box */}
             <div className="flex flex-col items-center max-w-sm w-full px-6 text-center">
               <h2 className="text-xl sm:text-2xl font-black text-slate-900 mb-6 tracking-widest drop-shadow-sm">
@@ -681,89 +571,75 @@ export const RobotHub: React.FC<RobotHubProps> = ({ onOpenClassic, onOpenMac }) 
       {/* ================= ABOUT ME RETRO MODAL ================= */}
       <AnimatePresence>
         {showAboutModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4 overflow-y-auto">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto">
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
+              initial={{ scale: 0.94, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="relative w-full max-w-3xl bg-white border-4 border-slate-900 shadow-[8px_8px_0px_0px_rgba(15,23,42,1)] p-6 sm:p-8 font-sans my-8 text-slate-800 max-h-[92vh] overflow-y-auto"
+              exit={{ scale: 0.94, opacity: 0 }}
+              className="relative w-full max-w-2xl bg-white border-2 sm:border-4 border-slate-900 shadow-xl sm:shadow-[6px_6px_0px_0px_rgba(15,23,42,1)] p-4 sm:p-7 font-sans text-slate-800 max-h-[88vh] overflow-y-auto overflow-x-hidden my-auto rounded-none box-border"
             >
-              {/* Close Button */}
+              {/* Close Button - positioned with clear clearance */}
               <button
                 onClick={() => setShowAboutModal(false)}
-                className="absolute top-4 right-4 w-9 h-9 border-2 border-slate-900 bg-slate-100 hover:bg-red-500 hover:text-white flex items-center justify-center font-bold transition-colors shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] z-10"
+                className="absolute top-3 right-3 sm:top-4 sm:right-4 w-8 h-8 sm:w-9 sm:h-9 border-2 border-slate-900 bg-slate-100 hover:bg-red-500 hover:text-white flex items-center justify-center font-bold transition-colors shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] z-20 shrink-0"
                 title="Close"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
 
-              {/* Header with User's Official Profile Picture */}
-              <div className="flex items-center gap-4 sm:gap-5 border-b-2 border-slate-900 pb-5 mb-6">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 border-2 border-slate-900 p-0.5 bg-white shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] rounded-xl overflow-hidden shrink-0">
+              {/* Header with User's Official Profile Picture & Clear Right Padding for Close Button */}
+              <div className="flex items-center gap-3 sm:gap-5 border-b-2 border-slate-900 pb-4 sm:pb-5 mb-4 sm:mb-6 pr-10 sm:pr-12">
+                <div className="w-14 h-14 sm:w-20 sm:h-20 border-2 border-slate-900 p-0.5 bg-white shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] rounded-lg overflow-hidden shrink-0">
                   <img
                     src="/nimra-profile.jpg"
                     alt="Nimra Wani"
-                    className="w-full h-full object-cover rounded-lg"
+                    className="w-full h-full object-cover rounded-md"
                   />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 font-['Press_Start_2P',monospace]">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <h2 className="text-xs sm:text-base md:text-xl font-black tracking-tight text-slate-900 font-['Press_Start_2P',monospace] break-words">
                       NIMRA WANI
                     </h2>
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold inline-flex items-center gap-1 border border-emerald-300">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] sm:text-[10px] font-bold inline-flex items-center gap-1 border border-emerald-300">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                       Open to Work
                     </span>
                   </div>
-                  <p className="text-xs sm:text-sm font-semibold text-slate-700 mt-1">
+                  <p className="text-[11px] sm:text-xs md:text-sm font-semibold text-slate-700 mt-1 line-clamp-2 sm:line-clamp-none">
                     Computer Science Undergraduate | Full-Stack Developer | AI/ML Explorer
                   </p>
-                  <p className="text-[11px] text-slate-500 mt-0.5 font-medium">
+                  <p className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 font-medium truncate sm:overflow-visible">
                     Central University of Kashmir (CUK) • Srinagar, J&K
                   </p>
                 </div>
               </div>
 
               {/* Content Space */}
-              <div className="space-y-5 text-xs sm:text-sm leading-relaxed text-slate-700">
+              <div className="space-y-4 sm:space-y-5 text-xs sm:text-sm leading-relaxed text-slate-700">
                 {/* Official Bio */}
-                <div className="p-4 sm:p-5 bg-slate-50 border-2 border-slate-900 shadow-[3px_3px_0px_0px_rgba(15,23,42,1)]">
-                  <p className="font-medium text-slate-800 leading-relaxed">
+                <div className="p-3.5 sm:p-5 bg-slate-50 border-2 border-slate-900 shadow-[2px_2px_0px_0px_rgba(15,23,42,1)]">
+                  <p className="font-medium text-slate-800 text-xs sm:text-sm leading-relaxed">
                     I'm Nimra Wani, a Computer Science undergraduate and Full-Stack Developer passionate about solving real-world problems through software development, Artificial Intelligence, and innovation. I focus on building practical, user-centric applications and have worked on AI-powered platforms, intelligent assistants, and full-stack solutions, while actively contributing to open-source communities.
                   </p>
                 </div>
 
-                {/* Research Highlight */}
-                <div className="p-4 bg-purple-50 border-2 border-slate-900 shadow-[3px_3px_0px_0px_rgba(15,23,42,1)]">
-                  <div className="flex items-center gap-2 text-purple-900 font-bold mb-1">
-                    <Sparkles className="w-4 h-4 text-purple-600" />
-                    <span className="font-['Press_Start_2P',monospace] text-[9px] sm:text-[10px]">ACTIVE RESEARCH (UNPUBLISHED)</span>
-                  </div>
-                  <p className="font-bold text-slate-900 text-xs sm:text-sm">
-                    "Closed-Loop Memory Lifecycles for LLM Agents"
-                  </p>
-                  <p className="text-[11px] text-slate-600 mt-1">
-                    Focusing on persistent episodic memory, consolidation pipelines, and long-horizon autonomy for AI agent architectures.
-                  </p>
-                </div>
-
                 {/* Full Categorized Skills Section */}
-                <div className="space-y-3">
+                <div className="space-y-2.5 sm:space-y-3">
                   <div className="flex items-center gap-2 text-slate-900 border-b border-slate-200 pb-1">
                     <Code className="w-4 h-4 text-blue-600" />
-                    <h3 className="font-['Press_Start_2P',monospace] text-[10px] sm:text-[11px] tracking-wider">
+                    <h3 className="font-['Press_Start_2P',monospace] text-[9px] sm:text-[11px] tracking-wider">
                       TECHNICAL EXPERTISE
                     </h3>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                     {/* 1. Programming Languages */}
-                    <div className="p-3.5 bg-amber-50/70 border-2 border-slate-900 shadow-[2px_2px_0px_0px_rgba(15,23,42,1)]">
-                      <p className="text-[11px] font-black uppercase text-amber-950 tracking-wider mb-2">Programming Languages</p>
+                    <div className="p-3 sm:p-3.5 bg-amber-50/70 border-2 border-slate-900 shadow-[2px_2px_0px_0px_rgba(15,23,42,1)]">
+                      <p className="text-[10px] sm:text-[11px] font-black uppercase text-amber-950 tracking-wider mb-2">Programming Languages</p>
                       <div className="flex flex-wrap gap-1.5">
                         {["Python", "C", "C++", "JavaScript", "TypeScript", "HTML5", "CSS3"].map((s) => (
-                          <span key={s} className="px-2 py-0.5 bg-white border border-slate-900 text-[10px] font-bold text-slate-800 shadow-[1px_1px_0px_0px_rgba(15,23,42,1)]">
+                          <span key={s} className="px-2 py-0.5 bg-white border border-slate-900 text-[9px] sm:text-[10px] font-bold text-slate-800 shadow-[1px_1px_0px_0px_rgba(15,23,42,1)]">
                             {s}
                           </span>
                         ))}
@@ -771,11 +647,11 @@ export const RobotHub: React.FC<RobotHubProps> = ({ onOpenClassic, onOpenMac }) 
                     </div>
 
                     {/* 2. Frontend Development */}
-                    <div className="p-3.5 bg-blue-50/70 border-2 border-slate-900 shadow-[2px_2px_0px_0px_rgba(15,23,42,1)]">
-                      <p className="text-[11px] font-black uppercase text-blue-950 tracking-wider mb-2">Frontend Development</p>
+                    <div className="p-3 sm:p-3.5 bg-blue-50/70 border-2 border-slate-900 shadow-[2px_2px_0px_0px_rgba(15,23,42,1)]">
+                      <p className="text-[10px] sm:text-[11px] font-black uppercase text-blue-950 tracking-wider mb-2">Frontend Development</p>
                       <div className="flex flex-wrap gap-1.5">
                         {["React", "Tailwind CSS", "Bootstrap"].map((s) => (
-                          <span key={s} className="px-2 py-0.5 bg-white border border-slate-900 text-[10px] font-bold text-slate-800 shadow-[1px_1px_0px_0px_rgba(15,23,42,1)]">
+                          <span key={s} className="px-2 py-0.5 bg-white border border-slate-900 text-[9px] sm:text-[10px] font-bold text-slate-800 shadow-[1px_1px_0px_0px_rgba(15,23,42,1)]">
                             {s}
                           </span>
                         ))}
@@ -783,11 +659,11 @@ export const RobotHub: React.FC<RobotHubProps> = ({ onOpenClassic, onOpenMac }) 
                     </div>
 
                     {/* 3. Backend Development */}
-                    <div className="p-3.5 bg-emerald-50/70 border-2 border-slate-900 shadow-[2px_2px_0px_0px_rgba(15,23,42,1)]">
-                      <p className="text-[11px] font-black uppercase text-emerald-950 tracking-wider mb-2">Backend Development</p>
+                    <div className="p-3 sm:p-3.5 bg-emerald-50/70 border-2 border-slate-900 shadow-[2px_2px_0px_0px_rgba(15,23,42,1)]">
+                      <p className="text-[10px] sm:text-[11px] font-black uppercase text-emerald-950 tracking-wider mb-2">Backend Development</p>
                       <div className="flex flex-wrap gap-1.5">
                         {["Node.js", "Express.js", "REST APIs"].map((s) => (
-                          <span key={s} className="px-2 py-0.5 bg-white border border-slate-900 text-[10px] font-bold text-slate-800 shadow-[1px_1px_0px_0px_rgba(15,23,42,1)]">
+                          <span key={s} className="px-2 py-0.5 bg-white border border-slate-900 text-[9px] sm:text-[10px] font-bold text-slate-800 shadow-[1px_1px_0px_0px_rgba(15,23,42,1)]">
                             {s}
                           </span>
                         ))}
@@ -795,11 +671,11 @@ export const RobotHub: React.FC<RobotHubProps> = ({ onOpenClassic, onOpenMac }) 
                     </div>
 
                     {/* 4. AI / Machine Learning */}
-                    <div className="p-3.5 bg-purple-50/70 border-2 border-slate-900 shadow-[2px_2px_0px_0px_rgba(15,23,42,1)]">
-                      <p className="text-[11px] font-black uppercase text-purple-950 tracking-wider mb-2">AI / Machine Learning</p>
+                    <div className="p-3 sm:p-3.5 bg-purple-50/70 border-2 border-slate-900 shadow-[2px_2px_0px_0px_rgba(15,23,42,1)]">
+                      <p className="text-[10px] sm:text-[11px] font-black uppercase text-purple-950 tracking-wider mb-2">AI / Machine Learning</p>
                       <div className="flex flex-wrap gap-1.5">
                         {["Pandas", "NumPy", "Scikit-learn", "RAG", "LLM Integration", "Computer Vision"].map((s) => (
-                          <span key={s} className="px-2 py-0.5 bg-white border border-slate-900 text-[10px] font-bold text-slate-800 shadow-[1px_1px_0px_0px_rgba(15,23,42,1)]">
+                          <span key={s} className="px-2 py-0.5 bg-white border border-slate-900 text-[9px] sm:text-[10px] font-bold text-slate-800 shadow-[1px_1px_0px_0px_rgba(15,23,42,1)]">
                             {s}
                           </span>
                         ))}
@@ -807,11 +683,11 @@ export const RobotHub: React.FC<RobotHubProps> = ({ onOpenClassic, onOpenMac }) 
                     </div>
 
                     {/* 5. Databases & Deployment */}
-                    <div className="p-3.5 bg-rose-50/70 border-2 border-slate-900 shadow-[2px_2px_0px_0px_rgba(15,23,42,1)]">
-                      <p className="text-[11px] font-black uppercase text-rose-950 tracking-wider mb-2">Databases & Deployment</p>
+                    <div className="p-3 sm:p-3.5 bg-rose-50/70 border-2 border-slate-900 shadow-[2px_2px_0px_0px_rgba(15,23,42,1)]">
+                      <p className="text-[10px] sm:text-[11px] font-black uppercase text-rose-950 tracking-wider mb-2">Databases & Deployment</p>
                       <div className="flex flex-wrap gap-1.5">
                         {["PostgreSQL", "MySQL", "Vercel", "Netlify"].map((s) => (
-                          <span key={s} className="px-2 py-0.5 bg-white border border-slate-900 text-[10px] font-bold text-slate-800 shadow-[1px_1px_0px_0px_rgba(15,23,42,1)]">
+                          <span key={s} className="px-2 py-0.5 bg-white border border-slate-900 text-[9px] sm:text-[10px] font-bold text-slate-800 shadow-[1px_1px_0px_0px_rgba(15,23,42,1)]">
                             {s}
                           </span>
                         ))}
@@ -819,11 +695,11 @@ export const RobotHub: React.FC<RobotHubProps> = ({ onOpenClassic, onOpenMac }) 
                     </div>
 
                     {/* 6. Tools & Hardware */}
-                    <div className="p-3.5 bg-cyan-50/70 border-2 border-slate-900 shadow-[2px_2px_0px_0px_rgba(15,23,42,1)]">
-                      <p className="text-[11px] font-black uppercase text-cyan-950 tracking-wider mb-2">Tools & Hardware</p>
+                    <div className="p-3 sm:p-3.5 bg-cyan-50/70 border-2 border-slate-900 shadow-[2px_2px_0px_0px_rgba(15,23,42,1)]">
+                      <p className="text-[10px] sm:text-[11px] font-black uppercase text-cyan-950 tracking-wider mb-2">Tools & Hardware</p>
                       <div className="flex flex-wrap gap-1.5">
                         {["Git", "GitHub", "VS Code", "Arduino", "Embedded Systems"].map((s) => (
-                          <span key={s} className="px-2 py-0.5 bg-white border border-slate-900 text-[10px] font-bold text-slate-800 shadow-[1px_1px_0px_0px_rgba(15,23,42,1)]">
+                          <span key={s} className="px-2 py-0.5 bg-white border border-slate-900 text-[9px] sm:text-[10px] font-bold text-slate-800 shadow-[1px_1px_0px_0px_rgba(15,23,42,1)]">
                             {s}
                           </span>
                         ))}
@@ -833,32 +709,32 @@ export const RobotHub: React.FC<RobotHubProps> = ({ onOpenClassic, onOpenMac }) 
                 </div>
 
                 {/* Contact & Links (Strictly Gmail & LinkedIn, NO phone numbers) */}
-                <div className="p-4 bg-slate-900 text-white border-2 border-slate-900 shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] rounded-lg">
-                  <p className="text-[10px] font-['Press_Start_2P',monospace] text-cyan-400 mb-2">CONNECT DIRECTLY:</p>
-                  <div className="flex flex-wrap gap-2.5">
+                <div className="p-3.5 sm:p-4 bg-slate-900 text-white border-2 border-slate-900 shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] rounded-lg">
+                  <p className="text-[9px] sm:text-[10px] font-['Press_Start_2P',monospace] text-cyan-400 mb-2">CONNECT DIRECTLY:</p>
+                  <div className="flex flex-wrap gap-2">
                     <a
                       href="mailto:nimrawani04@gmail.com"
-                      className="inline-flex items-center gap-2 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded border border-white/20 transition-all shadow-sm"
+                      className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white text-[11px] sm:text-xs font-bold rounded border border-white/20 transition-all shadow-sm break-all"
                     >
-                      <Mail className="w-4 h-4 text-red-400" />
+                      <Mail className="w-3.5 h-3.5 text-red-400 shrink-0" />
                       nimrawani04@gmail.com
                     </a>
                     <a
                       href="https://www.linkedin.com/in/nimra-wani"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded border border-white/20 transition-all shadow-sm"
+                      className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white text-[11px] sm:text-xs font-bold rounded border border-white/20 transition-all shadow-sm"
                     >
-                      <FaLinkedin className="w-4 h-4 text-blue-400" />
+                      <FaLinkedin className="w-3.5 h-3.5 text-blue-400 shrink-0" />
                       LinkedIn
                     </a>
                     <a
                       href="https://github.com/nimrawani04"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded border border-white/20 transition-all shadow-sm"
+                      className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white text-[11px] sm:text-xs font-bold rounded border border-white/20 transition-all shadow-sm"
                     >
-                      <FaGithub className="w-4 h-4 text-slate-300" />
+                      <FaGithub className="w-3.5 h-3.5 text-slate-300 shrink-0" />
                       GitHub
                     </a>
                   </div>
@@ -866,10 +742,10 @@ export const RobotHub: React.FC<RobotHubProps> = ({ onOpenClassic, onOpenMac }) 
               </div>
 
               {/* Action Buttons */}
-              <div className="mt-6 flex flex-wrap gap-3 justify-end border-t-2 border-slate-900 pt-4">
+              <div className="mt-4 sm:mt-6 flex flex-wrap gap-2.5 sm:gap-3 justify-end border-t-2 border-slate-900 pt-3 sm:pt-4">
                 <button
                   onClick={() => setShowAboutModal(false)}
-                  className="px-5 py-2.5 bg-slate-900 text-white font-bold text-xs uppercase tracking-wider hover:bg-slate-800 shadow-[3px_3px_0px_0px_rgba(0,0,0,0.3)] transition-transform active:translate-x-0.5 active:translate-y-0.5 font-['Press_Start_2P',monospace]"
+                  className="px-4 sm:px-5 py-2 sm:py-2.5 bg-slate-900 text-white font-bold text-[10px] sm:text-xs uppercase tracking-wider hover:bg-slate-800 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.3)] transition-transform active:translate-x-0.5 active:translate-y-0.5 font-['Press_Start_2P',monospace]"
                 >
                   ← BACK TO HUB
                 </button>
@@ -882,12 +758,12 @@ export const RobotHub: React.FC<RobotHubProps> = ({ onOpenClassic, onOpenMac }) 
       {/* ================= RESUME DOWNLOAD CONFIRMATION MODAL ================= */}
       <AnimatePresence>
         {showResumeModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-3 sm:p-4">
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
+              initial={{ scale: 0.94, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="relative w-full max-w-md bg-white border-4 border-slate-900 shadow-[8px_8px_0px_0px_rgba(15,23,42,1)] p-6 font-sans text-center text-slate-800"
+              exit={{ scale: 0.94, opacity: 0 }}
+              className="relative w-full max-w-sm sm:max-w-md bg-white border-2 sm:border-4 border-slate-900 shadow-xl sm:shadow-[6px_6px_0px_0px_rgba(15,23,42,1)] p-5 sm:p-6 font-sans text-center text-slate-800 box-border overflow-hidden"
             >
               <button
                 onClick={() => setShowResumeModal(false)}
@@ -896,29 +772,29 @@ export const RobotHub: React.FC<RobotHubProps> = ({ onOpenClassic, onOpenMac }) 
                 <X className="w-4 h-4" />
               </button>
 
-              <div className="w-14 h-14 mx-auto mb-4 border-2 border-slate-900 bg-amber-100 flex items-center justify-center shadow-[3px_3px_0px_0px_rgba(15,23,42,1)]">
-                <FileText className="w-7 h-7 text-amber-700" />
+              <div className="w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-3 sm:mb-4 border-2 border-slate-900 bg-amber-100 flex items-center justify-center shadow-[2px_2px_0px_0px_rgba(15,23,42,1)]">
+                <FileText className="w-6 h-6 sm:w-7 sm:h-7 text-amber-700" />
               </div>
 
-              <h3 className="text-base sm:text-lg font-black text-slate-900 font-['Press_Start_2P',monospace] mb-2">
+              <h3 className="text-sm sm:text-base md:text-lg font-black text-slate-900 font-['Press_Start_2P',monospace] mb-2">
                 RESUME OPENED!
               </h3>
-              <p className="text-xs text-slate-600 mb-6">
+              <p className="text-xs text-slate-600 mb-5 sm:mb-6">
                 Nimra Wani's official resume has been opened in a new tab. You can also download or view the PDF directly below.
               </p>
 
-              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 justify-center">
                 <a
                   href="/nimrawani_Resume.pdf"
                   download="Nimra_Wani_Resume.pdf"
-                  className="px-4 py-2.5 bg-[#f97316] text-white font-bold text-xs uppercase border-2 border-slate-900 shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] flex items-center justify-center gap-2 hover:bg-orange-600 transition-transform active:translate-x-0.5 active:translate-y-0.5"
+                  className="px-4 py-2.5 bg-[#f97316] text-white font-bold text-xs uppercase border-2 border-slate-900 shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] flex items-center justify-center gap-2 hover:bg-orange-600 transition-transform active:translate-x-0.5 active:translate-y-0.5"
                 >
                   <Download className="w-4 h-4" />
                   Download PDF
                 </a>
                 <button
                   onClick={() => setShowResumeModal(false)}
-                  className="px-4 py-2.5 bg-slate-900 text-white font-bold text-xs uppercase border-2 border-slate-900 shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] hover:bg-slate-800 transition-transform active:translate-x-0.5 active:translate-y-0.5"
+                  className="px-4 py-2.5 bg-slate-900 text-white font-bold text-xs uppercase border-2 border-slate-900 shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] hover:bg-slate-800 transition-transform active:translate-x-0.5 active:translate-y-0.5"
                 >
                   Back to Hub
                 </button>
