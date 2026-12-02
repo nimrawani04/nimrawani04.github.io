@@ -38,7 +38,7 @@ import { MacMenus, type DesktopCommand } from "./MacMenus";
 import { toast } from "sonner";
 import { GalleryView, type PhotoCollection } from "./GalleryView";
 import { MacCalendarWidget } from "./MacCalendarWidget";
-import { certificates, education, experience, achievements } from "../data.js";
+import { certificates, education, experience, achievements, honors } from "../data.js";
 
 interface ProjectItem {
   id: string;
@@ -112,7 +112,7 @@ const FEATURED_PROJECTS: ProjectItem[] = [
   },
   {
     id: "cuk-academics",
-    title: "CUK Academics",
+    title: "CUK Acadex",
     subtitle: "Full-Stack Academic Management Portal",
     badge: "University Portal",
     category: "Web & ERP",
@@ -676,7 +676,7 @@ export const MacDesktop: React.FC<MacDesktopProps> = ({
   const menuAppName = activeWindow && !minimized && !closing ? foregroundName : "Finder";
   const finderMenus = [
     { name: "Apple", groups: [[about, { ...projects, label: "System Projects..." }, experienceCommand],
-      [calendarCommand, ...(onSwitchToClassic ? [{ label: "Classic Portfolio View", run: onSwitchToClassic }] : []), ...(onSwitchToRobot ? [{ label: "Robot Hub 🤖", run: onSwitchToRobot }] : [])],
+      [calendarCommand, ...(onSwitchToClassic ? [{ label: "Classic Portfolio View", run: onSwitchToClassic }] : [])],
       [{ label: "Lock Screen", run: () => setIsLocked(true) }]] },
     { name: menuAppName, groups: [[about, projects], [{ label: "Spotlight Search", run: () => setPanel("spotlight") }]] },
     { name: "File", groups: [[projects, windowCommand("View Resume.pdf", "resume")],
@@ -1576,25 +1576,49 @@ export const MacDesktop: React.FC<MacDesktopProps> = ({
               {/* 4. HONORS, AWARDS & CERTIFICATES */}
               {activeWindow === "honors" && (
                 <div className="space-y-6">
-                  <div>
-                    <div className="border-b border-slate-200 pb-2 mb-3">
-                      <h3 data-menu-section tabIndex={-1} className="text-lg font-bold text-slate-900">Honors, Awards & Hackathons</h3>
-                      <p className="text-xs text-slate-500">Competitive programming, design competitions, and open-source hackathons.</p>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    {/* Left Side: Achievements */}
+                    <div>
+                      <div className="border-b border-slate-200 pb-2 mb-3">
+                        <h3 data-menu-section tabIndex={-1} className="text-base font-bold text-slate-900">Achievements</h3>
+                        <p className="text-xs text-slate-500">Top placements and competition wins.</p>
+                      </div>
+                      <div className="space-y-2.5">
+                        {achievements.map((ach, idx) => (
+                          <div
+                            key={idx}
+                            className="p-3 rounded-lg border border-amber-200/70 bg-amber-50/30 flex items-start gap-2.5"
+                          >
+                            <span className="text-lg shrink-0 mt-0.5">🏆</span>
+                            <div>
+                              <h5 className="text-xs font-bold text-slate-900">{ach.title}</h5>
+                              <p className="text-[11px] text-slate-600 mt-1 leading-snug">{ach.desc}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     </div>
 
-                    <div className="grid sm:grid-cols-2 gap-2.5">
-                      {achievements.map((ach, idx) => (
-                        <div
-                          key={idx}
-                          className="p-3 rounded-lg border border-amber-200/70 bg-amber-50/30 flex items-start gap-2.5"
-                        >
-                          <span className="text-lg shrink-0 mt-0.5">🏆</span>
-                          <div>
-                            <h5 className="text-xs font-bold text-slate-900">{ach.title}</h5>
-                            <p className="text-[11px] text-slate-600 mt-1 leading-snug">{ach.desc}</p>
+                    {/* Right Side: Honors & Hackathons */}
+                    <div>
+                      <div className="border-b border-slate-200 pb-2 mb-3">
+                        <h3 data-menu-section tabIndex={-1} className="text-base font-bold text-slate-900">Honors & Hackathons</h3>
+                        <p className="text-xs text-slate-500">Competitive programming & open-source hackathons.</p>
+                      </div>
+                      <div className="space-y-2.5">
+                        {honors.map((hon, idx) => (
+                          <div
+                            key={idx}
+                            className="p-3 rounded-lg border border-blue-200/70 bg-blue-50/30 flex items-start gap-2.5"
+                          >
+                            <span className="text-lg shrink-0 mt-0.5">🎖️</span>
+                            <div>
+                              <h5 className="text-xs font-bold text-slate-900">{hon.title}</h5>
+                              <p className="text-[11px] text-slate-600 mt-1 leading-snug">{hon.desc}</p>
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
                   </div>
 

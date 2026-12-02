@@ -609,7 +609,7 @@ export const RobotHub: React.FC<RobotHubProps> = ({ onOpenClassic, onOpenMac }) 
                   <p className="text-[11px] sm:text-xs md:text-sm font-semibold text-slate-700 mt-1 line-clamp-2 sm:line-clamp-none">
                     Computer Science Undergraduate | Full-Stack Developer | AI/ML Explorer
                   </p>
-                  <p className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 font-medium truncate sm:overflow-visible">
+                  <p className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 font-medium break-words">
                     Central University of Kashmir (CUK) • Srinagar, J&K
                   </p>
                 </div>

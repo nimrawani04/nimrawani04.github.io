@@ -275,14 +275,19 @@ export const projects = [
 ];
 
 export const achievements = [
-  { title: '1st Position – Logo Designing', desc: 'Cyber Conclave 2025, Central University of Kashmir. Recognized for creativity, visual communication, and design thinking.' },
-  { title: '1st Position – Open Build Challenge', desc: 'FOSS NIT Srinagar in collaboration with FOSS United. Demonstrated strong problem-solving skills and collaborative development.' },
-  { title: '2nd Position – Cursor Kashmir Hackathon', desc: 'Built Rasta AI, an AI platform for document simplification, crop insights, youth services, and AI-guided assistance.' },
+  { title: '1st Position – SynerTech 2026', desc: 'KCET • 2026' },
+  { title: '1st Position – Open Build Challenge', desc: 'FOSS NIT Srinagar in collaboration with FOSS United • 2025' },
+  { title: '1st Position – Logo Designing Competition', desc: 'Cyber Conclave — Central University of Kashmir • 2025' },
+  { title: '2nd Position – Cursor Kashmir Hackathon', desc: 'V0 by Vercel Track — NIT Srinagar • 2026' },
+  { title: '4th Rank – Portfolio BuildSprint 1.0', desc: 'Girls Leading Tech – EmpowerHer 2.0 • 2026' },
+];
+
+export const honors = [
   { title: 'Standard-a-Thon Hackathon', desc: 'FOSS Club, NIT Srinagar. Developed BIS AI, an AI-powered assistant with RAG pipeline, multilingual support, and offline accessibility.' },
   { title: 'Coding Challenge – Tech Summit 2025', desc: 'Competitive coding event focused on problem-solving, logical reasoning, and teamwork.' },
   { title: 'Code Debugging – Cyber Conclave 2025', desc: 'Solved debugging challenges in C, emphasizing analytical thinking and error resolution.' },
   { title: 'Treasure Hunt – Cyber Conclave 2025', desc: 'Team-based challenge requiring decision-making, time management, and critical thinking.' },
-  { title: 'Coding Competition – National Tech Day 2024', desc: 'Competitive coding event focused on problem-solving, debugging, and logical reasoning under time constraints.' }
+  { title: 'Coding Competition – National Tech Day 2024', desc: 'Competitive coding event focused on problem-solving, debugging, and logical reasoning under time constraints.' },
 ];
 
 export const certificates = [

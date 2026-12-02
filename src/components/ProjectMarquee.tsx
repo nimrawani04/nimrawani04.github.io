@@ -98,7 +98,7 @@ const featuredProjects: ProjectItem[] = [
   },
   {
     id: "cuk-academics",
-    title: "CUK Academics",
+    title: "CUK Acadex",
     subtitle: "Full-Stack Academic Management Portal",
     badge: "University Portal",
     category: "Web & ERP",

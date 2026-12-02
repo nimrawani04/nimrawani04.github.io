@@ -76,20 +76,27 @@ const Index = () => {
     };
   }, []);
 
-  // Default view is the interactive Robot Hub; can switch to MacBook desktop or Classic view
+  // Default view: Robot Hub on smaller screens (< 1024px), MacBook desktop on large screens (>= 1024px)
   const [viewMode, handleSetViewMode] = useState<"robot" | "mac" | "classic">(
     () => {
       const v = new URLSearchParams(window.location.search).get("view");
+      const smallScreen =
+        typeof window !== "undefined" &&
+        (window.innerWidth < 1024 || (window.innerHeight > window.innerWidth && window.innerWidth < 1024));
       if (v === "classic") return "classic";
-      if (v === "mac") return "mac";
-      return "robot";
+      if (v === "mac" && !smallScreen) return "mac";
+      return smallScreen ? "robot" : "mac";
     }
   );
 
-  // If on small screens, ensure Mac view is never active (only for big tabs, laptops & bigger screens)
+  // Enforce screen-size view constraints:
+  // - Small screens (< 1024px): no Mac view
+  // - Large screens (>= 1024px): no Robot Hub view
   useEffect(() => {
     if (isMobileScreen && viewMode === "mac") {
       handleSetViewMode("classic");
+    } else if (!isMobileScreen && viewMode === "robot") {
+      handleSetViewMode("mac");
     }
   }, [isMobileScreen, viewMode]);
 
@@ -125,13 +132,15 @@ const Index = () => {
       href: "#journey",
     },
     { icon: <Mail className="w-5 h-5" />, label: "Contact", href: "#contact" },
-    {
-      icon: <Bot className="w-5 h-5" />,
-      label: "Robot Hub",
-      onClick: () => handleSetViewMode("robot"),
-    },
-    ...(!isMobileScreen
+    ...(isMobileScreen
       ? [
+          {
+            icon: <Bot className="w-5 h-5" />,
+            label: "Robot Hub",
+            onClick: () => handleSetViewMode("robot"),
+          },
+        ]
+      : [
           {
             icon: <Laptop className="w-5 h-5" />,
             label: "MacBook View",
@@ -142,8 +151,7 @@ const Index = () => {
             label: "Arcade",
             onClick: () => setShowArcadeHub(true),
           },
-        ]
-      : []),
+        ]),
   ];
 
   const handleClick = () => {
