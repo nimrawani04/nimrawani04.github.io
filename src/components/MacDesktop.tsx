@@ -29,7 +29,6 @@ import {
   CloudSun,
   Laptop,
   Unlock,
-  Bot,
 } from "lucide-react";
 import { FaGithub, FaLinkedin, FaApple } from "react-icons/fa";
 import { useDockMotion } from "./useDockMotion";
@@ -399,12 +398,10 @@ const DraggableItem = ({
 interface MacDesktopProps {
   onOpenArcadeHub?: () => void;
   onSwitchToClassic?: () => void;
-  onSwitchToRobot?: () => void;
 }
 
 export const MacDesktop: React.FC<MacDesktopProps> = ({
   onSwitchToClassic,
-  onSwitchToRobot,
 }) => {
   const checkIsMobileScreen = () => {
     if (typeof window === "undefined") return false;
@@ -855,17 +852,6 @@ export const MacDesktop: React.FC<MacDesktopProps> = ({
 
         {/* Right side status items */}
         <div className="mac-status-items">
-          {onSwitchToRobot && (
-            <button
-              onClick={onSwitchToRobot}
-              className="mac-classic-switch"
-              title="Return to Robot Hub"
-            >
-              <Bot size={15} aria-hidden="true" />
-              <span className="hidden md:inline">Robot Hub</span>
-            </button>
-          )}
-
           {onSwitchToClassic && (
             <button
               onClick={onSwitchToClassic}

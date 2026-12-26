@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { GalleryView } from "./GalleryView";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { BendingSkillsMarquee } from "./BendingSkillsMarquee";
 
 interface FolderProps {
   isOpen: boolean;
@@ -290,50 +291,8 @@ export const Folder = ({ isOpen, onClose }: FolderProps) => {
                       </div>
                     </div>
 
-                    {/* Skill Cards Grid — Clean, decent, and matching BentoGrid */}
-                    <div className="grid sm:grid-cols-2 gap-3.5 pt-1">
-                      {skillCategories.map((cat, idx) => (
-                        <motion.div
-                          key={cat.title}
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: idx * 0.05, duration: 0.3 }}
-                          className="group relative p-4 bg-slate-900/70 border border-slate-800 hover:border-slate-700/80 rounded-2xl transition-all duration-300 shadow-sm hover:shadow-md flex flex-col justify-between"
-                        >
-                          <div>
-                            {/* Card Header */}
-                            <div className="flex items-start justify-between gap-2 mb-3">
-                              <div className="flex items-center gap-2.5">
-                                <div className="p-2 rounded-lg bg-slate-950/80 border border-slate-800">
-                                  {cat.icon}
-                                </div>
-                                <div>
-                                  <h4 className="text-xs md:text-sm font-bold text-slate-100 group-hover:text-cyan-400 transition-colors">
-                                    {cat.title}
-                                  </h4>
-                                  <p className="text-[10px] text-slate-400 leading-tight">
-                                    {cat.subtitle}
-                                  </p>
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* Skills Pills */}
-                            <div className="flex flex-wrap gap-1.5 mt-2">
-                              {cat.skills.map((skill) => (
-                                <span
-                                  key={skill}
-                                  className="px-2.5 py-1 rounded-lg bg-slate-950/70 hover:bg-slate-950 border border-slate-800/80 hover:border-slate-700 text-slate-300 hover:text-white text-[11px] font-medium cursor-default transition-all duration-150 flex items-center gap-1.5"
-                                >
-                                  <span className={`w-1.5 h-1.5 rounded-full ${cat.dotColor} opacity-80`} />
-                                  <span>{skill}</span>
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
+                    {/* Categorized Skills Marquee */}
+                    <BendingSkillsMarquee />
 
                     {/* Core Competencies Summary Box */}
                     <div className="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">

@@ -240,226 +240,48 @@ export const BentoGrid = () => {
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto px-4 items-stretch">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 w-full items-stretch">
 
-      {/* ================= COLUMN 1: EXPERIENCE TIMELINE ================= */}
-      <div className="flex flex-col h-full md:col-span-2 lg:col-span-1">
-        <MagicBento className="flex-1 flex flex-col justify-between border-slate-800/80 bg-slate-900/40 p-4 md:p-5">
+      {/* Education (Highly Compact: No details, only institute, degree, years, stream) */}
+      <MagicBento className="border-slate-800/80 bg-slate-900/40 flex-1 flex flex-col justify-between p-4 md:p-5 h-full">
+        <div className="h-full flex flex-col justify-between flex-1">
           <div>
-            <div className="flex items-center gap-3 mb-5 border-b border-slate-800/60 pb-3">
-              <div className="p-2 rounded-lg bg-cyan-500/10 border border-cyan-500/20">
-                <Briefcase className="w-5 h-5 text-cyan-400" />
+            <div className="flex items-center gap-3 mb-4 border-b border-slate-800/60 pb-3">
+              <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+                <GraduationCap className="w-5 h-5 text-emerald-400" />
               </div>
               <div>
-                <h3 className="text-base md:text-lg font-bold tracking-tight text-slate-100 uppercase">Experience</h3>
-                <p className="text-[9px] text-slate-400 tracking-wider">Professional timeline and roles</p>
+                <h3 className="text-base md:text-lg font-bold tracking-tight text-slate-100 uppercase">Education</h3>
+                <p className="text-[9px] text-slate-400 tracking-wider">Academic milestones</p>
               </div>
-            </div>
-
-            <div className="relative border-l border-slate-800 pl-4 ml-2.5 space-y-5">
-              {experiences.map((exp, idx) => {
-                const isSkillsExpanded = expandedSkillsIdxs.includes(idx);
-                const visibleSkills = isSkillsExpanded ? exp.skills : exp.skills.slice(0, 2);
-                const remainingCount = exp.skills.length - 2;
-
-                return (
-                  <div key={idx} className="relative group">
-                    {/* Timeline node */}
-                    <div className="absolute -left-[23px] top-1.5 w-3 h-3 rounded-full bg-slate-900 border border-cyan-500/50 group-hover:border-cyan-400 group-hover:scale-110 transition-all duration-300 shadow-[0_0_8px_rgba(34,211,238,0.3)]" />
-
-                    <div className="space-y-0.5">
-                      <h4 className="text-xs md:text-sm font-bold text-slate-100 group-hover:text-cyan-400 transition-colors leading-snug">
-                        {exp.title}
-                      </h4>
-                      <p className="text-[10px] font-semibold text-cyan-500/90 leading-normal">{exp.org}</p>
-
-                      <p className="text-[9px] text-slate-400 flex items-center gap-1">
-                        <Calendar className="w-2.5 h-2.5 text-cyan-500" />
-                        {exp.period}
-                      </p>
-
-                      {exp.location && (
-                        <p className="text-[8px] text-slate-500 flex items-center gap-0.5 mt-0.5">
-                          <MapPin className="w-2.5 h-2.5 text-slate-600" />
-                          {exp.location}
-                        </p>
-                      )}
-
-                      {/* Interactive click-to-expand Skills Badges Area */}
-                      <div className="mt-2 text-[9px] leading-relaxed">
-                        <div
-                          onClick={() => toggleSkills(idx)}
-                          className="flex flex-wrap items-center gap-1 bg-slate-950/40 hover:bg-slate-900/40 p-1.5 rounded border border-slate-850 hover:border-cyan-500/30 transition-all cursor-pointer select-none"
-                          title="Click to toggle remaining skills"
-                        >
-                          <Code className="w-3 h-3 text-cyan-500 flex-shrink-0" />
-                          <span className="text-slate-400 font-bold mr-0.5">Skills:</span>
-
-                          <div className="flex flex-wrap gap-1 items-center">
-                            {visibleSkills.map((skill, sIdx) => (
-                              <Badge key={sIdx} variant="secondary" className="bg-slate-900 text-cyan-450/90 border border-slate-800 text-[8px] px-1 py-0.2 rounded font-semibold transition-colors">
-                                {skill}
-                              </Badge>
-                            ))}
-
-                            {!isSkillsExpanded && remainingCount > 0 && (
-                              <span className="text-cyan-400 hover:text-cyan-300 font-black text-[8px] bg-cyan-500/10 px-1 py-0.2 rounded border border-cyan-500/20 transition-all ml-1 flex-shrink-0">
-                                +{remainingCount} skills
-                              </span>
-                            )}
-
-                            {isSkillsExpanded && (
-                              <span className="text-emerald-400 hover:text-emerald-350 font-black text-[8px] bg-emerald-500/10 px-1 py-0.2 rounded border border-emerald-500/20 transition-all ml-1 flex-shrink-0">
-                                - Hide
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
             </div>
           </div>
-        </MagicBento>
-      </div>
 
-      {/* ================= COLUMN 2: EDUCATION + CREDENTIALS STACKED ================= */}
-      <div className="flex flex-col gap-6 h-full md:col-span-1 lg:col-span-1">
-
-        {/* Education (Highly Compact: No details, only institute, degree, years, stream) */}
-        <MagicBento className="border-slate-800/80 bg-slate-900/40 flex-1 flex flex-col justify-between p-4 md:p-5">
-          <div className="h-full flex flex-col justify-between flex-1">
-            <div>
-              <div className="flex items-center gap-3 mb-4 border-b border-slate-800/60 pb-3">
-                <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-                  <GraduationCap className="w-5 h-5 text-emerald-400" />
-                </div>
-                <div>
-                  <h3 className="text-base md:text-lg font-bold tracking-tight text-slate-100 uppercase">Education</h3>
-                  <p className="text-[9px] text-slate-400 tracking-wider">Academic milestones</p>
+          <div className="flex-grow flex flex-col justify-around py-1 gap-3">
+            {education.map((edu, idx) => (
+              <div key={idx} className="group p-3 bg-slate-900/60 border border-slate-850 rounded-xl hover:border-emerald-500/20 hover:bg-slate-855/40 transition-all duration-300">
+                <h4 className="text-[11px] md:text-xs font-bold text-slate-100 group-hover:text-emerald-400 transition-colors leading-tight">
+                  {edu.institute}
+                </h4>
+                <div className="flex flex-col mt-1 space-y-0.5 text-[9px] md:text-[10px]">
+                  <span className="font-semibold text-emerald-500/90">{edu.degree}</span>
+                  <span className="text-slate-400 font-medium">{edu.stream}</span>
+                  <span className="text-slate-500 font-bold mt-1 inline-block border border-slate-800 px-1.5 py-0.5 rounded bg-slate-950/40 w-fit">
+                    {edu.years}
+                  </span>
                 </div>
               </div>
-            </div>
-
-            <div className="flex-grow flex flex-col justify-around py-1">
-              {education.map((edu, idx) => (
-                <div key={idx} className="group p-3 bg-slate-900/60 border border-slate-850 rounded-xl hover:border-emerald-500/20 hover:bg-slate-855/40 transition-all duration-300">
-                  <h4 className="text-[11px] md:text-xs font-bold text-slate-100 group-hover:text-emerald-400 transition-colors leading-tight">
-                    {edu.institute}
-                  </h4>
-                  <div className="flex flex-col mt-1 space-y-0.5 text-[9px] md:text-[10px]">
-                    <span className="font-semibold text-emerald-500/90">{edu.degree}</span>
-                    <span className="text-slate-400 font-medium">{edu.stream}</span>
-                    <span className="text-slate-500 font-bold mt-1 inline-block border border-slate-800 px-1.5 py-0.5 rounded bg-slate-950/40 w-fit">
-                      {edu.years}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
+            ))}
           </div>
-        </MagicBento>
+        </div>
+      </MagicBento>
 
-        {/* Credentials Banner Slider */}
-        <MagicBento
-          className="border-slate-800/80 bg-slate-900/40 flex flex-col justify-between relative overflow-hidden flex-1 p-4 md:p-5"
-        >
-          <CertificateBannerSlider certificates={certifications} />
-        </MagicBento>
-      </div>
-
-      {/* ================= COLUMN 3: HONORS & COMPETITIONS ================= */}
-      <div className="flex flex-col h-full md:col-span-1 lg:col-span-1">
-        <MagicBento className="flex-1 flex flex-col justify-between border-slate-800/80 bg-slate-900/40 p-4 md:p-5 relative overflow-hidden">
-          <div className="h-full flex flex-col justify-between flex-1">
-            <div className="flex-grow flex flex-col">
-              <div className="flex items-center justify-between mb-5 border-b border-slate-800/60 pb-3">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20">
-                    <Trophy className="w-5 h-5 text-amber-400" />
-                  </div>
-                  <div>
-                    <h3 className="text-base md:text-lg font-bold tracking-tight text-slate-100 uppercase transition-colors duration-300">
-                      {honorsSlide === 0 ? "Honors & Awards" : "Participations"}
-                    </h3>
-                    <p className="text-[9px] text-slate-400 tracking-wider transition-colors duration-300">
-                      {honorsSlide === 0 ? "Rankings and competitive honors" : "Hackathons & technical contests"}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Carousel Controls */}
-                <div className="flex gap-1">
-                  <button
-                    onClick={prevHonors}
-                    className="w-6 h-6 flex items-center justify-center rounded-full bg-slate-850 hover:bg-slate-800 hover:text-amber-400 border border-slate-800 transition-all text-slate-400"
-                    title="Previous Slide"
-                  >
-                    <ChevronLeft className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    onClick={nextHonors}
-                    className="w-6 h-6 flex items-center justify-center rounded-full bg-slate-850 hover:bg-slate-800 hover:text-amber-400 border border-slate-800 transition-all text-slate-400"
-                    title="Next Slide"
-                  >
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Slider Wrapper */}
-              <div className="relative flex-grow flex flex-col justify-center py-1">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={honorsSlide}
-                    initial={{ opacity: 0, x: 15 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -15 }}
-                    transition={{ duration: 0.25 }}
-                    className="flex flex-col justify-between gap-3 h-full flex-grow"
-                  >
-                    {(honorsSlide === 0 ? awards : participations).map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="group relative p-2.5 bg-slate-900/60 border border-slate-855 rounded-xl hover:border-amber-500/20 hover:bg-slate-850/40 transition-all duration-300 flex items-start gap-2 flex-1 overflow-hidden"
-                      >
-                        <span className="text-lg pt-0.5 select-none">{item.icon}</span>
-                        <div className="space-y-0.5 flex-1 min-w-0">
-                          <h4 className="text-[11px] md:text-xs font-bold text-slate-100 group-hover:text-amber-450 transition-colors leading-tight">
-                            {item.title}
-                          </h4>
-                          <p className="text-[8px] font-black text-amber-500/80 uppercase tracking-widest">{item.event}</p>
-                          <p className="text-[9px] text-slate-400 leading-normal group-hover:text-slate-350 transition-colors">{item.desc}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-            </div>
-
-            {/* Dots Indicator at the bottom */}
-            <div className="flex items-center justify-between border-t border-slate-850 pt-2.5 mt-3">
-              <div className="flex gap-1">
-                {[0, 1].map((dotIdx) => (
-                  <button
-                    key={dotIdx}
-                    onClick={() => setHonorsSlide(dotIdx)}
-                    className={`w-1 h-1 rounded-full transition-all duration-300 ${dotIdx === honorsSlide ? "w-2.5 bg-amber-400" : "bg-slate-700 hover:bg-slate-650"
-                      }`}
-                  />
-                ))}
-              </div>
-              <span className="text-[8px] font-black tracking-wider text-slate-500 uppercase transition-colors duration-300">
-                {honorsSlide === 0 ? "Honors" : "Participations"} ({(honorsSlide === 0 ? awards : participations).length} items)
-              </span>
-            </div>
-
-          </div>
-        </MagicBento>
-      </div>
+      {/* Credentials Banner Slider */}
+      <MagicBento
+        className="border-slate-800/80 bg-slate-900/40 flex flex-col justify-between relative overflow-hidden flex-1 p-4 md:p-5 h-full"
+      >
+        <CertificateBannerSlider certificates={certifications} />
+      </MagicBento>
 
     </div>
   );

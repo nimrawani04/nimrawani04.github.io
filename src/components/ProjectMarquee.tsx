@@ -18,8 +18,10 @@ import {
   Sparkles,
   Bot,
   FolderOpen,
+  FlaskConical,
 } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
+import { ElasticProjectReel } from "./ElasticProjectReel";
 
 export interface ProjectItem {
   id: string;
@@ -35,6 +37,8 @@ export interface ProjectItem {
   icon: React.ReactNode;
   color: string;
   date: string;
+  authors?: string;
+  guide?: string;
 }
 
 // 1. BEST / FEATURED PROJECTS (The 6 designated by the user)
@@ -263,6 +267,60 @@ const otherProjects: ProjectItem[] = [
   },
 ];
 
+const researchProjects: ProjectItem[] = [
+  {
+    id: "closed-loop-memory",
+    title: "Closed-Loop Memory Lifecycles for LLM Agents",
+    subtitle: "Guide: Dr. Shahid Sultan",
+    badge: "Research Paper",
+    category: "Research",
+    summary:
+      "Trust-based memory lifecycle framework for LLM agents covering sigmoidal crystallization, belief revision, and poisoning defense.",
+    authors: "Nimra Wani, Milad Ajaz Bhat",
+    guide: "Dr. Shahid Sultan",
+    description: [
+      "Exploring sigmoidal crystallization, graded belief revision, and stability guards for reliable LLM agent memory management.",
+      "Investigating adaptation–robustness trade-offs, focusing on distinguishing genuine knowledge updates from malicious memory poisoning.",
+      "Developing a trust-based memory lifecycle framework incorporating provenance tracking, confidence estimation, contradiction detection, and controlled memory revision.",
+    ],
+    tech: [
+      "Sigmoidal Crystallization",
+      "Belief Revision",
+      "Poisoning Defense",
+      "Provenance Tracking",
+    ],
+    icon: <FlaskConical className="w-4 h-4" />,
+    color: "#22d3ee",
+    date: "2026 - Present",
+  },
+  {
+    id: "cognitive-graph",
+    title:
+      "Real-Time Cognitive Graph Construction for Collaborative Decision-Making Using Multi-Speaker Semantic Embeddings",
+    subtitle: "Guide: Dr. Shahid Sultan",
+    badge: "Research Paper",
+    category: "Research",
+    summary:
+      "Dynamic cognitive graph construction using multi-speaker semantic embeddings for real-time collaborative reasoning.",
+    authors: "Milad Ajaz Bhat, Nimra Wani",
+    guide: "Dr. Shahid Sultan",
+    description: [
+      "Exploring multi-speaker semantic embeddings for real-time conversational understanding.",
+      "Investigating dynamic cognitive graph construction to capture ideas, relationships, and disagreements.",
+      "Developing graph-based approaches for contextual reasoning and collaborative decision-making.",
+    ],
+    tech: [
+      "Multi-Speaker Embeddings",
+      "Cognitive Graphs",
+      "Contextual Reasoning",
+      "Collaboration",
+    ],
+    icon: <FlaskConical className="w-4 h-4" />,
+    color: "#34d399",
+    date: "2026 - Present",
+  },
+];
+
 interface ProjectMarqueeProps {
   onOpenCookingGame?: () => void;
   onOpenMemoryLab?: () => void;
@@ -273,10 +331,15 @@ interface ProjectMarqueeProps {
 
 export const ProjectMarquee = ({}: ProjectMarqueeProps) => {
   const sectionRef = useRef<HTMLDivElement>(null);
-  const [activeTab, setActiveTab] = useState<"featured" | "other">("featured");
+  const [activeTab, setActiveTab] = useState<"featured" | "other" | "research">("featured");
   const [expandedProject, setExpandedProject] = useState<ProjectItem | null>(null);
 
-  const currentList = activeTab === "featured" ? featuredProjects : otherProjects;
+  const currentList =
+    activeTab === "featured"
+      ? featuredProjects
+      : activeTab === "other"
+      ? otherProjects
+      : researchProjects;
 
   return (
     <section
@@ -289,189 +352,135 @@ export const ProjectMarquee = ({}: ProjectMarqueeProps) => {
       {/* Subtle ambient lighting */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-cyan-500/5 blur-[100px] pointer-events-none rounded-full" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
-        {/* Section Header */}
-        <div className="text-center max-w-xl mx-auto mb-8 sm:mb-10">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-cyan-500/25 bg-cyan-500/10 text-cyan-400 text-xs font-bold uppercase tracking-wider mb-3">
-            <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Selected Work</span>
+      {/* Top subtle hairline accent bar like the reference layout */}
+      <div className="absolute top-0 inset-x-0 h-px bg-slate-800/80" />
+      <div className="absolute top-0 left-[62%] w-24 h-[2px] bg-gradient-to-r from-cyan-400 to-emerald-400 hidden lg:block" />
+
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+          {/* Left Column: Editorial Headline & Description */}
+          <div className="lg:col-span-5 space-y-6">
+            <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-cyan-400 font-semibold">
+              01 &mdash; WHAT I BUILD
+            </div>
+
+            <h2
+              className="text-[clamp(2.5rem,5vw,4.25rem)] font-black uppercase tracking-[-0.03em] leading-[0.92] text-white"
+              style={{ fontFamily: "'Pathway Extreme', 'Plus Jakarta Sans', sans-serif" }}
+            >
+              <span className="block">Ideas into</span>
+              <span className="block bg-gradient-to-r from-cyan-400 via-emerald-400 to-cyan-300 bg-clip-text text-transparent">
+                systems.
+              </span>
+              <span className="block mt-2">Systems</span>
+              <span className="block">into</span>
+              <span className="block bg-gradient-to-r from-emerald-400 via-cyan-400 to-indigo-400 bg-clip-text text-transparent">
+                impact.
+              </span>
+            </h2>
+
+            <p className="text-slate-400 text-sm sm:text-[15px] leading-relaxed max-w-md font-medium">
+              Fascinated by how things work and how they could work better.
+              Technology is my way of making that happen.
+            </p>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white uppercase">
-            My{" "}
-            <span className="bg-gradient-to-r from-cyan-400 via-emerald-400 to-indigo-400 bg-clip-text text-transparent">
-              Projects
-            </span>
-          </h2>
-          <p className="text-slate-400 text-xs sm:text-sm mt-1.5 font-medium">
-            Core systems, specialized applications, and technical builds
-          </p>
-
-          {/* Sleek, Compact 2-Option Pill Switcher */}
-          <div className="inline-flex items-center p-1 rounded-xl bg-slate-900/90 border border-slate-800 mt-5 shadow-lg">
-            <button
-              onClick={() => setActiveTab("featured")}
-              className={`relative px-4 sm:px-6 py-2 rounded-lg text-xs font-bold transition-all duration-200 flex items-center gap-2 ${
-                activeTab === "featured"
-                  ? "text-cyan-300"
-                  : "text-slate-400 hover:text-slate-200"
-              }`}
-            >
-              {activeTab === "featured" && (
-                <motion.div
-                  layoutId="activeTabPill"
-                  className="absolute inset-0 bg-slate-800 border border-cyan-500/30 rounded-lg shadow-sm"
-                  transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                />
-              )}
-              <span className="relative z-10 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Featured Projects</span>
-                <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-cyan-500/15 text-cyan-300 font-mono">
-                  {featuredProjects.length}
+          {/* Right Column: Tab Switcher + Elastic Project Reel */}
+          <div className="lg:col-span-7 flex flex-col items-center lg:items-end w-full">
+            {/* Sleek, Compact 2-Option Pill Switcher */}
+            <div className="inline-flex items-center p-1 rounded-xl bg-slate-900/90 border border-slate-800 mb-3 shadow-lg">
+              <button
+                onClick={() => setActiveTab("featured")}
+                className={`relative px-4 sm:px-5 py-2 rounded-lg text-xs font-bold transition-all duration-200 flex items-center gap-2 ${
+                  activeTab === "featured"
+                    ? "text-cyan-300"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                {activeTab === "featured" && (
+                  <motion.div
+                    layoutId="activeTabPill"
+                    className="absolute inset-0 bg-slate-800 border border-cyan-500/30 rounded-lg shadow-sm"
+                    transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                  />
+                )}
+                <span className="relative z-10 flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>Featured</span>
+                  <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-cyan-500/15 text-cyan-300 font-mono">
+                    {featuredProjects.length}
+                  </span>
                 </span>
-              </span>
-            </button>
+              </button>
 
-            <button
-              onClick={() => setActiveTab("other")}
-              className={`relative px-4 sm:px-6 py-2 rounded-lg text-xs font-bold transition-all duration-200 flex items-center gap-2 ${
-                activeTab === "other"
-                  ? "text-cyan-300"
-                  : "text-slate-400 hover:text-slate-200"
-              }`}
-            >
-              {activeTab === "other" && (
-                <motion.div
-                  layoutId="activeTabPill"
-                  className="absolute inset-0 bg-slate-800 border border-cyan-500/30 rounded-lg shadow-sm"
-                  transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                />
-              )}
-              <span className="relative z-10 flex items-center gap-1.5">
-                <FolderOpen className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Other Works</span>
-                <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-700/60 text-slate-300 font-mono">
-                  {otherProjects.length}
+              <button
+                onClick={() => setActiveTab("other")}
+                className={`relative px-4 sm:px-5 py-2 rounded-lg text-xs font-bold transition-all duration-200 flex items-center gap-2 ${
+                  activeTab === "other"
+                    ? "text-cyan-300"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                {activeTab === "other" && (
+                  <motion.div
+                    layoutId="activeTabPill"
+                    className="absolute inset-0 bg-slate-800 border border-cyan-500/30 rounded-lg shadow-sm"
+                    transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                  />
+                )}
+                <span className="relative z-10 flex items-center gap-1.5">
+                  <FolderOpen className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>Other Works</span>
+                  <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-700/60 text-slate-300 font-mono">
+                    {otherProjects.length}
+                  </span>
                 </span>
-              </span>
-            </button>
+              </button>
+
+              <button
+                onClick={() => setActiveTab("research")}
+                className={`relative px-4 sm:px-5 py-2 rounded-lg text-xs font-bold transition-all duration-200 flex items-center gap-2 ${
+                  activeTab === "research"
+                    ? "text-cyan-300"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                {activeTab === "research" && (
+                  <motion.div
+                    layoutId="activeTabPill"
+                    className="absolute inset-0 bg-slate-800 border border-cyan-500/30 rounded-lg shadow-sm"
+                    transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                  />
+                )}
+                <span className="relative z-10 flex items-center gap-1.5">
+                  <FlaskConical className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>Research</span>
+                  <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-500/15 text-emerald-300 font-mono">
+                    {researchProjects.length}
+                  </span>
+                </span>
+              </button>
+            </div>
+
+            {/* Interactive Elastic Project Reel */}
+            <div className="w-full">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeTab}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <ElasticProjectReel
+                    projects={currentList}
+                    onSelectProject={(project) => setExpandedProject(project)}
+                  />
+                </motion.div>
+              </AnimatePresence>
+            </div>
           </div>
         </div>
-
-        {/* Compact, High-Density Uniform Grid (3 cols on desktop, 2 on tablet, 1 on mobile) */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"
-          >
-            {currentList.map((project) => (
-              <div
-                key={project.id}
-                onClick={() => setExpandedProject(project)}
-                className="group relative flex flex-col justify-between rounded-xl border border-slate-800/80 bg-slate-900/50 hover:bg-slate-900/90 backdrop-blur-sm p-4 sm:p-5 transition-all duration-250 hover:border-slate-700 hover:shadow-lg hover:-translate-y-0.5 cursor-pointer overflow-hidden"
-              >
-                {/* Thin top accent indicator on hover */}
-                <div
-                  className="absolute top-0 inset-x-0 h-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
-                  style={{ background: project.color }}
-                />
-
-                <div>
-                  {/* Top Row: Icon + Title + Actions */}
-                  <div className="flex items-start justify-between gap-3 mb-2.5">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div
-                        className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-105"
-                        style={{
-                          background: project.color + "18",
-                          border: `1px solid ${project.color}35`,
-                          color: project.color,
-                        }}
-                      >
-                        {project.icon}
-                      </div>
-
-                      <div className="min-w-0">
-                        <h3 className="text-sm sm:text-base font-bold text-white group-hover:text-cyan-400 transition-colors truncate leading-tight">
-                          {project.title}
-                        </h3>
-                        <p
-                          className="text-[11px] font-medium truncate mt-0.5"
-                          style={{ color: project.color + "d0" }}
-                        >
-                          {project.subtitle}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Action links in top-right */}
-                    <div
-                      className="flex items-center gap-1.5 flex-shrink-0"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      {project.github && (
-                        <a
-                          href={project.github}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="p-1.5 rounded-md hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
-                          title="GitHub Repository"
-                        >
-                          <FaGithub className="w-3.5 h-3.5" />
-                        </a>
-                      )}
-                      {project.link && (
-                        <a
-                          href={project.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="p-1.5 rounded-md hover:bg-cyan-500/20 text-cyan-400 hover:text-cyan-300 transition-colors"
-                          title="Live Demo"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Summary Text (Concise 2 lines) */}
-                  <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed mb-3">
-                    {project.summary}
-                  </p>
-                </div>
-
-                {/* Bottom Row: Tech Tags + Detail Prompt */}
-                <div className="pt-2.5 border-t border-slate-850 flex items-center justify-between gap-2 mt-auto">
-                  <div className="flex flex-wrap gap-1 items-center overflow-hidden">
-                    {project.tech.slice(0, 3).map((t) => (
-                      <span
-                        key={t}
-                        className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-950 text-slate-400 border border-slate-850"
-                      >
-                        {t}
-                      </span>
-                    ))}
-                    {project.tech.length > 3 && (
-                      <span className="text-[9px] font-mono text-slate-500 px-1">
-                        +{project.tech.length - 3}
-                      </span>
-                    )}
-                  </div>
-
-                  <span className="text-[11px] font-semibold text-slate-500 group-hover:text-cyan-400 transition-colors flex items-center gap-0.5 flex-shrink-0">
-                    <span>Details</span>
-                    <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-                  </span>
-                </div>
-              </div>
-            ))}
-          </motion.div>
-        </AnimatePresence>
       </div>
 
       {/* Expanded Project Details Modal */}
@@ -543,6 +552,24 @@ export const ProjectMarquee = ({}: ProjectMarqueeProps) => {
               </span>
             </div>
 
+            {/* Authors / Guide metadata (for Research Work) */}
+            {(expandedProject.authors || expandedProject.guide) && (
+              <div className="text-xs text-slate-400 space-y-1 mb-3.5 pb-3 border-b border-slate-800/80">
+                {expandedProject.authors && (
+                  <p>
+                    <span className="font-semibold text-slate-200">Authors:</span>{" "}
+                    {expandedProject.authors}
+                  </p>
+                )}
+                {expandedProject.guide && (
+                  <p>
+                    <span className="font-semibold text-slate-200">Guide:</span>{" "}
+                    {expandedProject.guide}
+                  </p>
+                )}
+              </div>
+            )}
+
             {/* Description bullets */}
             <div className="space-y-2 mb-4 overflow-y-auto scrollbar-none">
               {expandedProject.description.map((line, i) => (
@@ -573,34 +600,36 @@ export const ProjectMarquee = ({}: ProjectMarqueeProps) => {
             </div>
 
             {/* Action buttons */}
-            <div className="flex gap-2.5 pt-2">
-              {expandedProject.link && (
-                <a
-                  href={expandedProject.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-1.5 px-4 py-2 font-bold rounded-xl text-xs transition-transform hover:scale-102 shadow-md flex-1 text-center"
-                  style={{
-                    background: expandedProject.color,
-                    color: "#090D14",
-                  }}
-                >
-                  <span>Launch Live Demo</span>{" "}
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              )}
-              {expandedProject.github && (
-                <a
-                  href={expandedProject.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-1.5 px-4 py-2 bg-slate-800 text-slate-200 font-bold rounded-xl text-xs hover:bg-slate-700 transition-colors border border-slate-700 shadow-md flex-1 text-center"
-                >
-                  <span>View Repository</span>{" "}
-                  <FaGithub className="w-3.5 h-3.5" />
-                </a>
-              )}
-            </div>
+            {(expandedProject.link || expandedProject.github) && (
+              <div className="flex gap-2.5 pt-2">
+                {expandedProject.link && (
+                  <a
+                    href={expandedProject.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-1.5 px-4 py-2 font-bold rounded-xl text-xs transition-transform hover:scale-102 shadow-md flex-1 text-center"
+                    style={{
+                      background: expandedProject.color,
+                      color: "#090D14",
+                    }}
+                  >
+                    <span>Launch Live Demo</span>{" "}
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+                {expandedProject.github && (
+                  <a
+                    href={expandedProject.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-1.5 px-4 py-2 bg-slate-800 text-slate-200 font-bold rounded-xl text-xs hover:bg-slate-700 transition-colors border border-slate-700 shadow-md flex-1 text-center"
+                  >
+                    <span>View Repository</span>{" "}
+                    <FaGithub className="w-3.5 h-3.5" />
+                  </a>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}
