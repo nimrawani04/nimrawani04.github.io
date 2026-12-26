@@ -9,14 +9,14 @@
   --theme-primary-rgb: 183, 28, 28;
   --theme-accent: #ffb300;
   --theme-accent-light: #ffe082;
-  --theme-bg: radial-gradient(ellipse at 50% 30%, #2d0e0e 0%, #170505 50%, #0a0202 100%);
-  --theme-card-bg: rgba(35, 10, 10, 0.75);
-  --theme-border: rgba(183, 28, 28, 0.25);
-  --theme-border-hover: rgba(229, 57, 53, 0.6);
-  --theme-text: #fbe9e7;
-  --theme-text-muted: #d7ccc8;
-  --theme-glow: 0 0 25px rgba(183, 28, 28, 0.4);
-  --font-academic: 'Outfit', 'Inter', system-ui, sans-serif;
+  --theme-bg: radial-gradient(ellipse at 50% 20%, rgba(245, 158, 11, 0.09) 0%, #090D14 60%, #070b12 100%);
+  --theme-card-bg: rgba(13, 18, 28, 0.88);
+  --theme-border: rgba(245, 158, 11, 0.22);
+  --theme-border-hover: rgba(245, 158, 11, 0.55);
+  --theme-text: #f8fafc;
+  --theme-text-muted: #94a3b8;
+  --theme-glow: 0 0 25px rgba(245, 158, 11, 0.25);
+  --font-academic: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
 .ec-viewport.univ-theme {
@@ -25,14 +25,14 @@
   --theme-primary-rgb: 2, 132, 199;
   --theme-accent: #22d3ee;
   --theme-accent-light: #99f6e4;
-  --theme-bg: radial-gradient(ellipse at 50% 30%, #0a1128 0%, #020617 50%, #000000 100%);
-  --theme-card-bg: rgba(15, 23, 42, 0.8);
-  --theme-border: rgba(56, 189, 248, 0.2);
-  --theme-border-hover: rgba(34, 211, 238, 0.6);
-  --theme-text: #f0f9ff;
-  --theme-text-muted: #bae6fd;
-  --theme-glow: 0 0 25px rgba(2, 132, 199, 0.4);
-  --font-academic: 'Outfit', 'Inter', system-ui, sans-serif;
+  --theme-bg: radial-gradient(ellipse at 50% 20%, rgba(34, 211, 238, 0.09) 0%, #090D14 60%, #070b12 100%);
+  --theme-card-bg: rgba(13, 18, 28, 0.88);
+  --theme-border: rgba(34, 211, 238, 0.2);
+  --theme-border-hover: rgba(34, 211, 238, 0.55);
+  --theme-text: #f8fafc;
+  --theme-text-muted: #94a3b8;
+  --theme-glow: 0 0 25px rgba(34, 211, 238, 0.25);
+  --font-academic: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
 .ec-viewport {

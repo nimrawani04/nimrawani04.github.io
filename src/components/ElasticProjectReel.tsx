@@ -89,17 +89,6 @@ export const ElasticProjectReel = ({
 
   const getInfluence = (index: number) => {
     if (pressedIndex === index) return 1;
-    if (pointerX !== null && barRefs.current[index] && trackRef.current) {
-      const trackRect = trackRef.current.getBoundingClientRect();
-      const barRect = barRefs.current[index]!.getBoundingClientRect();
-      const barCenter = barRect.left - trackRect.left + barRect.width / 2;
-      const dist = Math.abs(pointerX - barCenter);
-      if (dist >= INFLUENCE) return 0;
-      const t = 1 - dist / INFLUENCE;
-      return Math.pow(Math.cos(((1 - t) * Math.PI) / 2), 1.4);
-    }
-
-    // Fallback wave around activeIndex (for autoplay sweep / keyboard / touch)
     const diff = Math.abs(index - activeIndex);
     if (diff === 0) return 1;
     if (diff === 1) return 0.45;
@@ -129,8 +118,11 @@ export const ElasticProjectReel = ({
       aria-label="Interactive project reel"
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      className="w-full outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/40 rounded-2xl py-6"
-      style={{ fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif" }}
+      className="w-full outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/40 rounded-2xl py-4 sm:py-6"
+      style={{
+        fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif",
+        contain: "layout",
+      }}
     >
       {/* Mobile View: All projects visible stacked full-width (no clipping) */}
       <div className="sm:hidden flex flex-col gap-2.5 px-2">
@@ -138,6 +130,7 @@ export const ElasticProjectReel = ({
           <button
             key={`mobile-${project.id}`}
             type="button"
+            data-cursor-color={project.color}
             onClick={() => onSelectProject(project)}
             className="relative w-full text-left rounded-xl p-3.5 overflow-hidden transition-all active:scale-[0.99]"
             style={{
@@ -200,11 +193,14 @@ export const ElasticProjectReel = ({
         ))}
       </div>
 
-      {/* Desktop View: Horizontal Elastic Reel Track */}
-      <div className="hidden sm:block w-full overflow-x-auto scrollbar-none px-2">
+      {/* Desktop View: Horizontal Elastic Reel Track — strictly contained so nothing outside moves */}
+      <div
+        className="hidden sm:block w-full overflow-hidden px-2"
+        style={{ height: 360, contain: "layout size" }}
+      >
         <div
           ref={trackRef}
-          className="relative flex items-center justify-center gap-2.5 sm:gap-3 min-h-[310px] sm:min-h-[330px] mx-auto w-max sm:w-full py-6 select-none touch-pan-y"
+          className="relative flex flex-nowrap items-center justify-center gap-2.5 h-full w-full py-4 select-none overflow-hidden"
           onPointerEnter={() => setIsHovering(true)}
           onPointerLeave={() => {
             setIsHovering(false);
@@ -216,13 +212,11 @@ export const ElasticProjectReel = ({
             setIsDragging(true);
             dragMovedRef.current = false;
             dragStartXRef.current = e.clientX;
-            updateFocusFromClientX(e.clientX);
           }}
           onPointerMove={(e) => {
             if (isDragging && Math.abs(e.clientX - dragStartXRef.current) > 8) {
               dragMovedRef.current = true;
             }
-            updateFocusFromClientX(e.clientX);
           }}
           onPointerUp={() => {
             setIsDragging(false);
@@ -246,8 +240,13 @@ export const ElasticProjectReel = ({
                   barRefs.current[index] = el;
                 }}
                 type="button"
+                data-cursor-color={project.color}
                 aria-label={`${project.title} — ${project.category}. Click for details.`}
+                onPointerEnter={() => {
+                  if (activeIndex !== index) setActiveIndex(index);
+                }}
                 onFocus={() => setActiveIndex(index)}
+                onMouseDown={(e) => e.preventDefault()}
                 onPointerDown={() => setPressedIndex(index)}
                 onPointerUp={() => setPressedIndex(null)}
                 onClick={() => {
@@ -412,19 +411,22 @@ export const ElasticProjectReel = ({
         </div>
       </div>
 
-      {/* Caption below the reel (desktop only, matches Elastic Reel caption layout) */}
+      {/* Caption below the reel (desktop only, strict fixed height so nothing ever shifts) */}
       {activeProject && (
-        <div className="hidden sm:block text-center mt-2 px-4 min-h-[52px]">
-          <p className="text-base sm:text-lg font-semibold tracking-tight text-white">
+        <div
+          className="hidden sm:flex flex-col items-center justify-start text-center mt-2 px-4 overflow-hidden"
+          style={{ height: 88, contain: "layout size" }}
+        >
+          <p className="text-base sm:text-lg font-semibold tracking-tight text-white line-clamp-1">
             {activeProject.title}
           </p>
           {activeProject.authors && (
-            <p className="text-xs sm:text-sm text-slate-300 mt-1">
+            <p className="text-xs sm:text-sm text-slate-300 mt-1 line-clamp-1">
               <span className="font-semibold text-white">Authors:</span>{" "}
               {activeProject.authors}
             </p>
           )}
-          <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
+          <p className="text-xs sm:text-sm text-slate-400 mt-0.5 line-clamp-1">
             {activeProject.subtitle} ·{" "}
             <span style={{ color: activeProject.color }}>
               {activeProject.category}

@@ -25,8 +25,8 @@ const VARIANT_STYLE: Record<BannerVariant, VariantStyle> = {
   info: {
     icon: Info,
     label: "Credential",
-    accent: "#8b7dff",
-    glow: "rgba(124, 108, 255, 0.30)",
+    accent: "#f472b6",
+    glow: "rgba(244, 114, 182, 0.28)",
   },
   success: {
     icon: CheckCircle2,
@@ -50,6 +50,7 @@ const VARIANT_STYLE: Record<BannerVariant, VariantStyle> = {
 
 export interface BannerAlertProps {
   variant?: BannerVariant;
+  accentColor?: string;
   title: string;
   message: string;
   actionLabel?: string;
@@ -63,6 +64,7 @@ export interface BannerAlertProps {
 
 export function BannerAlert({
   variant = "info",
+  accentColor,
   title,
   message,
   actionLabel,
@@ -73,6 +75,8 @@ export function BannerAlert({
   provider,
 }: BannerAlertProps) {
   const style = VARIANT_STYLE[variant];
+  const accent = accentColor || style.accent;
+  const glow = accentColor ? `${accentColor}45` : style.glow;
   const Icon = style.icon;
 
   // Guard so the progress bar completing and the X click can never both advance.
@@ -85,6 +89,7 @@ export function BannerAlert({
 
   return (
     <div
+      data-cursor-color={accent}
       className={cn(
         "relative overflow-hidden rounded-2xl border border-white/10 bg-slate-900/90 backdrop-blur-md p-3 sm:p-4 md:p-5 text-left font-sans shadow-2xl",
         className
@@ -95,7 +100,7 @@ export function BannerAlert({
       <div
         aria-hidden
         className="pointer-events-none absolute -left-8 -top-10 h-32 w-32 rounded-full blur-2xl opacity-60"
-        style={{ background: style.glow }}
+        style={{ background: glow }}
       />
       {/* top hairline highlight */}
       <div
@@ -111,7 +116,7 @@ export function BannerAlert({
         aria-hidden
         className="pointer-events-none absolute inset-y-0 left-0 w-[2px]"
         style={{
-          background: `linear-gradient(180deg, transparent, ${style.accent}, transparent)`,
+          background: `linear-gradient(180deg, transparent, ${accent}, transparent)`,
         }}
       />
 
@@ -119,27 +124,30 @@ export function BannerAlert({
         <div
           className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border shadow-inner"
           style={{
-            borderColor: `${style.accent}45`,
-            background: `${style.accent}1f`,
+            borderColor: `${accent}45`,
+            background: `${accent}1f`,
           }}
         >
           <Icon
             className="h-[18px] w-[18px]"
             strokeWidth={2}
-            style={{ color: style.accent }}
+            style={{ color: accent }}
           />
         </div>
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs sm:text-sm font-bold text-white tracking-tight leading-snug">
+            <span
+              className="text-sm sm:text-[15px] font-bold text-slate-100 leading-snug"
+              style={{ fontFamily: "'Averia Serif Libre', Georgia, serif" }}
+            >
               {title}
             </span>
             <span
-              className="rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide border border-white/10"
+              className="rounded-full px-2.5 py-0.5 text-[9.5px] font-mono font-semibold uppercase tracking-[0.12em] border border-white/10"
               style={{
-                color: style.accent,
-                background: `${style.accent}1a`,
+                color: accent,
+                background: `${accent}1a`,
               }}
             >
               {provider || style.label}
@@ -153,7 +161,7 @@ export function BannerAlert({
               type="button"
               onClick={onAction}
               className="group/act mt-3 inline-flex items-center gap-1.5 text-xs font-bold transition-all hover:underline"
-              style={{ color: style.accent }}
+              style={{ color: accent }}
             >
               <span>{actionLabel}</span>
               <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 ease-out group-hover/act:translate-x-1" />
@@ -178,7 +186,7 @@ export function BannerAlert({
           <motion.div
             key={title}
             className="absolute inset-y-0 left-0 w-full origin-left"
-            style={{ background: style.accent, transformOrigin: "left" }}
+            style={{ background: accent, transformOrigin: "left" }}
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
             transition={{ duration: autoDismissMs / 1000, ease: "linear" }}
@@ -198,6 +206,7 @@ export interface CertificateItem {
   link?: string;
   tags?: string[];
   variant?: BannerVariant;
+  accent?: string;
 }
 
 export function CertificateBannerSlider({
@@ -220,11 +229,11 @@ export function CertificateBannerSlider({
         <div className="flex items-center gap-2">
           <span className="relative flex h-2 w-2">
             <motion.span
-              className="absolute inline-flex h-full w-full rounded-full bg-emerald-400"
+              className="absolute inline-flex h-full w-full rounded-full bg-pink-600"
               animate={{ scale: [1, 2.2, 1], opacity: [0.6, 0, 0.6] }}
               transition={{ duration: 2.4, repeat: Infinity, ease: "easeOut" }}
             />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-pink-600" />
           </span>
           <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
             Verified Credentials
@@ -247,6 +256,7 @@ export function CertificateBannerSlider({
           >
             <BannerAlert
               variant={current.variant || "success"}
+              accentColor={current.accent}
               title={current.title}
               provider={`${current.provider} · ${current.year}`}
               message={current.desc}

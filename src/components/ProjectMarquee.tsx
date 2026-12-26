@@ -272,7 +272,7 @@ const researchProjects: ProjectItem[] = [
     id: "closed-loop-memory",
     title: "Closed-Loop Memory Lifecycles for LLM Agents",
     subtitle: "Guide: Dr. Shahid Sultan",
-    badge: "Research Paper",
+    badge: "Ongoing Research",
     category: "Research",
     summary:
       "Trust-based memory lifecycle framework for LLM agents covering sigmoidal crystallization, belief revision, and poisoning defense.",
@@ -298,7 +298,7 @@ const researchProjects: ProjectItem[] = [
     title:
       "Real-Time Cognitive Graph Construction for Collaborative Decision-Making Using Multi-Speaker Semantic Embeddings",
     subtitle: "Guide: Dr. Shahid Sultan",
-    badge: "Research Paper",
+    badge: "Ongoing Research",
     category: "Research",
     summary:
       "Dynamic cognitive graph construction using multi-speaker semantic embeddings for real-time collaborative reasoning.",
@@ -358,8 +358,8 @@ export const ProjectMarquee = ({}: ProjectMarqueeProps) => {
 
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-          {/* Left Column: Editorial Headline & Description */}
-          <div className="lg:col-span-5 space-y-6">
+          {/* Editorial Headline & Description (first on mobile, right on desktop) */}
+          <div className="lg:col-span-5 order-1 lg:order-2 space-y-6 text-right flex flex-col items-end">
             <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-cyan-400 font-semibold">
               01 &mdash; WHAT I BUILD
             </div>
@@ -385,8 +385,8 @@ export const ProjectMarquee = ({}: ProjectMarqueeProps) => {
             </p>
           </div>
 
-          {/* Right Column: Tab Switcher + Elastic Project Reel */}
-          <div className="lg:col-span-7 flex flex-col items-center lg:items-end w-full">
+          {/* Tab Switcher + Elastic Project Reel (second on mobile, left on desktop) */}
+          <div className="lg:col-span-7 order-2 lg:order-1 flex flex-col items-center lg:items-start w-full">
             {/* Sleek, Compact 3-Option Pill Switcher */}
             <div className="inline-flex flex-wrap sm:flex-nowrap items-center justify-center p-1 rounded-xl bg-slate-900/90 border border-slate-800 mb-3 shadow-lg gap-0.5 max-w-full">
               <button
@@ -490,95 +490,121 @@ export const ProjectMarquee = ({}: ProjectMarqueeProps) => {
           onClick={() => setExpandedProject(null)}
         >
           <div
+            data-cursor-color={expandedProject.color}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[480px] md:max-w-[520px] max-h-[85vh] relative rounded-2xl shadow-2xl flex flex-col p-5 sm:p-6 overflow-y-auto scrollbar-none text-left"
+            className="w-full max-w-[520px] sm:max-w-[560px] max-h-[85vh] relative rounded-2xl shadow-2xl flex flex-col p-6 sm:p-7 overflow-y-auto scrollbar-none text-left bg-[#0d121c] border border-slate-800/90"
             style={{
-              border: `1px solid ${expandedProject.color}45`,
-              background: `linear-gradient(145deg, ${expandedProject.color}15, #0a0f1a 45%, #0d1117)`,
+              fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif",
+              boxShadow: `0 28px 80px -24px rgba(0,0,0,0.9), 0 0 40px -18px ${expandedProject.color}40`,
             }}
           >
-            {/* Modal Header */}
-            <div className="flex items-start justify-between mb-4">
-              <div className="flex items-center gap-3 min-w-0">
-                <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-                  style={{
-                    background: expandedProject.color + "22",
-                    color: expandedProject.color,
-                    border: `1px solid ${expandedProject.color}40`,
-                  }}
-                >
-                  {expandedProject.icon}
-                </div>
-                <div className="min-w-0">
-                  <h3
-                    className="text-base sm:text-lg font-black leading-snug break-words"
-                    style={{ color: expandedProject.color }}
+            {/* Top accent hairline bar */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 inset-x-0 h-[2px]"
+              style={{
+                background: `linear-gradient(90deg, transparent, ${expandedProject.color}, transparent)`,
+              }}
+            />
+
+            {/* Subtle top ambient tint */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-16 left-6 w-64 h-32 rounded-full blur-3xl opacity-20"
+              style={{ background: expandedProject.color }}
+            />
+
+            {/* Meta Row: Category + Badge + Date + Close */}
+            <div className="relative flex items-center justify-between gap-2 mb-5">
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <span className="text-[10px] font-mono uppercase tracking-[0.16em] px-2.5 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-800 font-semibold">
+                  {expandedProject.category}
+                </span>
+                {expandedProject.badge && (
+                  <span
+                    className="text-[10px] font-mono uppercase tracking-[0.14em] px-2.5 py-0.5 rounded border font-semibold"
+                    style={{
+                      color: expandedProject.color,
+                      background: `${expandedProject.color}14`,
+                      borderColor: `${expandedProject.color}38`,
+                    }}
                   >
-                    {expandedProject.title}
-                  </h3>
-                  <p className="text-xs text-slate-400 leading-snug mt-0.5 break-words">
-                    {expandedProject.subtitle}
-                  </p>
-                </div>
+                    {expandedProject.badge}
+                  </span>
+                )}
+                <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-slate-500 font-semibold">
+                  {expandedProject.date}
+                </span>
               </div>
+
               <button
                 onClick={() => setExpandedProject(null)}
-                className="p-1 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-colors flex-shrink-0 ml-2"
+                aria-label="Close details"
+                className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white transition-colors flex-shrink-0"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Badges */}
-            <div className="flex items-center gap-2 mb-3.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">
-                {expandedProject.category}
-              </span>
-              {expandedProject.badge && (
-                <span
-                  className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border"
-                  style={{
-                    color: expandedProject.color,
-                    background: expandedProject.color + "15",
-                    borderColor: expandedProject.color + "35",
-                  }}
+            {/* Modal Header */}
+            <div className="relative flex items-start gap-3.5 pb-5 mb-5 border-b border-slate-800/80">
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5"
+                style={{
+                  background: `${expandedProject.color}1a`,
+                  color: expandedProject.color,
+                  border: `1px solid ${expandedProject.color}40`,
+                }}
+              >
+                {expandedProject.icon}
+              </div>
+              <div className="min-w-0">
+                <h3
+                  className="text-xl sm:text-2xl font-bold text-white leading-snug break-words"
+                  style={{ fontFamily: "'Averia Serif Libre', Georgia, serif" }}
                 >
-                  {expandedProject.badge}
-                </span>
-              )}
-              <span className="text-[10px] font-mono text-slate-500 ml-auto font-semibold">
-                {expandedProject.date}
-              </span>
+                  {expandedProject.title}
+                </h3>
+                <p
+                  className="text-xs sm:text-[13px] leading-snug mt-1 break-words font-medium"
+                  style={{ color: `${expandedProject.color}dd` }}
+                >
+                  {expandedProject.subtitle}
+                </p>
+              </div>
             </div>
 
             {/* Authors / Guide metadata (for Research Work) */}
             {(expandedProject.authors || expandedProject.guide) && (
-              <div className="text-xs text-slate-400 space-y-1 mb-3.5 pb-3 border-b border-slate-800/80">
+              <div className="relative text-xs text-slate-400 space-y-1.5 mb-5 pb-4 border-b border-slate-800/80">
                 {expandedProject.authors && (
                   <p>
-                    <span className="font-semibold text-slate-200">Authors:</span>{" "}
-                    {expandedProject.authors}
+                    <span className="font-mono uppercase tracking-[0.12em] text-[10px] text-slate-500 mr-2">
+                      Authors
+                    </span>
+                    <span className="text-slate-200 font-medium">{expandedProject.authors}</span>
                   </p>
                 )}
                 {expandedProject.guide && (
                   <p>
-                    <span className="font-semibold text-slate-200">Guide:</span>{" "}
-                    {expandedProject.guide}
+                    <span className="font-mono uppercase tracking-[0.12em] text-[10px] text-slate-500 mr-2">
+                      Guide
+                    </span>
+                    <span className="text-slate-200 font-medium">{expandedProject.guide}</span>
                   </p>
                 )}
               </div>
             )}
 
             {/* Description bullets */}
-            <div className="space-y-2 mb-4 overflow-y-auto scrollbar-none">
+            <div className="relative space-y-3 mb-6 overflow-y-auto scrollbar-none">
               {expandedProject.description.map((line, i) => (
                 <p
                   key={i}
-                  className="text-xs sm:text-sm text-slate-300 leading-relaxed flex gap-2"
+                  className="text-[13px] sm:text-sm text-slate-300 leading-relaxed flex gap-3"
                 >
                   <span
-                    className="mt-1.5 w-1.5 h-1.5 rounded-full flex-shrink-0"
+                    className="mt-2 w-1.5 h-1.5 rounded-full flex-shrink-0"
                     style={{ background: expandedProject.color }}
                   />
                   <span>{line}</span>
@@ -587,11 +613,11 @@ export const ProjectMarquee = ({}: ProjectMarqueeProps) => {
             </div>
 
             {/* Tech tags */}
-            <div className="flex flex-wrap gap-1.5 mb-4 pt-2 border-t border-slate-800/80">
+            <div className="relative flex flex-wrap gap-2 mb-6 pt-4 border-t border-slate-800/80">
               {expandedProject.tech.map((tag) => (
                 <span
                   key={tag}
-                  className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-950 text-slate-300 border border-slate-800 font-semibold"
+                  className="text-[10.5px] font-mono px-2.5 py-1 rounded-md bg-slate-950/90 border border-slate-800 font-semibold"
                   style={{ color: expandedProject.color }}
                 >
                   {tag}
@@ -601,19 +627,20 @@ export const ProjectMarquee = ({}: ProjectMarqueeProps) => {
 
             {/* Action buttons */}
             {(expandedProject.link || expandedProject.github) && (
-              <div className="flex gap-2.5 pt-2">
+              <div className="relative flex flex-col sm:flex-row gap-2.5">
                 {expandedProject.link && (
                   <a
                     href={expandedProject.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-1.5 px-4 py-2 font-bold rounded-xl text-xs transition-transform hover:scale-102 shadow-md flex-1 text-center"
+                    className="flex items-center justify-center gap-2 px-4 py-2.5 font-mono uppercase tracking-[0.12em] font-bold rounded-xl text-[11px] transition-all hover:opacity-95 hover:-translate-y-0.5 flex-1 text-center"
                     style={{
                       background: expandedProject.color,
                       color: "#090D14",
+                      boxShadow: `0 10px 24px -10px ${expandedProject.color}88`,
                     }}
                   >
-                    <span>Launch Live Demo</span>{" "}
+                    <span>Launch Live Demo</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 )}
@@ -622,9 +649,9 @@ export const ProjectMarquee = ({}: ProjectMarqueeProps) => {
                     href={expandedProject.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-1.5 px-4 py-2 bg-slate-800 text-slate-200 font-bold rounded-xl text-xs hover:bg-slate-700 transition-colors border border-slate-700 shadow-md flex-1 text-center"
+                    className="flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-slate-200 hover:text-white font-mono uppercase tracking-[0.12em] font-bold rounded-xl text-[11px] transition-colors border border-slate-700/80 flex-1 text-center"
                   >
-                    <span>View Repository</span>{" "}
+                    <span>View Repository</span>
                     <FaGithub className="w-3.5 h-3.5" />
                   </a>
                 )}

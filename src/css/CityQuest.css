@@ -16,8 +16,8 @@
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: #090d16;
-  font-family: 'Press Start 2P', system-ui, -apple-system, sans-serif;
+  background: #090D14;
+  font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   color: #f8fafc;
   overflow: hidden;
   user-select: none;

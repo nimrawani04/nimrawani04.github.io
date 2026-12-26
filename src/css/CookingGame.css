@@ -9,8 +9,8 @@
   width: 100vw;
   height: 100vh;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 30%, #160d26 0%, #08030f 100%);
-  font-family: 'Outfit', sans-serif;
+  background: radial-gradient(circle at 50% 18%, rgba(16, 185, 129, 0.08) 0%, #090D14 55%, #070b12 100%);
+  font-family: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
   color: #f8fafc;
   z-index: 50;
   user-select: none;

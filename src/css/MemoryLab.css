@@ -8,9 +8,9 @@
   z-index: 50;
   width: 100vw;
   height: 100vh;
-  background: radial-gradient(circle at 50% 50%, #110729 0%, #060210 100%);
+  background: radial-gradient(circle at 50% 25%, rgba(168, 85, 247, 0.1) 0%, #090D14 60%, #070b12 100%);
   color: #f3f0ff;
-  font-family: 'Outfit', 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   overflow: hidden;
   user-select: none;
 }

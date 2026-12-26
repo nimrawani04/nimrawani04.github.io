@@ -77,7 +77,8 @@ export const BentoGrid = () => {
       desc: "Hands-on workshop at NIT Srinagar covering IoT systems, sensors, microcontrollers, automation, and practical simulation tools.",
       link: "https://drive.google.com/drive/folders/1u6a-OLGU_4RIdE_BdnhK7HtIJdQBJdlE",
       tags: ["IoT", "Automation", "Industry 5.0", "Microcontrollers", "Sensors"],
-      variant: "success" as BannerVariant,
+      variant: "info" as BannerVariant,
+      accent: "#f97316",
     },
     {
       title: "Frappe Framework Workshop",
@@ -87,6 +88,7 @@ export const BentoGrid = () => {
       link: "/gallery/frappe_cert.jpg",
       tags: ["Frappe Framework", "ERPNext", "Python", "Full-Stack Dev"],
       variant: "info" as BannerVariant,
+      accent: "#38bdf8",
     },
     {
       title: "Introduction to Artificial Intelligence Concepts",
@@ -95,7 +97,8 @@ export const BentoGrid = () => {
       desc: "Mastered fundamental concepts of AI, including machine learning basics, generative AI applications, and core principles of responsible AI development and deployment.",
       link: "https://learn.microsoft.com/api/achievements/share/en-gb/NimraWani-9486/WV44L35N?sharingId=B856B6811014E40C",
       tags: ["Artificial Intelligence", "Generative AI", "Responsible AI", "Computer Vision"],
-      variant: "success" as BannerVariant,
+      variant: "info" as BannerVariant,
+      accent: "#10b981",
     },
     {
       title: "Introduction to Machine Learning Concepts",
@@ -104,7 +107,8 @@ export const BentoGrid = () => {
       desc: "Explored advanced statistical modeling techniques, focusing on linear regression algorithms, data classification methodologies, and neural network foundations.",
       link: "https://learn.microsoft.com/api/achievements/share/en-gb/NimraWani-9486/KC8WHGGB?sharingId=B856B6811014E40C",
       tags: ["Machine Learning", "Linear Regression", "Classification", "Clustering", "Deep Learning"],
-      variant: "success" as BannerVariant,
+      variant: "info" as BannerVariant,
+      accent: "#06b6d4",
     },
     {
       title: "Artificial Intelligence Fundamentals",
@@ -113,7 +117,8 @@ export const BentoGrid = () => {
       desc: "Comprehensive study covering the core philosophy of AI, neural networks architecture, deep learning paradigms, and the ethical considerations of modern AI.",
       link: "https://www.credly.com/badges/a36fcbd9-3963-4a4a-b29b-19ff4792aaf1/public_url",
       tags: ["AI Ethics", "ML / DL Models", "Neural Networks", "NLP / Computer Vision"],
-      variant: "warning" as BannerVariant,
+      variant: "info" as BannerVariant,
+      accent: "#3b82f6",
     },
     {
       title: "Oracle Cloud Infrastructure 2025 AI Associate",
@@ -122,7 +127,8 @@ export const BentoGrid = () => {
       desc: "Validated expertise in utilizing OCI services for developing, deploying, and managing scalable artificial intelligence and machine learning applications.",
       link: "https://catalog-education.oracle.com/pls/certview/sharebadge?id=C982AECE9426EA178736DD1F01312EA6B7ECF089391F6FDDCF9CCBCC6CB1A243",
       tags: ["Cloud Computing", "AI Foundations", "Oracle Cloud (OCI)", "Deep Learning"],
-      variant: "error" as BannerVariant,
+      variant: "info" as BannerVariant,
+      accent: "#e11d48",
     },
     {
       title: "Prepare Data for ML APIs on Google Cloud",
@@ -131,7 +137,8 @@ export const BentoGrid = () => {
       desc: "Specialized in data preprocessing techniques, utilizing TensorFlow and Google Cloud tools to optimize datasets for sophisticated machine learning models.",
       link: "https://www.credly.com/badges/0c570f0b-e9e3-4228-962c-c6b06ac28f8c/public_url",
       tags: ["Python", "TensorFlow", "Google Cloud ML APIs", "Dataflow Caching"],
-      variant: "success" as BannerVariant,
+      variant: "info" as BannerVariant,
+      accent: "#eab308",
     },
     {
       title: "DSA in Modern Product Engineering",
@@ -140,6 +147,7 @@ export const BentoGrid = () => {
       desc: "Intensive training on advanced data structures, optimization algorithms, and modern problem-solving frameworks tailored for scalable software engineering.",
       tags: ["DSA", "Data Structures", "Algorithms", "Problem Solving"],
       variant: "info" as BannerVariant,
+      accent: "#db2777",
     },
     {
       title: "Python for AI (5-Day Workshop)",
@@ -147,7 +155,8 @@ export const BentoGrid = () => {
       year: "Nov 2025",
       desc: "Hands-on implementation of Python libraries including NumPy, Pandas, and Scikit-Learn for data manipulation and predictive modeling.",
       tags: ["Python", "NumPy", "Pandas", "Scikit-Learn"],
-      variant: "warning" as BannerVariant,
+      variant: "info" as BannerVariant,
+      accent: "#a855f7",
     }
   ];
 
@@ -242,31 +251,37 @@ export const BentoGrid = () => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-5 w-full items-stretch">
 
-      {/* Education (Highly Compact: No details, only institute, degree, years, stream) */}
-      <MagicBento className="border-slate-800/80 bg-slate-900/40 flex-1 flex flex-col justify-between p-4 md:p-5 h-full">
+      {/* Education (Sky/Indigo accent to differentiate from Verified Credentials) */}
+      <MagicBento className="border-slate-800/80 bg-[#0d121c]/85 flex-1 flex flex-col justify-between p-5 h-full">
         <div className="h-full flex flex-col justify-between flex-1">
           <div>
-            <div className="flex items-center gap-3 mb-4 border-b border-slate-800/60 pb-3">
-              <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-                <GraduationCap className="w-5 h-5 text-emerald-400" />
+            <div className="flex items-center gap-3 mb-4 border-b border-slate-800/70 pb-3">
+              <div className="p-2 rounded-lg bg-pink-600/15 border border-pink-600/35">
+                <GraduationCap className="w-5 h-5 text-pink-500" strokeWidth={1.75} />
               </div>
               <div>
-                <h3 className="text-base md:text-lg font-bold tracking-tight text-slate-100 uppercase">Education</h3>
-                <p className="text-[9px] text-slate-400 tracking-wider">Academic milestones</p>
+                <h3 className="text-sm sm:text-base font-bold tracking-[0.06em] text-slate-100 uppercase">Education</h3>
+                <p className="text-[10px] font-mono uppercase tracking-[0.14em] text-slate-400 mt-0.5">Academic milestones</p>
               </div>
             </div>
           </div>
 
           <div className="flex-grow flex flex-col justify-around py-1 gap-3">
             {education.map((edu, idx) => (
-              <div key={idx} className="group p-3 bg-slate-900/60 border border-slate-850 rounded-xl hover:border-emerald-500/20 hover:bg-slate-855/40 transition-all duration-300">
-                <h4 className="text-[11px] md:text-xs font-bold text-slate-100 group-hover:text-emerald-400 transition-colors leading-tight">
+              <div
+                key={idx}
+                className="group p-4 bg-slate-900/60 border border-slate-800/80 rounded-xl hover:border-pink-600/50 hover:bg-pink-950/20 transition-all duration-300"
+              >
+                <h4
+                  className="text-sm sm:text-[15px] font-bold text-slate-100 group-hover:text-pink-400 transition-colors leading-snug"
+                  style={{ fontFamily: "'Averia Serif Libre', Georgia, serif" }}
+                >
                   {edu.institute}
                 </h4>
-                <div className="flex flex-col mt-1 space-y-0.5 text-[9px] md:text-[10px]">
-                  <span className="font-semibold text-emerald-500/90">{edu.degree}</span>
+                <div className="flex flex-col mt-1.5 space-y-1 text-[11px]">
+                  <span className="font-semibold text-pink-500">{edu.degree}</span>
                   <span className="text-slate-400 font-medium">{edu.stream}</span>
-                  <span className="text-slate-500 font-bold mt-1 inline-block border border-slate-800 px-1.5 py-0.5 rounded bg-slate-950/40 w-fit">
+                  <span className="text-[10px] font-mono text-pink-300 font-semibold mt-1 inline-block border border-pink-600/35 px-2 py-0.5 rounded bg-pink-600/15 w-fit">
                     {edu.years}
                   </span>
                 </div>
@@ -278,7 +293,7 @@ export const BentoGrid = () => {
 
       {/* Credentials Banner Slider */}
       <MagicBento
-        className="border-slate-800/80 bg-slate-900/40 flex flex-col justify-between relative overflow-hidden flex-1 p-4 md:p-5 h-full"
+        className="border-slate-800/80 bg-[#0d121c]/85 flex flex-col justify-between relative overflow-hidden flex-1 p-5 h-full"
       >
         <CertificateBannerSlider certificates={certifications} />
       </MagicBento>

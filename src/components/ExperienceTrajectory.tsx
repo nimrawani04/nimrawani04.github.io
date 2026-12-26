@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useMemo, useState } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 interface ExperienceMilestone {
   id: string;
@@ -120,7 +120,18 @@ function buildSmoothPath(pts: { x: number; y: number }[]) {
 }
 
 export const ExperienceTrajectory = () => {
-  const [activeIndex, setActiveIndex] = useState(4); // Start on Google Student Ambassador like reference
+  const prefersReducedMotion = useReducedMotion();
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  // Automatically step through milestones when idle; pauses on hover/manual interaction
+  useEffect(() => {
+    if (prefersReducedMotion || isPaused) return;
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % milestones.length);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [isPaused, prefersReducedMotion]);
 
   const points = useMemo(() => {
     const stepX = (VIEW_W - PAD_X * 2) / (milestones.length - 1);
@@ -149,8 +160,8 @@ export const ExperienceTrajectory = () => {
 
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-          {/* Tagline Column (first on mobile, right on desktop) */}
-          <div className="lg:col-span-4 order-1 lg:order-2 space-y-5 text-right flex flex-col items-end">
+          {/* Tagline Column (first on mobile, left on desktop) */}
+          <div className="lg:col-span-4 order-1 lg:order-1 space-y-5 text-left flex flex-col items-start">
             <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-rose-400 font-semibold">
               02 &mdash; EXPERIENCE
             </div>
@@ -171,11 +182,17 @@ export const ExperienceTrajectory = () => {
             </p>
           </div>
 
-          {/* Smooth Curve Trajectory Card (second on mobile, left on desktop, no dotted lines) */}
-          <div className="lg:col-span-8 order-2 lg:order-1">
-            <div className="relative rounded-2xl border border-slate-800/90 bg-[#0d121c]/90 backdrop-blur-sm overflow-hidden shadow-2xl">
+          {/* Smooth Curve Trajectory Card (second on mobile, right on desktop, no dotted lines) */}
+          <div className="lg:col-span-8 order-2 lg:order-2">
+            <div
+              className="relative rounded-2xl border border-slate-800/90 bg-[#0d121c]/90 backdrop-blur-sm overflow-hidden shadow-2xl"
+              onMouseEnter={() => setIsPaused(true)}
+              onMouseLeave={() => setIsPaused(false)}
+              onFocus={() => setIsPaused(true)}
+              onBlur={() => setIsPaused(false)}
+            >
               {/* Top Bar + Active Experience Title displayed on top */}
-              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 px-5 sm:px-7 pt-5 sm:pt-6 pb-2">
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 px-5 sm:px-7 pt-5 sm:pt-6 pb-2 min-h-[104px] sm:min-h-[96px]">
                 <div className="min-w-0">
                   <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400">
                     Career &amp; Leadership Trajectory

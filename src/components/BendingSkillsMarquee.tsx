@@ -1,4 +1,5 @@
 import { useReducedMotion } from "framer-motion";
+import { Code2, Brain, Database } from "lucide-react";
 
 export interface SkillBadgeItem {
   code: string;
@@ -8,72 +9,70 @@ export interface SkillBadgeItem {
 }
 
 export interface SkillMarqueeGroup {
-  emoji: string;
+  icon: "code" | "brain" | "database";
   title: string;
   direction?: "left" | "right";
   durationSec?: number;
   items: SkillBadgeItem[];
 }
 
+const GROUP_ICONS = {
+  code: Code2,
+  brain: Brain,
+  database: Database,
+};
+
 export const defaultSkillGroups: SkillMarqueeGroup[] = [
   {
-    emoji: "💻",
+    icon: "code",
     title: "Languages & Frameworks",
     direction: "left",
-    durationSec: 28,
+    durationSec: 26,
     items: [
-      { code: "JS", name: "JavaScript", bg: "#f7df1e", fg: "#111827" },
-      { code: "TS", name: "TypeScript", bg: "#3178c6", fg: "#ffffff" },
       { code: "PY", name: "Python", bg: "#3776ab", fg: "#ffffff" },
-      { code: "RE", name: "React", bg: "#38bdf8", fg: "#0f172a" },
-      { code: "NX", name: "Next.js", bg: "#f8fafc", fg: "#0f172a" },
-      { code: "ND", name: "Node.js", bg: "#68a063", fg: "#ffffff" },
-      { code: "EX", name: "Express.js", bg: "#cbd5e1", fg: "#0f172a" },
-      { code: "API", name: "REST APIs", bg: "#0ea5e9", fg: "#ffffff" },
-      { code: "JV", name: "Java", bg: "#f59e0b", fg: "#111827" },
       { code: "C", name: "C", bg: "#0369a1", fg: "#ffffff" },
       { code: "C++", name: "C++", bg: "#2563eb", fg: "#ffffff" },
-      { code: "PHP", name: "PHP", bg: "#818cf8", fg: "#ffffff" },
-      { code: "H5", name: "HTML5", bg: "#ea580c", fg: "#ffffff" },
-      { code: "C3", name: "CSS3", bg: "#2563eb", fg: "#ffffff" },
+      { code: "JS", name: "JavaScript", bg: "#f7df1e", fg: "#111827" },
+      { code: "TS", name: "TypeScript", bg: "#3178c6", fg: "#ffffff" },
+      { code: "HTML", name: "HTML", bg: "#ea580c", fg: "#ffffff" },
+      { code: "CSS", name: "CSS", bg: "#2563eb", fg: "#ffffff" },
+      { code: "RE", name: "React", bg: "#38bdf8", fg: "#0f172a" },
+      { code: "ND", name: "Node.js", bg: "#68a063", fg: "#ffffff" },
+      { code: "EX", name: "Express.js", bg: "#cbd5e1", fg: "#0f172a" },
       { code: "TW", name: "Tailwind CSS", bg: "#22d3ee", fg: "#0f172a" },
       { code: "BS", name: "Bootstrap", bg: "#7c3aed", fg: "#ffffff" },
     ],
   },
   {
-    emoji: "🧠",
-    title: "AI, Machine Learning & Data Science",
+    icon: "brain",
+    title: "Data & Machine Learning Libraries",
     direction: "right",
-    durationSec: 26,
+    durationSec: 20,
     items: [
-      { code: "AI", name: "Model Training", bg: "#a78bfa", fg: "#0f172a" },
-      { code: "DP", name: "Data Pipelines", bg: "#38bdf8", fg: "#0f172a" },
-      { code: "TF", name: "TensorFlow", bg: "#f97316", fg: "#ffffff" },
-      { code: "SK", name: "Scikit-Learn", bg: "#f59e0b", fg: "#111827" },
       { code: "PD", name: "Pandas", bg: "#ec4899", fg: "#ffffff" },
       { code: "NP", name: "NumPy", bg: "#06b6d4", fg: "#0f172a" },
-      { code: "RAG", name: "RAG", bg: "#34d399", fg: "#0f172a" },
-      { code: "LLM", name: "LLM Integration", bg: "#c084fc", fg: "#0f172a" },
-      { code: "CV", name: "Computer Vision", bg: "#fb7185", fg: "#0f172a" },
+      { code: "SK", name: "scikit-learn", bg: "#f59e0b", fg: "#111827" },
+      { code: "PY", name: "Python", bg: "#3776ab", fg: "#ffffff" },
+      { code: "PD", name: "Pandas", bg: "#ec4899", fg: "#ffffff" },
+      { code: "NP", name: "NumPy", bg: "#06b6d4", fg: "#0f172a" },
+      { code: "SK", name: "scikit-learn", bg: "#f59e0b", fg: "#111827" },
     ],
   },
   {
-    emoji: "🗄️",
-    title: "Databases, Cloud & Developer Tools",
+    icon: "database",
+    title: "Databases, Deployment & Tools",
     direction: "left",
-    durationSec: 24,
+    durationSec: 22,
     items: [
       { code: "PG", name: "PostgreSQL", bg: "#336791", fg: "#ffffff" },
       { code: "SQL", name: "MySQL", bg: "#00758f", fg: "#ffffff" },
-      { code: "MDB", name: "MongoDB", bg: "#10b981", fg: "#0f172a" },
-      { code: "SB", name: "Supabase", bg: "#3ecf8e", fg: "#0f172a" },
       { code: "VC", name: "Vercel", bg: "#f8fafc", fg: "#0f172a" },
       { code: "NF", name: "Netlify", bg: "#14b8a6", fg: "#0f172a" },
       { code: "GT", name: "Git", bg: "#f97316", fg: "#ffffff" },
-      { code: "GH", name: "GitHub", bg: "#e2e8f0", fg: "#0f172a" },
       { code: "VSC", name: "VS Code", bg: "#007acc", fg: "#ffffff" },
+      { code: "GH", name: "GitHub", bg: "#e2e8f0", fg: "#0f172a" },
+      { code: "EMB", name: "Embedded Systems", bg: "#fbbf24", fg: "#111827" },
       { code: "ARD", name: "Arduino", bg: "#06b6d4", fg: "#0f172a" },
-      { code: "IOT", name: "Embedded Systems", bg: "#fbbf24", fg: "#111827" },
     ],
   },
 ];
@@ -110,13 +109,13 @@ export const BendingSkillsMarquee = ({
             : "skill-marquee-left";
         const doubled = [...group.items, ...group.items];
 
+        const Icon = GROUP_ICONS[group.icon];
+
         return (
           <div key={group.title} className="space-y-2.5">
             {/* Centered Category Heading */}
-            <h4 className="flex items-center justify-center gap-2 text-sm sm:text-base font-bold tracking-tight text-slate-100">
-              <span aria-hidden="true" className="text-base sm:text-lg">
-                {group.emoji}
-              </span>
+            <h4 className="flex items-center justify-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-[0.14em] text-slate-200 font-mono">
+              <Icon className="w-4 h-4 text-cyan-400" strokeWidth={1.75} />
               <span>{group.title}</span>
             </h4>
 

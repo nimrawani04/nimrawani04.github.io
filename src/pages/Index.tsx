@@ -1,11 +1,6 @@
 import { lazy, Suspense, useState, useEffect } from "react";
-import { DecryptedText } from "@/components/DecryptedText";
 import { Dock } from "@/components/Dock";
-import { LetterGlitch } from "@/components/LetterGlitch";
-import { ProjectCard } from "@/components/ProjectCard";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
 import { Folder } from "@/components/Folder";
 import { ProjectMarquee } from "@/components/ProjectMarquee";
 import { ExperienceTrajectory } from "@/components/ExperienceTrajectory";
@@ -14,7 +9,6 @@ import { PixelMagnetCursor } from "@/components/PixelMagnetCursor";
 import { BentoGrid } from "@/components/BentoGrid";
 import { ActivityHeatmap } from "@/components/ActivityHeatmap";
 import { MacDesktop } from "@/components/MacDesktop";
-import { FallingIntro } from "@/components/FallingIntro";
 import {
   Home,
   User,
@@ -59,21 +53,6 @@ const Index = () => {
   const [showEducationCampus, setShowEducationCampus] = useState(() => new URLSearchParams(window.location.search).has("education") || new URLSearchParams(window.location.search).has("campus"));
   const [showArcadeHub, setShowArcadeHub] = useState(false);
   const [isAboutFolderOpen, setIsAboutFolderOpen] = useState(false);
-  const [showIntro, setShowIntro] = useState(() => {
-    const v = new URLSearchParams(window.location.search).get("view");
-    const hasGameParam =
-      new URLSearchParams(window.location.search).has("kitchen") ||
-      new URLSearchParams(window.location.search).has("kitchengame") ||
-      new URLSearchParams(window.location.search).has("city") ||
-      new URLSearchParams(window.location.search).has("cityquest") ||
-      new URLSearchParams(window.location.search).has("dungeon") ||
-      new URLSearchParams(window.location.search).has("bugdungeon") ||
-      new URLSearchParams(window.location.search).has("memory") ||
-      new URLSearchParams(window.location.search).has("memorylab") ||
-      new URLSearchParams(window.location.search).has("education") ||
-      new URLSearchParams(window.location.search).has("campus");
-    return v !== "mac" && !hasGameParam;
-  });
 
   const [isMobileScreen, setIsMobileScreen] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
@@ -113,10 +92,10 @@ const Index = () => {
     }
   }, [isMobileScreen, viewMode]);
 
-  // Reset scroll and disable main body scrolling when in mac view, intro, or a game is active
+  // Reset scroll and disable main body scrolling when in mac view or a game is active
   useEffect(() => {
     const isAnyGameActive = showGame || showCityQuest || showBugDungeon || showMemoryLab || showEducationCampus;
-    if (isAnyGameActive || viewMode === "mac" || (viewMode === "classic" && showIntro)) {
+    if (isAnyGameActive || viewMode === "mac") {
       window.scrollTo(0, 0);
       document.body.style.overflow = "hidden";
     } else {
@@ -125,7 +104,7 @@ const Index = () => {
     return () => {
       document.body.style.overflow = "unset";
     };
-  }, [showGame, showCityQuest, showBugDungeon, showMemoryLab, showEducationCampus, viewMode, showIntro]);
+  }, [showGame, showCityQuest, showBugDungeon, showMemoryLab, showEducationCampus, viewMode]);
 
   const dockItems = [
     { icon: <Home className="w-5 h-5" />, label: "Home", href: "#hero" },
@@ -175,20 +154,72 @@ const Index = () => {
     window.open("/nimrawani_Resume.pdf");
   };
 
+  const backToArcadeButton = (onBackToArcade: () => void) => (
+    <button
+      type="button"
+      onClick={onBackToArcade}
+      className="fixed bottom-5 left-5 z-[120] inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0d121c]/90 hover:bg-slate-800 border border-slate-700/80 hover:border-cyan-400/60 text-slate-200 hover:text-cyan-300 text-xs font-mono font-semibold uppercase tracking-[0.14em] backdrop-blur-md shadow-xl transition-all"
+      style={{ fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif" }}
+    >
+      <Gamepad2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+      <span>Back to Arcade</span>
+    </button>
+  );
+
   if (showEducationCampus) {
-    return <Suspense fallback={<main className="portfolio-intro" role="status">Opening game…</main>}><EducationCampus onBack={() => setShowEducationCampus(false)} /></Suspense>;
+    const goBack = () => { setShowEducationCampus(false); setShowArcadeHub(true); };
+    return (
+      <>
+        <Suspense fallback={<main className="portfolio-intro" role="status">Opening game…</main>}>
+          <EducationCampus onBack={goBack} />
+        </Suspense>
+        {backToArcadeButton(goBack)}
+      </>
+    );
   }
   if (showMemoryLab) {
-    return <Suspense fallback={<main className="portfolio-intro" role="status">Opening game…</main>}><MemoryLab onBack={() => setShowMemoryLab(false)} /></Suspense>;
+    const goBack = () => { setShowMemoryLab(false); setShowArcadeHub(true); };
+    return (
+      <>
+        <Suspense fallback={<main className="portfolio-intro" role="status">Opening game…</main>}>
+          <MemoryLab onBack={goBack} />
+        </Suspense>
+        {backToArcadeButton(goBack)}
+      </>
+    );
   }
   if (showBugDungeon) {
-    return <Suspense fallback={<main className="portfolio-intro" role="status">Opening game…</main>}><BugDungeon onBack={() => setShowBugDungeon(false)} /></Suspense>;
+    const goBack = () => { setShowBugDungeon(false); setShowArcadeHub(true); };
+    return (
+      <>
+        <Suspense fallback={<main className="portfolio-intro" role="status">Opening game…</main>}>
+          <BugDungeon onBack={goBack} />
+        </Suspense>
+        {backToArcadeButton(goBack)}
+      </>
+    );
   }
   if (showCityQuest) {
-    return <Suspense fallback={<main className="portfolio-intro" role="status">Opening game…</main>}><CityQuest onBack={() => setShowCityQuest(false)} /></Suspense>;
+    const goBack = () => { setShowCityQuest(false); setShowArcadeHub(true); };
+    return (
+      <>
+        <Suspense fallback={<main className="portfolio-intro" role="status">Opening game…</main>}>
+          <CityQuest onBack={goBack} />
+        </Suspense>
+        {backToArcadeButton(goBack)}
+      </>
+    );
   }
   if (showGame) {
-    return <Suspense fallback={<main className="portfolio-intro" role="status">Opening game…</main>}><CookingGame onBack={() => setShowGame(false)} /></Suspense>;
+    const goBack = () => { setShowGame(false); setShowArcadeHub(true); };
+    return (
+      <>
+        <Suspense fallback={<main className="portfolio-intro" role="status">Opening game…</main>}>
+          <CookingGame onBack={goBack} />
+        </Suspense>
+        {backToArcadeButton(goBack)}
+      </>
+    );
   }
 
   return (
@@ -201,95 +232,191 @@ const Index = () => {
         />
       ) : (
         /* 2. Classic Portfolio */
-        <div className="relative min-h-screen pb-32 overflow-x-clip" style={{ overflowX: "clip" }}>
+        <div className="relative min-h-screen pb-32 overflow-x-clip bg-[#090D14]" style={{ overflowX: "clip" }}>
           <PixelMagnetCursor />
-          {showIntro && <FallingIntro onComplete={() => setShowIntro(false)} />}
-          <LetterGlitch
-            glitchColors={[
-              "rgba(99, 230, 190, 0.3)",
-              "rgba(34, 211, 238, 0.3)",
-              "rgba(56, 189, 248, 0.3)",
-            ]}
-            glitchSpeed={60}
-          />
 
           <div className="relative z-10">
-            {/* Hero Section */}
+            {/* Hero Section — Seamless 00 editorial layout matching 01–05 */}
             <section
               id="hero"
-              className="min-h-screen flex items-center justify-center px-6"
+              className="relative min-h-[100svh] flex items-center bg-[#090D14] px-5 sm:px-8 lg:px-12 py-20 overflow-hidden"
             >
-              <div className="max-w-5xl mx-auto text-center">
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.8 }}
-                >
-                  <div className="mb-6">
-                    <DecryptedText
-                      text="NIMRA WANI"
-                      className="text-5xl md:text-7xl font-bold text-gradient glow-text mb-4"
-                      speed={30}
-                      maxIterations={8}
-                    />
+              {/* Subtle matching ambient gradient */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-1/4 -translate-y-1/2 w-[560px] h-[340px] rounded-full blur-[130px]"
+                style={{
+                  background:
+                    "radial-gradient(circle, rgba(34,211,238,0.14) 0%, rgba(16,185,129,0.07) 48%, transparent 75%)",
+                }}
+              />
+
+              <div className="relative z-10 w-full max-w-[1440px] mx-auto">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+                  {/* Left: Animated Editorial Headline */}
+                  <div className="lg:col-span-7 text-left space-y-6">
+                    <motion.div
+                      initial={{ opacity: 0, y: -8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.45, delay: 0.36, ease: [0.22, 1, 0.36, 1] }}
+                      className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.22em] text-cyan-400 font-semibold"
+                    >
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
+                      <span>00 &mdash; Nimra Wani &middot; Portfolio</span>
+                    </motion.div>
+
+                    <h1
+                      aria-label="NIMRA WANI."
+                      className="text-[clamp(3.8rem,10.5vw,8rem)] font-black uppercase tracking-[-0.04em] leading-[0.88] text-white"
+                      style={{
+                        fontFamily: "'Pathway Extreme', 'Plus Jakarta Sans', sans-serif",
+                      }}
+                    >
+                      <span className="block overflow-hidden pb-1">
+                        {"NIMRA".split("").map((char, i) => (
+                          <motion.span
+                            key={`n-${i}`}
+                            aria-hidden="true"
+                            className="inline-block will-change-transform"
+                            initial={{ y: "-110%", opacity: 0, rotate: i % 2 === 0 ? -8 : 8 }}
+                            animate={{ y: "0%", opacity: 1, rotate: 0 }}
+                            transition={{
+                              delay: 0.04 + i * 0.05,
+                              type: "spring",
+                              stiffness: 240,
+                              damping: 20,
+                              mass: 0.9,
+                            }}
+                          >
+                            {char}
+                          </motion.span>
+                        ))}
+                      </span>
+                      <span className="block overflow-hidden pb-1">
+                        {"WANI.".split("").map((char, i) => (
+                          <motion.span
+                            key={`w-${i}`}
+                            aria-hidden="true"
+                            className="inline-block will-change-transform bg-gradient-to-r from-cyan-400 via-emerald-400 to-cyan-300 bg-clip-text text-transparent"
+                            initial={{ y: "-110%", opacity: 0, rotate: i % 2 === 0 ? 8 : -8 }}
+                            animate={{ y: "0%", opacity: 1, rotate: 0 }}
+                            transition={{
+                              delay: 0.2 + i * 0.05,
+                              type: "spring",
+                              stiffness: 240,
+                              damping: 20,
+                              mass: 0.9,
+                            }}
+                          >
+                            {char}
+                          </motion.span>
+                        ))}
+                      </span>
+                    </h1>
+
+                    <motion.p
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.5, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                      className="text-sm sm:text-base md:text-lg text-slate-400 max-w-md leading-relaxed font-medium"
+                    >
+                      CS undergrad turning ideas into full-stack systems, AI assistants &amp; research.
+                    </motion.p>
                   </div>
-                  <motion.p
-                    className="text-xl md:text-2xl text-muted-foreground mb-8"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 1.5, duration: 0.8 }}
-                  >
-                    Computer Science Student | Full Stack Developer | AI/ML
-                    Enthusiast
-                  </motion.p>
+
+                  {/* Right: Matching Dark Card with Profile Meta + Quick Links */}
                   <motion.div
-                    className="grid grid-cols-2 gap-3 max-w-sm mx-auto w-full px-4 sm:flex sm:flex-row sm:gap-4 sm:justify-center sm:w-auto sm:px-0"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 2, duration: 0.8 }}
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.55, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                    className="lg:col-span-5"
                   >
-                    <a
-                      href="https://github.com/nimrawani04"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full sm:w-auto"
-                    >
-                      <Button variant="default" size="lg" className="w-full h-12 gap-2 justify-center px-8 py-3 text-sm font-bold">
-                        <FaGithub className="w-5 h-5" />
-                        GitHub
-                      </Button>
-                    </a>
-                    <a
-                      href="https://www.linkedin.com/in/nimra-wani"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full sm:w-auto"
-                    >
-                      <Button variant="outline" size="lg" className="w-full h-12 gap-2 justify-center px-8 py-3 text-sm font-bold">
-                        <FaLinkedin className="w-5 h-5" />
-                        LinkedIn
-                      </Button>
-                    </a>
-                    <Button
-                      onClick={handleClick}
-                      variant="secondary"
-                      size="lg"
-                      className="w-full h-12 gap-2 justify-center px-8 py-3 text-sm font-bold sm:w-auto"
-                    >
-                      <Download className="w-5 h-5" />
-                      Resume
-                    </Button>
-                    <Button
-                      onClick={() => setIsAboutFolderOpen(true)}
-                      variant="outline"
-                      size="lg"
-                      className="w-full h-12 gap-2 justify-center px-8 py-3 border-cyan-500/30 hover:border-cyan-400 hover:bg-cyan-500/10 text-cyan-400 font-bold transition-all hover:shadow-[0_0_15px_rgba(6,182,212,0.2)] sm:w-auto"
-                    >
-                      <FolderOpen className="w-5 h-5 animate-pulse" />
-                      About
-                    </Button>
+                    <div className="rounded-2xl border border-slate-800/85 bg-[#0d121c]/90 backdrop-blur-sm p-5 sm:p-7 shadow-2xl space-y-5">
+                      <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
+                        <div className="space-y-0.5">
+                          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400">
+                            Based in Srinagar, J&amp;K
+                          </p>
+                          <p className="text-sm sm:text-base font-bold text-white">
+                            Full-Stack &amp; AI/ML Developer
+                          </p>
+                        </div>
+                        <span className="text-[10px] font-mono uppercase tracking-[0.14em] px-2.5 py-1 rounded-full bg-emerald-500/12 border border-emerald-500/30 text-emerald-300 font-semibold">
+                          Open to Work
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2.5 text-left">
+                        <div className="rounded-xl border border-slate-800/75 bg-slate-900/50 p-3">
+                          <p className="text-[9.5px] font-mono uppercase tracking-wider text-slate-500">
+                            Degree
+                          </p>
+                          <p className="text-xs font-bold text-slate-100 mt-0.5">B.Tech CSE</p>
+                        </div>
+                        <div className="rounded-xl border border-slate-800/75 bg-slate-900/50 p-3">
+                          <p className="text-[9.5px] font-mono uppercase tracking-wider text-slate-500">
+                            Projects
+                          </p>
+                          <p className="text-xs font-bold text-cyan-300 mt-0.5">12+ Builds</p>
+                        </div>
+                        <div className="rounded-xl border border-slate-800/75 bg-slate-900/50 p-3">
+                          <p className="text-[9.5px] font-mono uppercase tracking-wider text-slate-500">
+                            Research
+                          </p>
+                          <p className="text-xs font-bold text-emerald-300 mt-0.5">2 Ongoing</p>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2.5 pt-1">
+                        <a
+                          href="https://github.com/nimrawani04"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <Button
+                            size="lg"
+                            className="w-full h-11 gap-2 px-4 text-xs sm:text-sm font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 border border-cyan-300/40 hover:shadow-[0_0_24px_rgba(34,211,238,0.35)] transition-all"
+                          >
+                            <FaGithub className="w-4 h-4" />
+                            GitHub
+                          </Button>
+                        </a>
+                        <a
+                          href="https://www.linkedin.com/in/nimra-wani"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <Button
+                            variant="outline"
+                            size="lg"
+                            className="w-full h-11 gap-2 px-4 text-xs sm:text-sm font-semibold border-slate-700 bg-slate-900/60 text-slate-200 hover:border-cyan-400/70 hover:bg-cyan-500/12 hover:text-cyan-200 transition-all"
+                          >
+                            <FaLinkedin className="w-4 h-4" />
+                            LinkedIn
+                          </Button>
+                        </a>
+                        <Button
+                          onClick={handleClick}
+                          variant="outline"
+                          size="lg"
+                          className="w-full h-11 gap-2 px-4 text-xs sm:text-sm font-semibold border-slate-700 bg-slate-900/60 text-slate-200 hover:border-emerald-400/70 hover:bg-emerald-500/12 hover:text-emerald-200 transition-all"
+                        >
+                          <Download className="w-4 h-4" />
+                          Resume
+                        </Button>
+                        <Button
+                          onClick={() => setIsAboutFolderOpen(true)}
+                          variant="outline"
+                          size="lg"
+                          className="w-full h-11 gap-2 px-4 text-xs sm:text-sm font-bold border-cyan-500/35 bg-cyan-500/10 text-cyan-300 hover:border-cyan-400 hover:bg-cyan-500/20 hover:shadow-[0_0_20px_rgba(34,211,238,0.2)] transition-all"
+                        >
+                          <FolderOpen className="w-4 h-4" />
+                          About Me
+                        </Button>
+                      </div>
+                    </div>
                   </motion.div>
-                </motion.div>
+                </div>
               </div>
             </section>
 
@@ -316,7 +443,7 @@ const Index = () => {
               className="relative py-16 sm:py-24 px-5 sm:px-8 lg:px-12 bg-[#090D14] w-full overflow-hidden text-left border-t border-slate-800/70"
             >
               {/* Subtle ambient glow */}
-              <div className="pointer-events-none absolute top-1/2 left-1/3 -translate-y-1/2 w-[520px] h-[280px] bg-emerald-500/7 blur-[120px] rounded-full" />
+              <div className="pointer-events-none absolute top-1/2 left-1/3 -translate-y-1/2 w-[520px] h-[280px] bg-pink-500/7 blur-[120px] rounded-full" />
 
               <div className="max-w-[1440px] mx-auto relative z-10">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
@@ -339,7 +466,7 @@ const Index = () => {
                     transition={{ duration: 0.55, delay: 0.08 }}
                     className="lg:col-span-4 order-1 lg:order-1 space-y-5 text-left flex flex-col items-start"
                   >
-                    <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-emerald-400 font-semibold">
+                    <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-pink-500 font-semibold">
                       04 &mdash; EDUCATION &amp; CREDENTIALS
                     </div>
 
@@ -350,7 +477,7 @@ const Index = () => {
                       }}
                     >
                       <span className="block">Proof that</span>
-                      <span className="block bg-gradient-to-r from-emerald-400 via-green-400 to-emerald-300 bg-clip-text text-transparent">
+                      <span className="block bg-gradient-to-r from-pink-600 via-rose-500 to-orange-400 bg-clip-text text-transparent">
                         learning
                       </span>
                       <span className="block">never</span>
@@ -477,171 +604,197 @@ const Index = () => {
         </div>
       )}
 
-      {
-        showArcadeHub && (
-          <div className="fixed inset-0 z-50 flex sm:items-center items-start justify-center bg-slate-950/85 backdrop-blur-md p-4 sm:p-6 overflow-y-auto">
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className="relative w-full max-w-6xl bg-slate-900/95 border border-slate-800 rounded-2xl shadow-2xl p-6 md:p-8 overflow-hidden font-sans text-left my-8 sm:my-0"
-            >
-              {/* Close Button */}
-              <button
-                onClick={() => setShowArcadeHub(false)}
-                className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-all border border-slate-700"
-                title="Close Arcade"
-              >
-                ✕
-              </button>
+      {showArcadeHub && (
+        <div
+          className="fixed inset-0 z-50 flex sm:items-center items-start justify-center bg-[#06090f]/88 backdrop-blur-md p-4 sm:p-6 overflow-y-auto"
+          onClick={() => setShowArcadeHub(false)}
+        >
+          <motion.div
+            initial={{ scale: 0.96, opacity: 0, y: 12 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-6xl bg-[#0d121c] border border-slate-800/90 rounded-2xl shadow-2xl p-6 sm:p-8 overflow-hidden text-left my-6 sm:my-0"
+            style={{ fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif" }}
+          >
+            {/* Top hairline accent bar matching the rest of the site */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-cyan-400 via-emerald-400 to-purple-400 opacity-75"
+            />
 
-              {/* Header */}
-              <div className="text-center mb-8">
-                <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-400 via-cyan-400 to-indigo-400 bg-clip-text text-transparent">
-                  NIMRA'S ARCADE
+            {/* Ambient glow */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[520px] h-[200px] bg-cyan-500/8 blur-[100px] rounded-full"
+            />
+
+            {/* Header */}
+            <div className="relative flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-800/80 pb-6 mb-6">
+              <div className="space-y-2">
+                <div className="inline-flex items-center gap-2 text-[10.5px] font-mono uppercase tracking-[0.22em] text-cyan-400 font-semibold">
+                  <Gamepad2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  <span>Interactive Sandbox &middot; 5 Modes</span>
+                </div>
+                <h2
+                  className="text-3xl sm:text-4xl font-black uppercase tracking-[-0.03em] leading-[0.95] text-white"
+                  style={{ fontFamily: "'Pathway Extreme', 'Plus Jakarta Sans', sans-serif" }}
+                >
+                  Nimra&apos;s{" "}
+                  <span className="bg-gradient-to-r from-cyan-400 via-emerald-400 to-purple-400 bg-clip-text text-transparent">
+                    Arcade.
+                  </span>
                 </h2>
-                <p className="text-slate-400 text-sm mt-2 max-w-lg mx-auto">
-                  Step into an interactive portfolio sandbox! Choose your game mode to explore my skills, certifications, and career journey.
+                <p className="text-slate-400 text-xs sm:text-sm max-w-xl leading-relaxed">
+                  Explore my skills, projects, certifications, and academic journey through five interactive mini-worlds.
                 </p>
               </div>
 
-              {/* Selector Grid */}
-              <div className="grid lg:grid-cols-5 md:grid-cols-3 grid-cols-1 gap-5 w-full max-w-6xl mx-auto pb-32">
+              <button
+                onClick={() => setShowArcadeHub(false)}
+                aria-label="Close Arcade"
+                className="absolute sm:static top-0 right-0 h-9 px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white text-xs font-mono uppercase tracking-wider transition-colors flex items-center gap-1.5"
+              >
+                <span>Close</span>
+              </button>
+            </div>
 
-                {/* Game 1: Cooking Kitchen */}
-                <div
-                  onClick={() => { setShowGame(true); setShowArcadeHub(false); }}
-                  className="group relative flex flex-col justify-between bg-gradient-to-br from-emerald-950/40 to-slate-900/90 border border-emerald-500/10 hover:border-emerald-500/40 rounded-xl p-5 transition-all duration-300 hover:shadow-[0_0_30px_rgba(16,185,129,0.15)] cursor-pointer"
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="text-3xl" role="img" aria-label="Cooking Pot">🍳</span>
-                      <span className="text-[8px] uppercase font-bold tracking-widest text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                        Interactive Cooker
+            {/* Game Selector Grid */}
+            <div className="relative grid lg:grid-cols-5 md:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-4">
+              {[
+                {
+                  id: "kitchen",
+                  num: "01",
+                  title: "Nimra's Kitchen",
+                  tag: "Interactive Cooker",
+                  desc: "Select cookware, combine 22 tech stack ingredients, ignite burners, and compile recipes into project showcases.",
+                  cta: "Enter Kitchen",
+                  accent: "#10b981",
+                  icon: Code,
+                  onClick: () => { setShowGame(true); setShowArcadeHub(false); },
+                },
+                {
+                  id: "city",
+                  num: "02",
+                  title: "City Quest",
+                  tag: "2.5D Driving",
+                  desc: "Pick a ride from the garage and cruise a neon sandbox city to discover achievements, certifications, and milestones.",
+                  cta: "Drive City",
+                  accent: "#22d3ee",
+                  icon: Car,
+                  onClick: () => { setShowCityQuest(true); setShowArcadeHub(false); },
+                },
+                {
+                  id: "dungeon",
+                  num: "03",
+                  title: "Bug Dungeon",
+                  tag: "Debugging Puzzle",
+                  desc: "Descend into a server vault to fix infinite loops, API timeouts, CSS issues, and Git conflicts to unlock dev notes.",
+                  cta: "Enter Dungeon",
+                  accent: "#e11d48",
+                  icon: ShieldCheck,
+                  onClick: () => { setShowBugDungeon(true); setShowArcadeHub(false); },
+                },
+                {
+                  id: "memory",
+                  num: "04",
+                  title: "Memory Lab",
+                  tag: "Narrative Archive",
+                  desc: "Walk through floating chapters of my journey — from DPS Srinagar and CUK engineering days to hackathon wins.",
+                  cta: "Enter Lab",
+                  accent: "#a855f7",
+                  icon: BookOpen,
+                  onClick: () => { setShowMemoryLab(true); setShowArcadeHub(false); },
+                },
+                {
+                  id: "campus",
+                  num: "05",
+                  title: "Education Campus",
+                  tag: "Campus Explorer",
+                  desc: "Explore an interactive academic world spanning classrooms, engineering labs, AI stations, and leadership spaces.",
+                  cta: "Enter Campus",
+                  accent: "#f59e0b",
+                  icon: GraduationCap,
+                  onClick: () => { setShowEducationCampus(true); setShowArcadeHub(false); },
+                },
+              ].map((game) => {
+                const Icon = game.icon;
+                return (
+                  <button
+                    key={game.id}
+                    type="button"
+                    onClick={game.onClick}
+                    className="group relative flex flex-col justify-between text-left rounded-xl p-4 sm:p-5 bg-slate-900/60 hover:bg-slate-900 border border-slate-800/85 transition-all duration-250 overflow-hidden cursor-pointer"
+                    style={{
+                      boxShadow: "0 12px 28px -18px rgba(0,0,0,0.85)",
+                    }}
+                  >
+                    {/* Top accent line */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-0 inset-x-0 h-[2px] opacity-40 group-hover:opacity-100 transition-opacity"
+                      style={{ background: game.accent }}
+                    />
+
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-4">
+                        <span
+                          className="w-9 h-9 rounded-lg flex items-center justify-center border transition-transform group-hover:scale-105"
+                          style={{
+                            background: `${game.accent}18`,
+                            borderColor: `${game.accent}40`,
+                            color: game.accent,
+                          }}
+                        >
+                          <Icon className="w-4 h-4" strokeWidth={1.75} />
+                        </span>
+                        <span className="text-[10px] font-mono text-slate-500">
+                          {game.num}
+                        </span>
+                      </div>
+
+                      <span
+                        className="inline-block text-[9px] font-mono uppercase tracking-[0.14em] font-semibold px-2 py-0.5 rounded border mb-2.5"
+                        style={{
+                          color: game.accent,
+                          background: `${game.accent}14`,
+                          borderColor: `${game.accent}35`,
+                        }}
+                      >
+                        {game.tag}
                       </span>
-                    </div>
-                    <h3 className="text-base font-bold text-slate-100 group-hover:text-emerald-400 transition-colors">
-                      Nimra's Kitchen
-                    </h3>
-                    <p className="text-[10px] text-slate-400 mt-2 leading-relaxed">
-                      Enter a beautiful 2.5D active kitchen setup! Select cookware, pick from 22 tech stack ingredients (React Flour, SQL Sauce, Tailwind Seasoning), ignite burners, turn control knobs, and compile recipes to plate delicious project showcases.
-                    </p>
-                  </div>
-                  <div className="mt-6">
-                    <button className="w-full py-2 px-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] rounded transition-all group-hover:scale-[1.02] shadow-[0_4px_12px_rgba(16,185,129,0.2)]">
-                      ENTER KITCHEN 🍳
-                    </button>
-                  </div>
-                </div>
 
-                {/* Game 2: City Quest */}
-                <div
-                  onClick={() => { setShowCityQuest(true); setShowArcadeHub(false); }}
-                  className="group relative flex flex-col justify-between bg-gradient-to-br from-cyan-950/40 to-slate-900/90 border border-cyan-500/10 hover:border-cyan-500/40 rounded-xl p-5 transition-all duration-300 hover:shadow-[0_0_30px_rgba(6,182,212,0.15)] cursor-pointer"
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="text-3xl" role="img" aria-label="Sports Car">🏎️</span>
-                      <span className="text-[8px] uppercase font-bold tracking-widest text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded-full border border-cyan-500/20">
-                        2.5D Driving Game
+                      <h3
+                        className="text-base font-bold text-slate-100 leading-snug mb-2"
+                        style={{ fontFamily: "'Averia Serif Libre', Georgia, serif" }}
+                      >
+                        {game.title}
+                      </h3>
+
+                      <p className="text-[11px] text-slate-400 leading-relaxed">
+                        {game.desc}
+                      </p>
+                    </div>
+
+                    <div className="mt-5 pt-3 border-t border-slate-800/80 flex items-center justify-between">
+                      <span
+                        className="text-[11px] font-mono font-bold uppercase tracking-wider"
+                        style={{ color: game.accent }}
+                      >
+                        {game.cta}
                       </span>
+                      <ExternalLink
+                        className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        style={{ color: game.accent }}
+                      />
                     </div>
-                    <h3 className="text-base font-bold text-slate-100 group-hover:text-cyan-400 transition-colors">
-                      City Quest
-                    </h3>
-                    <p className="text-[10px] text-slate-400 mt-2 leading-relaxed">
-                      Select a ride from the showroom garage (Phantom GTR, cyberCycle, Hover Pod) and explore a glowing neon sandbox city. Drive to discover achievements, certifications, events, and milestones with dynamic synthesized audio and fireworks!
-                    </p>
-                  </div>
-                  <div className="mt-6">
-                    <button className="w-full py-2 px-3 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-[10px] rounded transition-all group-hover:scale-[1.02] shadow-[0_4px_12px_rgba(6,182,212,0.2)]">
-                      DRIVE IN CITY 🏎️
-                    </button>
-                  </div>
-                </div>
-
-                {/* Game 3: Bug Dungeon */}
-                <div
-                  onClick={() => { setShowBugDungeon(true); setShowArcadeHub(false); }}
-                  className="group relative flex flex-col justify-between bg-gradient-to-br from-red-950/40 to-slate-900/90 border border-red-500/10 hover:border-red-500/40 rounded-xl p-5 transition-all duration-300 hover:shadow-[0_0_30px_rgba(239,68,68,0.15)] cursor-pointer"
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="text-3xl" role="img" aria-label="Puzzle Piece">🧩</span>
-                      <span className="text-[8px] uppercase font-bold tracking-widest text-red-400 bg-red-500/10 px-2 py-0.5 rounded-full border border-red-500/20">
-                        Debugging Puzzle
-                      </span>
-                    </div>
-                    <h3 className="text-base font-bold text-slate-100 group-hover:text-red-400 transition-colors">
-                      Bug Dungeon
-                    </h3>
-                    <p className="text-[10px] text-slate-400 mt-2 leading-relaxed">
-                      Descend into a mechanical server vault. Fix CPU-blocking infinite loop beasts, stabilize API gateway timeouts, resolve CSS layout overlapping, and settle Git merge conflicts to unlock real debugging journals!
-                    </p>
-                  </div>
-                  <div className="mt-6">
-                    <button className="w-full py-2 px-3 bg-red-500 hover:bg-red-400 text-slate-950 font-bold text-[10px] rounded transition-all group-hover:scale-[1.02] shadow-[0_4px_12px_rgba(239,68,68,0.2)]">
-                      DESCEND DUNGEON 🧩
-                    </button>
-                  </div>
-                </div>
-
-                {/* Game 4: Memory Lab */}
-                <div
-                  onClick={() => { setShowMemoryLab(true); setShowArcadeHub(false); }}
-                  className="group relative flex flex-col justify-between bg-gradient-to-br from-violet-950/40 to-slate-900/90 border border-violet-500/10 hover:border-violet-500/40 rounded-xl p-5 transition-all duration-300 hover:shadow-[0_0_30px_rgba(139,92,246,0.15)] cursor-pointer"
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="text-3xl" role="img" aria-label="Brain">🧠</span>
-                      <span className="text-[8px] uppercase font-bold tracking-widest text-violet-400 bg-violet-500/10 px-2 py-0.5 rounded-full border border-violet-500/20">
-                        Cinematic Narrative
-                      </span>
-                    </div>
-                    <h3 className="text-base font-bold text-slate-100 group-hover:text-violet-400 transition-colors">
-                      Memory Lab
-                    </h3>
-                    <p className="text-[10px] text-slate-400 mt-2 leading-relaxed">
-                      Step inside a surreal floating memory archive. Walk through chapters of Nimra's development journey—from school sparks in DPS Srinagar, CUK engineering days, coffee-fueled compiler struggles, to hackathon victories and dev philosophies!
-                    </p>
-                  </div>
-                  <div className="mt-6">
-                    <button className="w-full py-2 px-3 bg-violet-500 hover:bg-violet-400 text-slate-950 font-bold text-[10px] rounded transition-all group-hover:scale-[1.02] shadow-[0_4px_12px_rgba(139,92,246,0.2)]">
-                      ENTER LAB 🧠
-                    </button>
-                  </div>
-                </div>
-
-                {/* Game 5: Education Campus */}
-                <div
-                  onClick={() => { setShowEducationCampus(true); setShowArcadeHub(false); }}
-                  className="group relative flex flex-col justify-between bg-gradient-to-br from-green-950/40 to-slate-900/90 border border-green-500/10 hover:border-green-500/40 rounded-xl p-5 transition-all duration-300 hover:shadow-[0_0_30px_rgba(34,197,94,0.15)] cursor-pointer"
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="text-3xl" role="img" aria-label="Graduation Cap">🎓</span>
-                      <span className="text-[8px] uppercase font-bold tracking-widest text-green-400 bg-green-500/10 px-2 py-0.5 rounded-full border border-green-500/20">
-                        Campus Explorer
-                      </span>
-                    </div>
-                    <h3 className="text-base font-bold text-slate-100 group-hover:text-green-400 transition-colors">
-                      Education Campus
-                    </h3>
-                    <p className="text-[10px] text-slate-400 mt-2 leading-relaxed">
-                      Walk through an interactive academic world — from DPS Srinagar classrooms, CUK engineering labs, AI research stations, to leadership gardens. Experience how knowledge, curiosity, and ambition evolved!
-                    </p>
-                  </div>
-                  <div className="mt-6">
-                    <button className="w-full py-2 px-3 bg-green-500 hover:bg-green-400 text-slate-950 font-bold text-[10px] rounded transition-all group-hover:scale-[1.02] shadow-[0_4px_12px_rgba(34,197,94,0.2)]">
-                      ENTER CAMPUS 🎓
-                    </button>
-                  </div>
-                </div>
-
-              </div>
-            </motion.div>
-          </div>
-        )
-      }
+                  </button>
+                );
+              })}
+            </div>
+          </motion.div>
+        </div>
+      )}
 
       {!showArcadeHub && viewMode === "classic" && <Dock items={dockItems} />}
     </div >
