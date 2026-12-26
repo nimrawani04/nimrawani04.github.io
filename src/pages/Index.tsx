@@ -320,24 +320,24 @@ const Index = () => {
 
               <div className="max-w-[1440px] mx-auto relative z-10">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-                  {/* Left Column: Education + Verified Credentials */}
+                  {/* Education + Verified Credentials (second on mobile, right on desktop) */}
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.55 }}
-                    className="lg:col-span-8 lg:order-1"
+                    className="lg:col-span-8 order-2 lg:order-2"
                   >
                     <BentoGrid />
                   </motion.div>
 
-                  {/* Right Column: Editorial Tagline */}
+                  {/* Editorial Tagline (first on mobile, left on desktop) */}
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.55, delay: 0.08 }}
-                    className="lg:col-span-4 lg:order-2 space-y-5 lg:text-right flex flex-col lg:items-end"
+                    className="lg:col-span-4 order-1 lg:order-1 space-y-5 text-left flex flex-col items-start"
                   >
                     <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-emerald-400 font-semibold">
                       04 &mdash; EDUCATION &amp; CREDENTIALS
@@ -369,13 +369,13 @@ const Index = () => {
             <section id="contact" className="py-20 sm:py-24 px-5 sm:px-8 lg:px-12 bg-[#090D14] border-t border-slate-800/70">
               <div className="max-w-[1440px] mx-auto">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-                  {/* Left Column: Tagline + Socials */}
+                  {/* Tagline + Socials (first on mobile, right on desktop) */}
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.55 }}
-                    className="lg:col-span-5 text-left space-y-6"
+                    className="lg:col-span-5 order-1 lg:order-2 text-right space-y-6 flex flex-col items-end"
                   >
                     <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-purple-400 font-semibold">
                       05 &mdash; CONTACT
@@ -397,73 +397,76 @@ const Index = () => {
                     </p>
 
                     {/* Socials */}
-                    <div className="flex flex-col gap-3 pt-1 items-start">
-                      <div className="flex flex-wrap gap-3">
-                        <a href="mailto:nimrawani04@gmail.com">
+                    <div className="flex flex-col gap-2.5 pt-1 w-full items-stretch sm:items-end">
+                      <div className="grid grid-cols-[1.55fr_1fr] sm:flex sm:flex-nowrap gap-2.5 justify-end w-full sm:w-auto">
+                        <a href="mailto:nimrawani04@gmail.com" className="min-w-0">
                           <Button
                             size="lg"
-                            className="gap-2 text-sm sm:text-base px-6 font-bold bg-purple-600 hover:bg-purple-500 text-white border border-purple-400/40 hover:shadow-[0_0_24px_rgba(168,85,247,0.45)] transition-all"
+                            className="w-full sm:w-auto gap-1.5 sm:gap-2 text-[11px] sm:text-base px-3 sm:px-6 font-bold bg-purple-600 hover:bg-purple-500 text-white border border-purple-400/40 hover:shadow-[0_0_24px_rgba(168,85,247,0.45)] transition-all whitespace-nowrap"
                           >
-                            <Mail className="w-4 h-4" />
-                            nimrawani04@gmail.com
+                            <Mail className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                            <span className="truncate">nimrawani04@gmail.com</span>
                           </Button>
                         </a>
                         <a
                           href="/nimrawani_Resume.pdf"
                           target="_blank"
                           rel="noopener noreferrer"
+                          className="min-w-0"
                         >
                           <Button
                             variant="outline"
                             size="lg"
-                            className="gap-2 px-5 text-sm sm:text-base font-bold border-purple-500/40 text-purple-200 hover:border-purple-400 hover:bg-purple-500/20 hover:text-white hover:shadow-[0_0_18px_rgba(168,85,247,0.3)] transition-all"
+                            className="w-full sm:w-auto gap-1.5 sm:gap-2 px-3 sm:px-5 text-[11px] sm:text-base font-bold border-purple-500/40 text-purple-200 hover:border-purple-400 hover:bg-purple-500/20 hover:text-white hover:shadow-[0_0_18px_rgba(168,85,247,0.3)] transition-all whitespace-nowrap"
                           >
-                            <Download className="w-4 h-4" />
-                            Resume PDF
+                            <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                            <span>Resume PDF</span>
                           </Button>
                         </a>
                       </div>
 
-                      <div className="flex flex-wrap gap-3">
+                      <div className="grid grid-cols-2 sm:flex sm:flex-nowrap gap-2.5 justify-end w-full sm:w-auto">
                         <a
                           href="https://github.com/nimrawani04"
                           target="_blank"
                           rel="noopener noreferrer"
+                          className="min-w-0"
                         >
                           <Button
                             variant="outline"
                             size="lg"
-                            className="gap-2 px-5 text-xs sm:text-sm font-semibold border-slate-700 hover:border-purple-400/70 hover:bg-purple-500/15 hover:text-purple-200 hover:shadow-[0_0_18px_rgba(168,85,247,0.28)] transition-all"
+                            className="w-full sm:w-auto gap-1.5 sm:gap-2 px-2.5 sm:px-5 text-[10.5px] sm:text-sm font-semibold border-slate-700 hover:border-purple-400/70 hover:bg-purple-500/15 hover:text-purple-200 hover:shadow-[0_0_18px_rgba(168,85,247,0.28)] transition-all whitespace-nowrap"
                           >
-                            <FaGithub className="w-4 h-4" />
-                            github.com/nimrawani04
+                            <FaGithub className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                            <span className="truncate">github.com/nimrawani04</span>
                           </Button>
                         </a>
                         <a
                           href="https://www.linkedin.com/in/nimra-wani"
                           target="_blank"
                           rel="noopener noreferrer"
+                          className="min-w-0"
                         >
                           <Button
                             variant="outline"
                             size="lg"
-                            className="gap-2 px-5 text-xs sm:text-sm font-semibold border-slate-700 hover:border-purple-400/70 hover:bg-purple-500/15 hover:text-purple-200 hover:shadow-[0_0_18px_rgba(168,85,247,0.28)] transition-all"
+                            className="w-full sm:w-auto gap-1.5 sm:gap-2 px-2.5 sm:px-5 text-[10.5px] sm:text-sm font-semibold border-slate-700 hover:border-purple-400/70 hover:bg-purple-500/15 hover:text-purple-200 hover:shadow-[0_0_18px_rgba(168,85,247,0.28)] transition-all whitespace-nowrap"
                           >
-                            <FaLinkedin className="w-4 h-4" />
-                            linkedin.com/in/nimra-wani
+                            <FaLinkedin className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                            <span className="truncate">linkedin.com/in/nimra-wani</span>
                           </Button>
                         </a>
                       </div>
                     </div>
                   </motion.div>
 
-                  {/* Right Column: GitHub Activity Chart */}
+                  {/* GitHub Activity Chart (second on mobile, left on desktop) */}
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.55, delay: 0.08 }}
-                    className="lg:col-span-7 w-full"
+                    className="lg:col-span-7 order-2 lg:order-1 w-full"
                   >
                     <ActivityHeatmap />
                   </motion.div>

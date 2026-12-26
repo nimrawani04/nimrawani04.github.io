@@ -149,8 +149,8 @@ export const ExperienceTrajectory = () => {
 
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-          {/* Tagline Column (right on desktop) */}
-          <div className="lg:col-span-4 lg:order-2 space-y-5 lg:text-right flex flex-col lg:items-end">
+          {/* Tagline Column (first on mobile, right on desktop) */}
+          <div className="lg:col-span-4 order-1 lg:order-2 space-y-5 text-right flex flex-col items-end">
             <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-rose-400 font-semibold">
               02 &mdash; EXPERIENCE
             </div>
@@ -171,8 +171,8 @@ export const ExperienceTrajectory = () => {
             </p>
           </div>
 
-          {/* Smooth Curve Trajectory Card (left on desktop, no dotted lines) */}
-          <div className="lg:col-span-8 lg:order-1">
+          {/* Smooth Curve Trajectory Card (second on mobile, left on desktop, no dotted lines) */}
+          <div className="lg:col-span-8 order-2 lg:order-1">
             <div className="relative rounded-2xl border border-slate-800/90 bg-[#0d121c]/90 backdrop-blur-sm overflow-hidden shadow-2xl">
               {/* Top Bar + Active Experience Title displayed on top */}
               <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 px-5 sm:px-7 pt-5 sm:pt-6 pb-2">

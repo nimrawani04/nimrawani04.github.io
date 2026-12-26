@@ -48,9 +48,9 @@ interface TrailStamp {
 
 export const PixelMagnetCursor = ({
   pixelSize = 6,
-  brushRadius = 56,
-  decay = 1.65,
-  opacity = 0.42,
+  brushRadius = 52,
+  decay = 1.95,
+  opacity = 0.22,
 }: PixelMagnetCursorProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const prefersReducedMotion = useReducedMotion();

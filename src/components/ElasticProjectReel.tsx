@@ -132,8 +132,76 @@ export const ElasticProjectReel = ({
       className="w-full outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/40 rounded-2xl py-6"
       style={{ fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif" }}
     >
-      {/* Elastic Reel Track */}
-      <div className="w-full overflow-x-auto scrollbar-none px-2">
+      {/* Mobile View: All projects visible stacked full-width (no clipping) */}
+      <div className="sm:hidden flex flex-col gap-2.5 px-2">
+        {projects.map((project, index) => (
+          <button
+            key={`mobile-${project.id}`}
+            type="button"
+            onClick={() => onSelectProject(project)}
+            className="relative w-full text-left rounded-xl p-3.5 overflow-hidden transition-all active:scale-[0.99]"
+            style={{
+              background: `linear-gradient(135deg, ${project.color}22 0%, #0d1422 55%, #070b12 100%)`,
+              border: `1px solid ${project.color}45`,
+              boxShadow: `0 10px 24px -14px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.08)`,
+            }}
+          >
+            <div
+              className="pointer-events-none absolute top-0 inset-x-0 h-[2px]"
+              style={{
+                background: `linear-gradient(90deg, ${project.color}, transparent)`,
+                opacity: 0.75,
+              }}
+            />
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <span
+                  className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"
+                  style={{
+                    background: `${project.color}22`,
+                    border: `1px solid ${project.color}45`,
+                    color: project.color,
+                  }}
+                >
+                  {project.icon}
+                </span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-mono text-slate-400">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span
+                      className="text-[9.5px] font-semibold uppercase tracking-[0.14em] truncate"
+                      style={{ color: project.color }}
+                    >
+                      {project.category} · {project.date}
+                    </span>
+                  </div>
+                  <h3 className="text-sm font-bold text-white leading-snug mt-0.5">
+                    {project.title}
+                  </h3>
+                  {project.authors && (
+                    <p className="text-[11px] text-slate-300 mt-1">
+                      <span className="font-semibold text-white">Authors:</span>{" "}
+                      {project.authors}
+                    </p>
+                  )}
+                  <p className="text-[11px] text-slate-400 mt-0.5 leading-snug">
+                    {project.subtitle}
+                  </p>
+                </div>
+              </div>
+              <ChevronRight
+                className="w-4 h-4 flex-shrink-0 mt-1"
+                style={{ color: project.color }}
+              />
+            </div>
+          </button>
+        ))}
+      </div>
+
+      {/* Desktop View: Horizontal Elastic Reel Track */}
+      <div className="hidden sm:block w-full overflow-x-auto scrollbar-none px-2">
         <div
           ref={trackRef}
           className="relative flex items-center justify-center gap-2.5 sm:gap-3 min-h-[310px] sm:min-h-[330px] mx-auto w-max sm:w-full py-6 select-none touch-pan-y"
@@ -344,9 +412,9 @@ export const ElasticProjectReel = ({
         </div>
       </div>
 
-      {/* Caption below the reel (matches Elastic Reel caption layout) */}
+      {/* Caption below the reel (desktop only, matches Elastic Reel caption layout) */}
       {activeProject && (
-        <div className="text-center mt-2 px-4 min-h-[52px]">
+        <div className="hidden sm:block text-center mt-2 px-4 min-h-[52px]">
           <p className="text-base sm:text-lg font-semibold tracking-tight text-white">
             {activeProject.title}
           </p>

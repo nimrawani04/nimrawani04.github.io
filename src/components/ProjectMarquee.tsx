@@ -387,11 +387,11 @@ export const ProjectMarquee = ({}: ProjectMarqueeProps) => {
 
           {/* Right Column: Tab Switcher + Elastic Project Reel */}
           <div className="lg:col-span-7 flex flex-col items-center lg:items-end w-full">
-            {/* Sleek, Compact 2-Option Pill Switcher */}
-            <div className="inline-flex items-center p-1 rounded-xl bg-slate-900/90 border border-slate-800 mb-3 shadow-lg">
+            {/* Sleek, Compact 3-Option Pill Switcher */}
+            <div className="inline-flex flex-wrap sm:flex-nowrap items-center justify-center p-1 rounded-xl bg-slate-900/90 border border-slate-800 mb-3 shadow-lg gap-0.5 max-w-full">
               <button
                 onClick={() => setActiveTab("featured")}
-                className={`relative px-4 sm:px-5 py-2 rounded-lg text-xs font-bold transition-all duration-200 flex items-center gap-2 ${
+                className={`relative px-3 sm:px-5 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all duration-200 flex items-center gap-1.5 whitespace-nowrap ${
                   activeTab === "featured"
                     ? "text-cyan-300"
                     : "text-slate-400 hover:text-slate-200"
@@ -415,7 +415,7 @@ export const ProjectMarquee = ({}: ProjectMarqueeProps) => {
 
               <button
                 onClick={() => setActiveTab("other")}
-                className={`relative px-4 sm:px-5 py-2 rounded-lg text-xs font-bold transition-all duration-200 flex items-center gap-2 ${
+                className={`relative px-3 sm:px-5 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all duration-200 flex items-center gap-1.5 whitespace-nowrap ${
                   activeTab === "other"
                     ? "text-cyan-300"
                     : "text-slate-400 hover:text-slate-200"
@@ -439,7 +439,7 @@ export const ProjectMarquee = ({}: ProjectMarqueeProps) => {
 
               <button
                 onClick={() => setActiveTab("research")}
-                className={`relative px-4 sm:px-5 py-2 rounded-lg text-xs font-bold transition-all duration-200 flex items-center gap-2 ${
+                className={`relative px-3 sm:px-5 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all duration-200 flex items-center gap-1.5 whitespace-nowrap ${
                   activeTab === "research"
                     ? "text-cyan-300"
                     : "text-slate-400 hover:text-slate-200"
@@ -512,12 +512,12 @@ export const ProjectMarquee = ({}: ProjectMarqueeProps) => {
                 </div>
                 <div className="min-w-0">
                   <h3
-                    className="text-base sm:text-lg font-black leading-tight truncate"
+                    className="text-base sm:text-lg font-black leading-snug break-words"
                     style={{ color: expandedProject.color }}
                   >
                     {expandedProject.title}
                   </h3>
-                  <p className="text-xs text-slate-400 leading-tight truncate mt-0.5">
+                  <p className="text-xs text-slate-400 leading-snug mt-0.5 break-words">
                     {expandedProject.subtitle}
                   </p>
                 </div>

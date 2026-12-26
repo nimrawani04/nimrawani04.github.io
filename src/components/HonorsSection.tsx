@@ -131,7 +131,7 @@ export const HonorsSection = () => {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="lg:col-span-4 text-center px-2 py-4 lg:py-0 space-y-5 order-first lg:order-none"
+            className="lg:col-span-4 text-left lg:text-center px-2 py-4 lg:py-0 space-y-5 order-first lg:order-none"
           >
             <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-amber-400 font-semibold">
               03 &mdash; HONORS &amp; ACHIEVEMENTS
@@ -151,9 +151,9 @@ export const HonorsSection = () => {
               <span className="block">worth it.</span>
             </h2>
 
-            <div className="mx-auto h-px w-20 bg-gradient-to-r from-transparent via-amber-400/70 to-transparent" />
+            <div className="lg:mx-auto h-px w-20 bg-gradient-to-r from-amber-400/70 via-amber-400/70 to-transparent lg:from-transparent lg:via-amber-400/70 lg:to-transparent" />
 
-            <p className="text-slate-400 text-sm sm:text-[15px] leading-relaxed max-w-xs mx-auto font-medium">
+            <p className="text-slate-400 text-sm sm:text-[15px] leading-relaxed max-w-xs lg:mx-auto font-medium">
               The moments between trying and achieving.
             </p>
           </motion.div>
