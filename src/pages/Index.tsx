@@ -232,42 +232,57 @@ const Index = () => {
         />
       ) : (
         /* 2. Classic Portfolio */
-        <div className="relative min-h-screen pb-32 overflow-x-clip bg-[#090D14]" style={{ overflowX: "clip" }}>
+        <div className="relative min-h-screen pb-8 overflow-x-clip bg-[#090D14]" style={{ overflowX: "clip" }}>
           <PixelMagnetCursor />
 
           <div className="relative z-10">
-            {/* Hero Section — Seamless 00 editorial layout matching 01–05 */}
+            {/* Hero Section — Modern editorial layout */}
             <section
               id="hero"
-              className="relative min-h-[100svh] flex items-center bg-[#090D14] px-5 sm:px-8 lg:px-12 py-20 overflow-hidden"
+              className="relative min-h-[100svh] flex items-center bg-[#090D14] px-5 sm:px-8 lg:px-12 pt-24 pb-12 overflow-hidden"
             >
-              {/* Subtle matching ambient gradient */}
+              {/* Subtle architectural grid faded cleanly into #090D14 */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-1/4 -translate-y-1/2 w-[560px] h-[340px] rounded-full blur-[130px]"
+                className="pointer-events-none absolute inset-0"
                 style={{
-                  background:
-                    "radial-gradient(circle, rgba(34,211,238,0.14) 0%, rgba(16,185,129,0.07) 48%, transparent 75%)",
+                  backgroundImage:
+                    "linear-gradient(to right, rgba(148,163,184,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.045) 1px, transparent 1px)",
+                  backgroundSize: "72px 72px",
+                  maskImage:
+                    "radial-gradient(ellipse 75% 70% at 50% 45%, #000 30%, transparent 100%)",
+                  WebkitMaskImage:
+                    "radial-gradient(ellipse 75% 70% at 50% 45%, #000 30%, transparent 100%)",
                 }}
               />
 
-              <div className="relative z-10 w-full max-w-[1440px] mx-auto">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-                  {/* Left: Animated Editorial Headline */}
-                  <div className="lg:col-span-7 text-left space-y-6">
+              {/* Layered subtle ambient glow */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-24 right-1/4 w-[520px] h-[360px] rounded-full blur-[140px]"
+                style={{
+                  background:
+                    "radial-gradient(circle, rgba(34,211,238,0.16) 0%, rgba(16,185,129,0.08) 50%, transparent 78%)",
+                }}
+              />
+
+              {/* Main Hero Centerpiece */}
+              <div className="relative z-10 w-full max-w-[1440px] mx-auto py-4 sm:py-8">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                  {/* Left: Headline + Bio + Actions + Inline Stats */}
+                  <div className="lg:col-span-8 text-left space-y-6 sm:space-y-7">
                     <motion.div
-                      initial={{ opacity: 0, y: -8 }}
+                      initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.45, delay: 0.36, ease: [0.22, 1, 0.36, 1] }}
-                      className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.22em] text-cyan-400 font-semibold"
+                      transition={{ duration: 0.45, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                      className="text-[11px] font-mono uppercase tracking-[0.24em] text-cyan-400 font-semibold"
                     >
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
-                      <span>00 &mdash; Nimra Wani &middot; Portfolio</span>
+                      00 &mdash; Full-Stack &amp; AI/ML Engineer
                     </motion.div>
 
                     <h1
                       aria-label="NIMRA WANI."
-                      className="text-[clamp(3.8rem,10.5vw,8rem)] font-black uppercase tracking-[-0.04em] leading-[0.88] text-white"
+                      className="text-[clamp(3.6rem,11.5vw,9.2rem)] font-black uppercase tracking-[-0.045em] leading-[0.86] text-white"
                       style={{
                         fontFamily: "'Pathway Extreme', 'Plus Jakarta Sans', sans-serif",
                       }}
@@ -278,7 +293,7 @@ const Index = () => {
                             key={`n-${i}`}
                             aria-hidden="true"
                             className="inline-block will-change-transform"
-                            initial={{ y: "-110%", opacity: 0, rotate: i % 2 === 0 ? -8 : 8 }}
+                            initial={{ y: "-110%", opacity: 0, rotate: i % 2 === 0 ? -7 : 7 }}
                             animate={{ y: "0%", opacity: 1, rotate: 0 }}
                             transition={{
                               delay: 0.04 + i * 0.05,
@@ -297,8 +312,8 @@ const Index = () => {
                           <motion.span
                             key={`w-${i}`}
                             aria-hidden="true"
-                            className="inline-block will-change-transform bg-gradient-to-r from-cyan-400 via-emerald-400 to-cyan-300 bg-clip-text text-transparent"
-                            initial={{ y: "-110%", opacity: 0, rotate: i % 2 === 0 ? 8 : -8 }}
+                            className="inline-block will-change-transform bg-gradient-to-r from-cyan-400 via-emerald-400 to-sky-300 bg-clip-text text-transparent"
+                            initial={{ y: "-110%", opacity: 0, rotate: i % 2 === 0 ? 7 : -7 }}
                             animate={{ y: "0%", opacity: 1, rotate: 0 }}
                             transition={{
                               delay: 0.2 + i * 0.05,
@@ -317,102 +332,170 @@ const Index = () => {
                     <motion.p
                       initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.5, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                      className="text-sm sm:text-base md:text-lg text-slate-400 max-w-md leading-relaxed font-medium"
+                      transition={{ duration: 0.5, delay: 0.44, ease: [0.22, 1, 0.36, 1] }}
+                      className="text-sm sm:text-base md:text-lg text-slate-400 max-w-lg leading-relaxed font-medium"
                     >
                       CS undergrad turning ideas into full-stack systems, AI assistants &amp; research.
                     </motion.p>
-                  </div>
 
-                  {/* Right: Matching Dark Card with Profile Meta + Quick Links */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 18 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.55, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                    className="lg:col-span-5"
-                  >
-                    <div className="rounded-2xl border border-slate-800/85 bg-[#0d121c]/90 backdrop-blur-sm p-5 sm:p-7 shadow-2xl space-y-5">
-                      <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
-                        <div className="space-y-0.5">
-                          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400">
-                            Based in Srinagar, J&amp;K
-                          </p>
-                          <p className="text-sm sm:text-base font-bold text-white">
-                            Full-Stack &amp; AI/ML Developer
-                          </p>
-                        </div>
-                        <span className="text-[10px] font-mono uppercase tracking-[0.14em] px-2.5 py-1 rounded-full bg-emerald-500/12 border border-emerald-500/30 text-emerald-300 font-semibold">
-                          Open to Work
-                        </span>
-                      </div>
+                    {/* Clean modern action strip */}
+                    <motion.div
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.5, delay: 0.52, ease: [0.22, 1, 0.36, 1] }}
+                      className="flex flex-wrap items-center gap-3 pt-1"
+                    >
+                      <Button
+                        onClick={() => setIsAboutFolderOpen(true)}
+                        size="lg"
+                        className="h-11 rounded-full gap-2 px-6 text-xs sm:text-sm font-bold bg-white hover:bg-cyan-300 text-slate-950 transition-all hover:shadow-[0_0_28px_rgba(34,211,238,0.35)]"
+                      >
+                        <FolderOpen className="w-4 h-4" />
+                        About Me
+                      </Button>
 
-                      <div className="grid grid-cols-3 gap-2.5 text-left">
-                        <div className="rounded-xl border border-slate-800/75 bg-slate-900/50 p-3">
-                          <p className="text-[9.5px] font-mono uppercase tracking-wider text-slate-500">
-                            Degree
-                          </p>
-                          <p className="text-xs font-bold text-slate-100 mt-0.5">B.Tech CSE</p>
-                        </div>
-                        <div className="rounded-xl border border-slate-800/75 bg-slate-900/50 p-3">
-                          <p className="text-[9.5px] font-mono uppercase tracking-wider text-slate-500">
-                            Projects
-                          </p>
-                          <p className="text-xs font-bold text-cyan-300 mt-0.5">12+ Builds</p>
-                        </div>
-                        <div className="rounded-xl border border-slate-800/75 bg-slate-900/50 p-3">
-                          <p className="text-[9.5px] font-mono uppercase tracking-wider text-slate-500">
-                            Research
-                          </p>
-                          <p className="text-xs font-bold text-emerald-300 mt-0.5">2 Ongoing</p>
-                        </div>
-                      </div>
+                      <Button
+                        onClick={handleClick}
+                        variant="outline"
+                        size="lg"
+                        className="h-11 rounded-full gap-2 px-5 text-xs sm:text-sm font-semibold border-slate-700/90 bg-slate-900/50 text-slate-200 hover:border-cyan-400/60 hover:bg-cyan-500/10 hover:text-cyan-200 transition-all"
+                      >
+                        <Download className="w-4 h-4" />
+                        Resume
+                      </Button>
 
-                      <div className="grid grid-cols-2 gap-2.5 pt-1">
+                      <div className="flex items-center gap-2 pl-1">
                         <a
                           href="https://github.com/nimrawani04"
                           target="_blank"
                           rel="noopener noreferrer"
+                          aria-label="GitHub"
+                          className="h-11 w-11 rounded-full border border-slate-800 bg-slate-900/60 hover:border-cyan-400/60 hover:bg-cyan-500/12 text-slate-300 hover:text-cyan-300 flex items-center justify-center transition-all"
                         >
-                          <Button
-                            size="lg"
-                            className="w-full h-11 gap-2 px-4 text-xs sm:text-sm font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 border border-cyan-300/40 hover:shadow-[0_0_24px_rgba(34,211,238,0.35)] transition-all"
-                          >
-                            <FaGithub className="w-4 h-4" />
-                            GitHub
-                          </Button>
+                          <FaGithub className="w-4 h-4" />
                         </a>
                         <a
                           href="https://www.linkedin.com/in/nimra-wani"
                           target="_blank"
                           rel="noopener noreferrer"
+                          aria-label="LinkedIn"
+                          className="h-11 w-11 rounded-full border border-slate-800 bg-slate-900/60 hover:border-cyan-400/60 hover:bg-cyan-500/12 text-slate-300 hover:text-cyan-300 flex items-center justify-center transition-all"
                         >
-                          <Button
-                            variant="outline"
-                            size="lg"
-                            className="w-full h-11 gap-2 px-4 text-xs sm:text-sm font-semibold border-slate-700 bg-slate-900/60 text-slate-200 hover:border-cyan-400/70 hover:bg-cyan-500/12 hover:text-cyan-200 transition-all"
-                          >
-                            <FaLinkedin className="w-4 h-4" />
-                            LinkedIn
-                          </Button>
+                          <FaLinkedin className="w-4 h-4" />
                         </a>
-                        <Button
-                          onClick={handleClick}
-                          variant="outline"
-                          size="lg"
-                          className="w-full h-11 gap-2 px-4 text-xs sm:text-sm font-semibold border-slate-700 bg-slate-900/60 text-slate-200 hover:border-emerald-400/70 hover:bg-emerald-500/12 hover:text-emerald-200 transition-all"
-                        >
-                          <Download className="w-4 h-4" />
-                          Resume
-                        </Button>
-                        <Button
-                          onClick={() => setIsAboutFolderOpen(true)}
-                          variant="outline"
-                          size="lg"
-                          className="w-full h-11 gap-2 px-4 text-xs sm:text-sm font-bold border-cyan-500/35 bg-cyan-500/10 text-cyan-300 hover:border-cyan-400 hover:bg-cyan-500/20 hover:shadow-[0_0_20px_rgba(34,211,238,0.2)] transition-all"
-                        >
-                          <FolderOpen className="w-4 h-4" />
-                          About Me
-                        </Button>
+                      </div>
+                    </motion.div>
+
+                    {/* Minimal inline stats bar */}
+                    <motion.div
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.5, delay: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                      className="flex flex-wrap items-center gap-x-7 gap-y-3 pt-4 border-t border-slate-800/70 max-w-xl"
+                    >
+                      <div>
+                        <p className="text-lg sm:text-xl font-black text-white leading-none font-mono">12+</p>
+                        <p className="text-[10px] font-mono uppercase tracking-[0.14em] text-slate-500 mt-1">Projects</p>
+                      </div>
+                      <div className="h-7 w-px bg-slate-800 hidden sm:block" />
+                      <div>
+                        <p className="text-lg sm:text-xl font-black text-emerald-300 leading-none font-mono">2</p>
+                        <p className="text-[10px] font-mono uppercase tracking-[0.14em] text-slate-500 mt-1">Ongoing Research</p>
+                      </div>
+                      <div className="h-7 w-px bg-slate-800 hidden sm:block" />
+                      <div>
+                        <p className="text-lg sm:text-xl font-black text-cyan-300 leading-none font-mono">9</p>
+                        <p className="text-[10px] font-mono uppercase tracking-[0.14em] text-slate-500 mt-1">Credentials</p>
+                      </div>
+                      <div className="h-7 w-px bg-slate-800 hidden sm:block" />
+                      <div>
+                        <p className="text-lg sm:text-xl font-black text-amber-300 leading-none font-mono">5</p>
+                        <p className="text-[10px] font-mono uppercase tracking-[0.14em] text-slate-500 mt-1">Honors</p>
+                      </div>
+                    </motion.div>
+                  </div>
+
+                  {/* Right: Sleek Editorial Code / Identity Card (no photo) */}
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.96, y: 16 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    transition={{ duration: 0.65, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                    className="lg:col-span-4 flex justify-start lg:justify-end"
+                  >
+                    <div className="relative w-full max-w-[360px] group">
+                      {/* Soft outer rim glow */}
+                      <div
+                        aria-hidden="true"
+                        className="absolute -inset-1 rounded-[22px] bg-gradient-to-br from-cyan-400/30 via-transparent to-emerald-400/25 blur-lg opacity-55 group-hover:opacity-85 transition-opacity"
+                      />
+                      <div className="relative rounded-[18px] border border-slate-700/80 bg-[#0b1019]/95 backdrop-blur-md shadow-2xl overflow-hidden">
+                        {/* Minimal window header */}
+                        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800/80 bg-slate-900/40">
+                          <div className="flex items-center gap-1.5">
+                            <span className="w-2.5 h-2.5 rounded-full bg-rose-500/70" />
+                            <span className="w-2.5 h-2.5 rounded-full bg-amber-400/70" />
+                            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/70" />
+                          </div>
+                          <span className="text-[10.5px] font-mono text-slate-400 tracking-wide">
+                            nimra.config.ts
+                          </span>
+                          <span className="text-[9.5px] font-mono text-emerald-400/90 uppercase tracking-wider">
+                            live
+                          </span>
+                        </div>
+
+                        {/* Clean syntax-highlighted bio snippet */}
+                        <div className="p-5 font-mono text-[12px] sm:text-[12.5px] leading-[1.9] text-slate-300 select-text">
+                          <p>
+                            <span className="text-purple-400">const</span>{" "}
+                            <span className="text-cyan-300">nimra</span>{" "}
+                            <span className="text-slate-500">=</span> {"{"}
+                          </p>
+                          <p className="pl-4">
+                            <span className="text-slate-400">role:</span>{" "}
+                            <span className="text-emerald-300">&quot;Full-Stack &amp; AI/ML&quot;</span>,
+                          </p>
+                          <p className="pl-4">
+                            <span className="text-slate-400">degree:</span>{" "}
+                            <span className="text-emerald-300">&quot;B.Tech CSE &apos;27&quot;</span>,
+                          </p>
+                          <p className="pl-4">
+                            <span className="text-slate-400">base:</span>{" "}
+                            <span className="text-emerald-300">&quot;Srinagar, J&amp;K&quot;</span>,
+                          </p>
+                          <p className="pl-4">
+                            <span className="text-slate-400">focus:</span> [
+                          </p>
+                          <p className="pl-8 text-amber-300">
+                            &quot;React &amp; TypeScript&quot;,
+                          </p>
+                          <p className="pl-8 text-amber-300">
+                            &quot;LLM Agents &amp; RAG&quot;,
+                          </p>
+                          <p className="pl-8 text-amber-300">
+                            &quot;PostgreSQL &amp; Systems&quot;
+                          </p>
+                          <p className="pl-4">],</p>
+                          <p className="pl-4">
+                            <span className="text-slate-400">status:</span>{" "}
+                            <span className="text-cyan-300">&quot;open_to_work&quot;</span>
+                          </p>
+                          <p>
+                            {"}"};
+                            <span className="inline-block w-[7px] h-[14px] bg-cyan-400 ml-1 align-middle animate-pulse" />
+                          </p>
+                        </div>
+
+                        {/* Subtle bottom action footer */}
+                        <div className="px-5 py-3 border-t border-slate-800/80 bg-slate-900/35 flex items-center justify-between text-[10px] font-mono text-slate-400">
+                          <span className="uppercase tracking-[0.14em]">Central Univ. of Kashmir</span>
+                          <a
+                            href="#projects"
+                            className="text-cyan-300 hover:text-cyan-200 font-semibold uppercase tracking-[0.12em] transition-colors"
+                          >
+                            View Work &darr;
+                          </a>
+                        </div>
                       </div>
                     </div>
                   </motion.div>
