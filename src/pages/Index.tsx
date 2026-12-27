@@ -9,6 +9,7 @@ import { PixelMagnetCursor } from "@/components/PixelMagnetCursor";
 import { BentoGrid } from "@/components/BentoGrid";
 import { ActivityHeatmap } from "@/components/ActivityHeatmap";
 import { MacDesktop } from "@/components/MacDesktop";
+import { MacBookTransition } from "@/components/MacBookTransition";
 import {
   Home,
   User,
@@ -53,6 +54,7 @@ const Index = () => {
   const [showEducationCampus, setShowEducationCampus] = useState(() => new URLSearchParams(window.location.search).has("education") || new URLSearchParams(window.location.search).has("campus"));
   const [showArcadeHub, setShowArcadeHub] = useState(false);
   const [isAboutFolderOpen, setIsAboutFolderOpen] = useState(false);
+  const [showMacTransition, setShowMacTransition] = useState(false);
 
   const [isMobileScreen, setIsMobileScreen] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
@@ -140,7 +142,7 @@ const Index = () => {
         {
           icon: <Laptop className="w-5 h-5" />,
           label: "MacBook View",
-          onClick: () => handleSetViewMode("mac"),
+          onClick: () => setShowMacTransition(true),
         },
         {
           icon: <Gamepad2 className="w-5 h-5" />,
@@ -234,6 +236,14 @@ const Index = () => {
         /* 2. Classic Portfolio */
         <div className="relative min-h-screen pb-8 overflow-x-clip bg-[#090D14]" style={{ overflowX: "clip" }}>
           <PixelMagnetCursor />
+          {showMacTransition && (
+            <MacBookTransition
+              onComplete={() => {
+                setShowMacTransition(false);
+                handleSetViewMode("mac");
+              }}
+            />
+          )}
 
           <div className="relative z-10">
             {/* Hero Section — Modern editorial layout */}

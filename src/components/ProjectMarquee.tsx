@@ -387,11 +387,11 @@ export const ProjectMarquee = ({}: ProjectMarqueeProps) => {
 
           {/* Tab Switcher + Elastic Project Reel (second on mobile, left on desktop) */}
           <div className="lg:col-span-7 order-2 lg:order-1 flex flex-col items-center lg:items-start w-full">
-            {/* Sleek, Compact 3-Option Pill Switcher */}
-            <div className="inline-flex flex-wrap sm:flex-nowrap items-center justify-center p-1 rounded-xl bg-slate-900/90 border border-slate-800 mb-3 shadow-lg gap-0.5 max-w-full">
+            {/* Sleek, Compact 3-Option Pill Switcher — single row, icons hidden on mobile */}
+            <div className="flex flex-nowrap items-center justify-center p-1 rounded-xl bg-slate-900/90 border border-slate-800 mb-3 shadow-lg gap-0.5 w-full sm:w-auto overflow-x-auto scrollbar-none">
               <button
                 onClick={() => setActiveTab("featured")}
-                className={`relative px-3 sm:px-5 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all duration-200 flex items-center gap-1.5 whitespace-nowrap ${
+                className={`relative justify-center px-3 sm:px-5 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all duration-200 flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                   activeTab === "featured"
                     ? "text-cyan-300"
                     : "text-slate-400 hover:text-slate-200"
@@ -405,7 +405,7 @@ export const ProjectMarquee = ({}: ProjectMarqueeProps) => {
                   />
                 )}
                 <span className="relative z-10 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+                  <Sparkles className="hidden sm:block w-3.5 h-3.5 text-cyan-400 shrink-0" />
                   <span>Featured</span>
                   <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-cyan-500/15 text-cyan-300 font-mono">
                     {featuredProjects.length}
@@ -415,7 +415,7 @@ export const ProjectMarquee = ({}: ProjectMarqueeProps) => {
 
               <button
                 onClick={() => setActiveTab("other")}
-                className={`relative px-3 sm:px-5 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all duration-200 flex items-center gap-1.5 whitespace-nowrap ${
+                className={`relative justify-center px-3 sm:px-5 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all duration-200 flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                   activeTab === "other"
                     ? "text-cyan-300"
                     : "text-slate-400 hover:text-slate-200"
@@ -429,7 +429,7 @@ export const ProjectMarquee = ({}: ProjectMarqueeProps) => {
                   />
                 )}
                 <span className="relative z-10 flex items-center gap-1.5">
-                  <FolderOpen className="w-3.5 h-3.5 text-cyan-400" />
+                  <FolderOpen className="hidden sm:block w-3.5 h-3.5 text-cyan-400 shrink-0" />
                   <span>Other Works</span>
                   <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-700/60 text-slate-300 font-mono">
                     {otherProjects.length}
@@ -439,7 +439,7 @@ export const ProjectMarquee = ({}: ProjectMarqueeProps) => {
 
               <button
                 onClick={() => setActiveTab("research")}
-                className={`relative px-3 sm:px-5 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all duration-200 flex items-center gap-1.5 whitespace-nowrap ${
+                className={`relative justify-center px-3 sm:px-5 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all duration-200 flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                   activeTab === "research"
                     ? "text-cyan-300"
                     : "text-slate-400 hover:text-slate-200"
@@ -453,7 +453,7 @@ export const ProjectMarquee = ({}: ProjectMarqueeProps) => {
                   />
                 )}
                 <span className="relative z-10 flex items-center gap-1.5">
-                  <FlaskConical className="w-3.5 h-3.5 text-cyan-400" />
+                  <FlaskConical className="hidden sm:block w-3.5 h-3.5 text-cyan-400 shrink-0" />
                   <span>Research</span>
                   <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-500/15 text-emerald-300 font-mono">
                     {researchProjects.length}

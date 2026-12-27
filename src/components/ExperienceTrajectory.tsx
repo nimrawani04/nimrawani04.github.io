@@ -4,6 +4,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 interface ExperienceMilestone {
   id: string;
   shortDate: string;
+  mobileDate: string;
   period: string;
   title: string;
   org: string;
@@ -17,6 +18,7 @@ const milestones: ExperienceMilestone[] = [
   {
     id: "nit-intern",
     shortDate: "Dec 2025",
+    mobileDate: "Dec 25",
     period: "DEC 2025 - FEB 2026",
     title: "Student Intern",
     org: "National Institute of Technology Srinagar · Internship",
@@ -29,6 +31,7 @@ const milestones: ExperienceMilestone[] = [
   {
     id: "osc-lead",
     shortDate: "Dec 2025",
+    mobileDate: "Dec 25",
     period: "DEC 2025 - PRESENT",
     title: "Campus Lead",
     org: "Open Source Connect",
@@ -41,6 +44,7 @@ const milestones: ExperienceMilestone[] = [
   {
     id: "swoc-mentor",
     shortDate: "Jan 2026",
+    mobileDate: "Jan 26",
     period: "JAN 2026 - MAR 2026",
     title: "Project Mentor",
     org: "Social Winter of Code (SWOC)",
@@ -53,6 +57,7 @@ const milestones: ExperienceMilestone[] = [
   {
     id: "gssoc-mentor",
     shortDate: "May 2026",
+    mobileDate: "May 26",
     period: "MAY 2026 - PRESENT",
     title: "Mentor",
     org: "GirlScript Summer of Code",
@@ -65,6 +70,7 @@ const milestones: ExperienceMilestone[] = [
   {
     id: "google-ambassador",
     shortDate: "May 2026",
+    mobileDate: "May 26",
     period: "MAY 2026 - PRESENT",
     title: "Google Student Ambassador",
     org: "Google · Internship",
@@ -77,6 +83,7 @@ const milestones: ExperienceMilestone[] = [
   {
     id: "design-lead",
     shortDate: "Jun 2026",
+    mobileDate: "Jun 26",
     period: "JUN 2026 - PRESENT",
     title: "Design Team Lead",
     org: "Central University of Kashmir · Dept of IT",
@@ -89,6 +96,7 @@ const milestones: ExperienceMilestone[] = [
   {
     id: "cuk-web-dev",
     shortDate: "Jun 2026",
+    mobileDate: "Jun 26",
     period: "JUN 2026 - PRESENT",
     title: "Web Developer",
     org: "Central University of Kashmir · Dept of IT",
@@ -293,8 +301,8 @@ export const ExperienceTrajectory = () => {
                   })}
                 </svg>
 
-                {/* Description written directly inside the red filled portion */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-4 sm:bottom-5 px-6 sm:px-9 flex flex-col items-end text-right">
+                {/* Description: sits below curve on mobile (unobstructed curve), inside red fill on desktop */}
+                <div className="sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-5 px-5 sm:px-9 pb-4 sm:pb-0 pt-2 sm:pt-0 flex flex-col items-start sm:items-end text-left sm:text-right bg-rose-950/20 sm:bg-transparent border-t border-rose-500/15 sm:border-t-0">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={`desc-${active.id}`}
@@ -302,12 +310,12 @@ export const ExperienceTrajectory = () => {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -4 }}
                       transition={{ duration: 0.18 }}
-                      className="max-w-md sm:max-w-lg rounded-lg px-3 py-1.5"
+                      className="max-w-md sm:max-w-lg sm:rounded-lg sm:px-3 sm:py-1.5"
                     >
                       <p className="text-xs sm:text-[13.5px] font-medium text-rose-50/95 leading-relaxed drop-shadow-[0_1px_8px_rgba(0,0,0,0.65)]">
                         {active.description}
                       </p>
-                      <div className="flex flex-wrap justify-end gap-1.5 mt-2">
+                      <div className="flex flex-wrap justify-start sm:justify-end gap-1.5 mt-2">
                         {active.skills.map((skill) => (
                           <span
                             key={skill}
@@ -322,8 +330,8 @@ export const ExperienceTrajectory = () => {
                 </div>
               </div>
 
-              {/* Clean interactive date strip below the curve */}
-              <div className="grid grid-cols-7 border-t border-slate-800/80 bg-slate-950/60 px-2 sm:px-4 py-2.5 gap-1">
+              {/* Clean interactive date strip below the curve (full 4-digit year, horizontally scrollable on mobile) */}
+              <div className="flex sm:grid sm:grid-cols-7 overflow-x-auto scrollbar-none border-t border-slate-800/80 bg-slate-950/60 px-2 sm:px-4 py-2.5 gap-1.5 sm:gap-1">
                 {milestones.map((m, i) => {
                   const isActive = i === activeIndex;
                   return (
@@ -332,9 +340,9 @@ export const ExperienceTrajectory = () => {
                       type="button"
                       onMouseEnter={() => setActiveIndex(i)}
                       onClick={() => setActiveIndex(i)}
-                      className={`text-[9px] sm:text-[11px] font-mono py-1 rounded-md transition-colors truncate ${
+                      className={`text-[10.5px] sm:text-[11px] font-mono px-2.5 sm:px-0 py-1 rounded-md transition-colors whitespace-nowrap shrink-0 text-center ${
                         isActive
-                          ? "text-rose-400 font-bold bg-rose-500/10"
+                          ? "text-rose-400 font-bold bg-rose-500/12"
                           : "text-slate-500 hover:text-slate-300"
                       }`}
                     >
