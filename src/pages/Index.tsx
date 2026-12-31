@@ -536,7 +536,7 @@ const Index = () => {
               className="relative py-16 sm:py-24 px-5 sm:px-8 lg:px-12 bg-[#090D14] w-full overflow-hidden text-left border-t border-slate-800/70"
             >
               {/* Subtle ambient glow */}
-              <div className="pointer-events-none absolute top-1/2 left-1/3 -translate-y-1/2 w-[520px] h-[280px] bg-pink-500/7 blur-[120px] rounded-full" />
+              <div className="pointer-events-none absolute top-1/2 left-1/3 -translate-y-1/2 w-[520px] h-[280px] bg-orange-500/10 blur-[120px] rounded-full" />
 
               <div className="max-w-[1440px] mx-auto relative z-10">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
@@ -559,7 +559,7 @@ const Index = () => {
                     transition={{ duration: 0.55, delay: 0.08 }}
                     className="lg:col-span-4 order-1 lg:order-1 space-y-5 text-left flex flex-col items-start"
                   >
-                    <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-pink-500 font-semibold">
+                    <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-orange-400 font-semibold">
                       04 &mdash; EDUCATION &amp; CREDENTIALS
                     </div>
 
@@ -570,7 +570,7 @@ const Index = () => {
                       }}
                     >
                       <span className="block">Proof that</span>
-                      <span className="block bg-gradient-to-r from-pink-600 via-rose-500 to-orange-400 bg-clip-text text-transparent">
+                      <span className="block text-orange-400">
                         learning
                       </span>
                       <span className="block">never</span>

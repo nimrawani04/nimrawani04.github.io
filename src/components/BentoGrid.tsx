@@ -56,7 +56,7 @@ export const BentoGrid = () => {
   const education = [
     {
       institute: "Central University of Kashmir, Ganderbal",
-      degree: "B.Tech in Computer Engineering",
+      degree: "B.Tech in Computer Science and Engineering",
       years: "2023 – 2027",
       stream: "Computer Science Engineering"
     },
@@ -256,8 +256,8 @@ export const BentoGrid = () => {
         <div className="h-full flex flex-col justify-between flex-1">
           <div>
             <div className="flex items-center gap-3 mb-4 border-b border-slate-800/70 pb-3">
-              <div className="p-2 rounded-lg bg-pink-600/15 border border-pink-600/35">
-                <GraduationCap className="w-5 h-5 text-pink-500" strokeWidth={1.75} />
+              <div className="p-2 rounded-lg bg-orange-500/15 border border-orange-500/35">
+                <GraduationCap className="w-5 h-5 text-orange-400" strokeWidth={1.75} />
               </div>
               <div>
                 <h3 className="text-sm sm:text-base font-bold tracking-[0.06em] text-slate-100 uppercase">Education</h3>
@@ -270,18 +270,18 @@ export const BentoGrid = () => {
             {education.map((edu, idx) => (
               <div
                 key={idx}
-                className="group p-4 bg-slate-900/60 border border-slate-800/80 rounded-xl hover:border-pink-600/50 hover:bg-pink-950/20 transition-all duration-300"
+                className="group p-4 bg-slate-900/60 border border-slate-800/80 rounded-xl hover:border-orange-500/50 hover:bg-orange-950/20 transition-all duration-300"
               >
                 <h4
-                  className="text-sm sm:text-[15px] font-bold text-slate-100 group-hover:text-pink-400 transition-colors leading-snug"
+                  className="text-sm sm:text-[15px] font-bold text-slate-100 group-hover:text-orange-400 transition-colors leading-snug"
                   style={{ fontFamily: "'Averia Serif Libre', Georgia, serif" }}
                 >
                   {edu.institute}
                 </h4>
                 <div className="flex flex-col mt-1.5 space-y-1 text-[11px]">
-                  <span className="font-semibold text-pink-500">{edu.degree}</span>
+                  <span className="font-semibold text-orange-400">{edu.degree}</span>
                   <span className="text-slate-400 font-medium">{edu.stream}</span>
-                  <span className="text-[10px] font-mono text-pink-300 font-semibold mt-1 inline-block border border-pink-600/35 px-2 py-0.5 rounded bg-pink-600/15 w-fit">
+                  <span className="text-[10px] font-mono text-orange-300 font-semibold mt-1 inline-block border border-orange-500/35 px-2 py-0.5 rounded bg-orange-500/15 w-fit">
                     {edu.years}
                   </span>
                 </div>
